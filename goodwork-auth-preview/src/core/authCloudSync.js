@@ -294,6 +294,23 @@ export class AuthCloudSync {
     }
   }
 
+  // 系统自检：验证云存储桶可写（固定路径覆盖写入，不产生堆积）
+  // 用 1x1 PNG，兼容云存储对 MIME 类型的限制
+  async testStorage() {
+    const path = 'selfcheck/last-check.png';
+    const b64 = 'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==';
+    const bin = atob(b64);
+    const bytes = new Uint8Array(bin.length);
+    for (let i = 0; i < bin.length; i += 1) bytes[i] = bin.charCodeAt(i);
+    const file = new File([bytes], 'last-check.png', { type: 'image/png' });
+    const t0 = performance.now();
+    const up = await app.storage.from('tasks').upload(path, file);
+    if (up && up.error) throw new Error(`上传失败：${up.error.message || up.error}`);
+    const ms = Math.round(performance.now() - t0);
+    try { await app.storage.from('tasks').remove([`cos:tasks/${path}`]); } catch {}
+    return `上传成功 · ${ms} ms`;
+  }
+
   async pushNow({ force = false, silent = true } = {}) {
     if (!this.connected) return false;
     // 🔧 正在推送或正在应用云端状态时不要直接丢弃本次变更，排队等当前任务结束后重试

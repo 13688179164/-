@@ -8,6 +8,7 @@ import {
   BUSINESS_UNITS, MONTHLY_COST_ROWS, mapCostToStatement,
 } from '../core/reimburseConfig.js?v=20261124v923';
 import { CloudSync } from '../core/cloudSync.js?v=20261125v935';
+import { runChecks, loadLogs, saveLog, downloadLog, todayKey } from '../core/selfcheck.js?v=20261128v1';
 
 // 历史遗留的内置示例任务（GW-RB-SAMPLE-*），一律过滤不再展示/同步
 function isSampleTask(t) {
@@ -188,6 +189,7 @@ const ICON = {
   chevronDown: '<svg viewBox="0 0 24 24" fill="none"><path d="M6 9.5l6 6 6-6" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>',
   drop: '<svg viewBox="0 0 24 24" fill="none"><path d="M12 4v10M8 10.5l4 4 4-4M6 19h12" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/></svg>',
   cloud: '<svg viewBox="0 0 24 24" fill="none"><path d="M7.2 18h9.6a4.2 4.2 0 0 0 .6-8.36A6.1 6.1 0 0 0 6 8.9 4.7 4.7 0 0 0 7.2 18z" stroke="currentColor" stroke-width="1.25" stroke-linejoin="round"/><path d="M9.5 13.4l2.5 2.4 2.5-2.4" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+  shield: '<svg viewBox="0 0 24 24" fill="none"><path d="M12 3.5l7 2.6v5.2c0 4.3-2.9 7.6-7 9.2-4.1-1.6-7-4.9-7-9.2V6.1l7-2.6z" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"/><path d="M8.8 12.1l2.2 2.2 4.2-4.4" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>',
 };
 
 /* ------------------------------------------------------------------ */
@@ -310,6 +312,8 @@ export class ReimburseBoard {
     this._bind();
     this.renderAll({ animate: false });
     this.initFolder();
+    this.updateSelfCheckDot();
+    this.scheduleDailyCheck();
     this.cloud = window.__cloudSync || new CloudSync({
       getState: () => this.getCloudState(),
       applyState: (state, meta) => this.applyCloudState(state, meta),
@@ -571,6 +575,10 @@ export class ReimburseBoard {
             <button type="button" class="rb-cloud-btn" data-rb="cloud" id="rbCloudBtn" title="腾讯云开发 · 多设备同步">
               ${ICON.cloud}<span id="rbCloudLabel">云同步</span><i class="rb-cloud-dot" id="rbCloudDot"></i>
             </button>
+            ${window.__AUTH_USER__ && window.__AUTH_USER__.role === 'admin' ? `
+            <button type="button" class="rb-btn ghost rb-selfcheck-btn" data-rb="selfcheck" title="系统自检 · 每日体检日志">
+              ${ICON.shield}<span>系统自检</span><i class="rb-selfcheck-dot" id="rbSelfCheckDot"></i>
+            </button>` : ''}
             <button type="button" class="rb-invoice-btn" data-rb="invoice" title="发票追踪 · 自动抓取已报销中有发票的记录">
               ${ICON.invoice}<span>发票追踪</span><b class="rb-inv-badge" id="rbInvoiceBadge">0</b>
             </button>
@@ -897,6 +905,28 @@ export class ReimburseBoard {
         </div>
       </div>
 
+      <div class="rb-modal rb-selfcheck-modal" id="rbSelfCheckModal" aria-hidden="true">
+        <div class="rb-selfcheck-card">
+          <header class="rb-sc-head">
+            <div>
+              <span class="rb-sc-kicker">SYSTEM SELF-CHECK</span>
+              <h3>系统自检</h3>
+            </div>
+            <button type="button" class="rb-icon-btn" data-rb="selfcheck-close" aria-label="关闭">${ICON.close}</button>
+          </header>
+          <div class="rb-sc-summary" id="rbSelfCheckSummary"></div>
+          <div class="rb-sc-list" id="rbSelfCheckList"></div>
+          <div class="rb-sc-history-wrap">
+            <h4>每日日志 · 本机保留最近 30 天</h4>
+            <div class="rb-sc-history" id="rbSelfCheckHistory"></div>
+          </div>
+          <footer class="rb-sc-actions">
+            <button type="button" class="rb-btn ghost" data-rb="selfcheck-export">导出今日日志</button>
+            <button type="button" class="rb-btn primary" data-rb="selfcheck-run">重新体检</button>
+          </footer>
+        </div>
+      </div>
+
       <div class="rb-modal rb-preview-modal" id="rbPreviewModal" aria-hidden="true">
         <div class="rb-preview-card">
           <button type="button" class="rb-icon-btn" data-rb="preview-close" aria-label="关闭预览">${ICON.close}</button>
@@ -969,6 +999,11 @@ export class ReimburseBoard {
       cloudBtn: $('#rbCloudBtn', shell),
       cloudLabel: $('#rbCloudLabel', shell),
       cloudDot: $('#rbCloudDot', shell),
+      selfCheckModal: $('#rbSelfCheckModal', shell),
+      selfCheckSummary: $('#rbSelfCheckSummary', shell),
+      selfCheckList: $('#rbSelfCheckList', shell),
+      selfCheckHistory: $('#rbSelfCheckHistory', shell),
+      selfCheckDot: $('#rbSelfCheckDot', shell),
       cloud: $('#rbCloudModal', shell),
       cloudMeta: $('#rbCloudMeta', shell),
       cloudStatus: $('#rbCloudStatus', shell),
@@ -1275,6 +1310,13 @@ export class ReimburseBoard {
       case 'statement-close': this.closeStatement(); break;
       case 'statement-export': this.exportStatement(); break;
       case 'cloud': this.openCloudModal(); break;
+      case 'selfcheck': this.openSelfCheck(); break;
+      case 'selfcheck-close':
+        this.el.selfCheckModal?.classList.remove('is-open');
+        this.el.selfCheckModal?.setAttribute('aria-hidden', 'true');
+        break;
+      case 'selfcheck-run': this.runSelfCheck(true); break;
+      case 'selfcheck-export': downloadLog(this._selfCheckLog || loadLogs()[0] || null); break;
       case 'cloud-close': this.closeCloudModal(); break;
       case 'cloud-connect': this.cloudConnect(); break;
       case 'cloud-disconnect': this.cloudDisconnect(); break;
@@ -3050,6 +3092,102 @@ export class ReimburseBoard {
       ? `云同步：${detail.message}`
       : `腾讯云开发 · ${label}`;
     if (this.cloudOpen) this.renderCloudSettings();
+  }
+
+  /* ---------------- 系统自检 ---------------- */
+  scheduleDailyCheck() {
+    if (!window.__AUTH_USER__ || window.__AUTH_USER__.role !== 'admin') return;
+    clearTimeout(this._dailyCheckTimer);
+    this._dailyCheckTimer = setTimeout(async () => {
+      if (!this.cloud || !this.cloud.isConnected || !this.cloud.isConnected()) {
+        this.scheduleDailyCheck();
+        return;
+      }
+      const logs = loadLogs();
+      if (logs[0] && logs[0].date === todayKey()) {
+        this._selfCheckLog = logs[0];
+        this.updateSelfCheckDot();
+        return;
+      }
+      try { await this.runSelfCheck(true); } catch (e) { console.warn('每日自检失败', e); }
+    }, 4000);
+  }
+
+  async runSelfCheck(save = true) {
+    const btn = this.el.selfCheckModal?.querySelector('[data-rb="selfcheck-run"]');
+    if (btn) { btn.disabled = true; btn.textContent = '体检中…'; }
+    try {
+      const log = await runChecks({ cloud: this.cloud, tasks: this.tasks, user: window.__AUTH_USER__ });
+      this._selfCheckLog = log;
+      if (save) saveLog(log);
+      this.updateSelfCheckDot();
+      this.renderSelfCheck();
+      return log;
+    } finally {
+      if (btn) { btn.disabled = false; btn.textContent = '重新体检'; }
+    }
+  }
+
+  updateSelfCheckDot() {
+    const dot = this.el.selfCheckDot;
+    if (!dot) return;
+    const log = this._selfCheckLog || (loadLogs()[0] || null);
+    dot.className = 'rb-selfcheck-dot'
+      + (log ? (log.overall === 'ok' ? ' ok' : (log.overall === 'fail' ? ' fail' : ' warn')) : '');
+    dot.title = log
+      ? `${log.date} 自检：${log.overall === 'ok' ? '通过' : (log.overall === 'fail' ? '有异常' : '有提醒')}`
+      : '尚未自检';
+  }
+
+  openSelfCheck() {
+    const modal = this.el.selfCheckModal;
+    if (!modal) return;
+    modal.classList.add('is-open');
+    modal.setAttribute('aria-hidden', 'false');
+    const logs = loadLogs();
+    this._selfCheckLog = this._selfCheckLog || logs[0] || null;
+    this.renderSelfCheck();
+    if (!this._selfCheckLog || this._selfCheckLog.date !== todayKey()) {
+      this.runSelfCheck(true).catch((e) => console.warn('自检失败', e));
+    }
+  }
+
+  renderSelfCheck() {
+    const log = this._selfCheckLog || (loadLogs()[0] || null);
+    const s = this.el.selfCheckSummary;
+    const l = this.el.selfCheckList;
+    const h = this.el.selfCheckHistory;
+    if (!s || !l || !h) return;
+    if (!log) {
+      s.className = 'rb-sc-summary';
+      s.innerHTML = '<p class="rb-sc-empty">还没有自检记录，点“重新体检”开始。</p>';
+      l.innerHTML = '';
+      h.innerHTML = '';
+      return;
+    }
+    const label = log.overall === 'ok' ? '通过' : (log.overall === 'fail' ? '发现异常' : '有提醒');
+    s.className = 'rb-sc-summary ' + log.overall;
+    s.innerHTML = `<div><b>${esc(log.date)} ${esc(log.time)}</b><span>${esc(log.version || '')} · ${esc(log.user || '')} · 耗时 ${log.ms || 0} ms</span></div><strong>${label}</strong>`;
+    l.innerHTML = (log.checks || []).map((c) => `
+      <div class="rb-sc-item ${c.status}">
+        <i>${c.status === 'ok' ? '✓' : (c.status === 'warn' ? '!' : '×')}</i>
+        <div><b>${esc(c.name)}</b><span>${esc(c.detail)}</span></div>
+        <em>${c.ms} ms</em>
+      </div>`).join('');
+    const logs = loadLogs().slice(0, 14);
+    h.innerHTML = logs.map((x) => {
+      const fails = (x.checks || []).filter((c) => c.status === 'fail').length;
+      const warns = (x.checks || []).filter((c) => c.status === 'warn').length;
+      const tag = x.overall === 'ok' ? '通过' : (x.overall === 'fail' ? `${fails} 项异常` : `${warns} 项提醒`);
+      return `<button type="button" class="rb-sc-log ${x.date === log.date ? 'active' : ''}" data-sc-date="${esc(x.date)}"><b>${esc(x.date)}</b><span>${tag}</span></button>`;
+    }).join('') || '<span class="rb-sc-empty">暂无历史日志</span>';
+    h.querySelectorAll('[data-sc-date]').forEach((btn) => {
+      btn.onclick = () => {
+        const d = btn.getAttribute('data-sc-date');
+        const x = loadLogs().find((v) => v.date === d);
+        if (x) { this._selfCheckLog = x; this.renderSelfCheck(); }
+      };
+    });
   }
 
   openCloudModal() {
