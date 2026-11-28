@@ -294,20 +294,33 @@ export class AuthCloudSync {
     }
   }
 
-  // 系统自检：验证云存储桶可写（固定路径覆盖写入，不产生堆积）
-  // 用 1x1 PNG，兼容云存储对 MIME 类型的限制
+  // 系统自检：验证云存储桶可写
+  // 用 1x1 PNG（兼容 MIME 限制），按天使用不同路径，上传前清理同日旧文件
   async testStorage() {
-    const path = 'selfcheck/last-check.png';
+    const d = new Date();
+    const day = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
     const b64 = 'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==';
     const bin = atob(b64);
     const bytes = new Uint8Array(bin.length);
     for (let i = 0; i < bin.length; i += 1) bytes[i] = bin.charCodeAt(i);
     const file = new File([bytes], 'last-check.png', { type: 'image/png' });
+    const tryRemove = async (p) => {
+      try { await app.storage.from('tasks').remove([`cos:tasks/${p}`]); } catch {}
+    };
+    // 清理历史遗留的固定文件，避免“已存在”报错
+    await tryRemove('selfcheck/last-check.png');
+    let path = `selfcheck/${day}.png`;
+    await tryRemove(path);
     const t0 = performance.now();
-    const up = await app.storage.from('tasks').upload(path, file);
+    let up = await app.storage.from('tasks').upload(path, file);
+    if (up && up.error && /already exists|ALREADY_EXISTS/i.test(up.error.message || up.error || '')) {
+      // 删除接口不可用时，改用带时间戳的路径，保证能真实写入
+      path = `selfcheck/${day}-${Date.now()}.png`;
+      up = await app.storage.from('tasks').upload(path, file);
+    }
     if (up && up.error) throw new Error(`上传失败：${up.error.message || up.error}`);
     const ms = Math.round(performance.now() - t0);
-    try { await app.storage.from('tasks').remove([`cos:tasks/${path}`]); } catch {}
+    await tryRemove(path);
     return `上传成功 · ${ms} ms`;
   }
 
