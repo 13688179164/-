@@ -448,6 +448,26 @@ export class ReimburseBoard {
     }
   }
 
+  // 认证模式下状态由云函数变更，pullNow 只回传任务、不带已处理事件；
+  // 这里按 reimbursed_at 补齐本月缺失的事件（幂等，跨设备/刷新后也能恢复当日金额与月报）
+  withProcessedBackfill(tasks, baseEvents) {
+    const { start, end } = monthRange(currentMonthValue());
+    const out = [...(baseEvents || [])];
+    const seen = new Set(out.map((e) => `${e.taskId}|${e.eventDate}`));
+    for (const task of tasks) {
+      if (task.status !== 'reimbursed' || !task.reimbursedAt) continue;
+      const at = new Date(task.reimbursedAt);
+      if (Number.isNaN(at.getTime())) continue;
+      const eventDate = toDateKey(at);
+      if (eventDate < start || eventDate > end) continue;
+      const key = `${task.id}|${eventDate}`;
+      if (seen.has(key)) continue;
+      out.push({ ...this.makeProcessedEvent(task), eventDate, timestamp: task.reimbursedAt });
+      seen.add(key);
+    }
+    return out;
+  }
+
   normalizeTask(t) {
     return {
       // 🔧 云端 id 字段是 varchar(40)，旧数据里超过 40 位的 id 会导致 DATABASE_22001
@@ -3036,8 +3056,11 @@ export class ReimburseBoard {
         t.reimbursedAt, t.reimbursedFrom, t.content,
         (t.attachments || []).map((a) => a.id + ':' + (a.written ? 1 : 0) + ':' + String(a.cloudFileId || '').slice(0, 16)).join('|'),
       ].join('~')).join('\n');
-      const nextProc = (Array.isArray(state.processedEvents) ? state.processedEvents : [])
-        .filter((e) => !sampleIds.has(e.taskId));
+      const nextProc = this.withProcessedBackfill(
+        incoming,
+        (Array.isArray(state.processedEvents) ? state.processedEvents : [])
+          .filter((e) => !sampleIds.has(e.taskId))
+      );
       const sameTasks = sigOf(incoming) === sigOf(this.tasks || []);
       const sameProc = JSON.stringify(nextProc) === JSON.stringify(this.processedEvents || []);
       if (sameTasks && sameProc) return;
