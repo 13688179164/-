@@ -2,6 +2,7 @@
 
 > 版本：**v18** · 生成日期：2026-11-29 · 对应构建：`BUILD = 'v18'`
 > 配套快照：[CODE_STATE.md](./CODE_STATE.md) · 配套文档：《GOODWORK 报销工作台 v18 代码全面解析》
+> 重新生成：`python3 scripts/gen-code-map.py`（会同时刷新 CODE_STATE 的文件指纹）
 
 ## 0. 先读这一页
 

@@ -1,0 +1,378 @@
+#!/usr/bin/env python3
+# -*- coding: utf-8 -*-
+"""重新生成 CODE_MAP.md 与 CODE_STATE.md。
+
+用法（在项目根目录执行）：
+    python3 scripts/gen-code-map.py
+
+说明：
+- 自动读取 src/auth/boot.js 里的 BUILD 作为版本号；
+- 自动计算关键文件 SHA-256 前 16 位；
+- 部署 ID 无法从代码推断，发布后请手动更新下面的 PROD_DEP / PREVIEW_DEP。
+"""
+import os, re, glob, hashlib, datetime
+from pathlib import Path
+
+ROOT = str(Path(__file__).resolve().parents[1])
+FUNC = str(Path(ROOT).parent / 'cloudbase-staging/functions/api/index.js')
+SCHEMA = str(Path(ROOT).parent / 'cloudbase-staging/schema.sql')
+BASE_SCHEMA = str(Path(ROOT).parent / 'cloudbase-staging/base-schema.sql')
+
+# 发布后手动更新这两个部署 ID
+PROD_DEP = 'dep_6b0b049ab75a05fcdee22be1'
+PREVIEW_DEP = 'dep_6b0b0483a98b2da956ad9321'
+
+# 从 boot.js 读取 BUILD，避免版本号写死
+_boot = Path(ROOT, 'src/auth/boot.js').read_text(encoding='utf8')
+_m = re.search(r"const BUILD = '([^']+)'", _boot)
+BUILD = _m.group(1) if _m else 'unknown'
+VERSION = BUILD
+GEN_DATE = datetime.date.today().isoformat()
+
+def rel(p):
+    return os.path.relpath(p, ROOT)
+
+def lines_of(p):
+    with open(p, encoding='utf8') as f:
+        return f.read().splitlines()
+
+def sha(p):
+    h = hashlib.sha256()
+    with open(p, 'rb') as f:
+        for chunk in iter(lambda: f.read(65536), b''):
+            h.update(chunk)
+    return h.hexdigest()[:16]
+
+def exports_of(path):
+    out = []
+    for i, l in enumerate(lines_of(path), 1):
+        m = re.match(r'^export\s+(?:default\s+)?(?:async\s+)?(?:function|class|const|let)\s+([A-Za-z_$][\w$]*)', l)
+        if m:
+            out.append((m.group(1), i))
+    return out
+
+KW = {'if', 'for', 'while', 'switch', 'catch', 'return', 'function', 'else', 'do', 'try'}
+
+def methods_of(path):
+    """返回 [(line, name, group)]；group 取最近一个 /* ---- 分组 ---- */ 注释。"""
+    out = []
+    group = ''
+    for i, l in enumerate(lines_of(path), 1):
+        gm = re.match(r'^  /\* -+ (.+?) -+ \*/', l)
+        if gm:
+            group = gm.group(1).strip()
+            continue
+        m = re.match(r'^  (?:async\s+)?([A-Za-z_$][\w$]*)\s*\(', l)
+        if m and m.group(1) not in KW:
+            out.append((i, m.group(1), group))
+    return out
+
+def table(headers, rows):
+    s = '| ' + ' | '.join(headers) + ' |\n'
+    s += '|' + '|'.join(['---'] * len(headers)) + '|\n'
+    for r in rows:
+        s += '| ' + ' | '.join(str(x) for x in r) + ' |\n'
+    return s
+
+# ---------------- 文件清单 ----------------
+file_roles = {
+    'index.html': '页面入口：样式、canvas、加载层、boot.js',
+    'src/auth/boot.js': '登录门、会话检查、profile、动态加载 main.js、账号入口',
+    'src/main.js': 'GoodworkApp：3D 场景、系统装配、工作台实例化、降级模式',
+    'src/ui/reimburse.js': '业务核心 ReimburseBoard：看板/表单/审批/附件/统计/导出/自检',
+    'src/ui/ui.js': '场景 HUD、面板、Toast、加载层',
+    'src/audio.js': '环境音与交互音效',
+    'src/core/env.js': '生产/预览环境选择',
+    'src/core/authCloudSync.js': '认证模式同步：轮询、推送、附件、删除、状态操作',
+    'src/core/cloudSync.js': '匿名旧模式同步（保留，不用于生产）',
+    'src/core/selfcheck.js': '系统自检十项检查与日志',
+    'src/core/reimburseConfig.js': '部门、分类、三列状态、员工名单、高额配件规则',
+    'src/core/config.js': '季节、相机、动画参数',
+    'src/core/utils.js': '补间、事件总线等工具',
+    'src/core/archive.js': '22 类场景元素档案（3D 展示用）',
+    'src/core/textures.js': '程序化纹理生成',
+    'src/world/island.js': '岛屿地形与海岸',
+    'src/world/buildings.js': '车房与建筑群',
+    'src/world/props.js': '道具、车辆、招牌等',
+    'src/world/terrain.js': '地形几何',
+    'src/world/materials.js': '材质与环境贴图',
+    'src/world/environment.js': '天空、星空、环境光',
+    'src/systems/particles.js': '粒子与光效',
+    'src/systems/seasons.js': '四季切换与灯光',
+    'src/systems/npc.js': 'NPC 与动画',
+    'src/systems/interaction.js': '射线拾取与交互',
+    'src/systems/quest.js': '开场任务与引导',
+    'cloudbase-staging/functions/api/index.js': '云函数：12 个 action、鉴权、SQL、审计',
+}
+
+js_files = ['src/auth/boot.js', 'src/main.js', 'src/ui/reimburse.js', 'src/ui/ui.js', 'src/audio.js',
+            'src/core/env.js', 'src/core/authCloudSync.js', 'src/core/cloudSync.js', 'src/core/selfcheck.js',
+            'src/core/reimburseConfig.js', 'src/core/config.js', 'src/core/utils.js', 'src/core/archive.js',
+            'src/core/textures.js', 'src/world/island.js', 'src/world/buildings.js', 'src/world/props.js',
+            'src/world/terrain.js', 'src/world/materials.js', 'src/world/environment.js',
+            'src/systems/particles.js', 'src/systems/seasons.js', 'src/systems/npc.js',
+            'src/systems/interaction.js', 'src/systems/quest.js']
+
+rows = []
+for f in ['index.html'] + js_files:
+    p = os.path.join(ROOT, f)
+    if not os.path.exists(p):
+        continue
+    n = len(lines_of(p))
+    ex = exports_of(p)
+    exs = '、'.join(x[0] for x in ex[:4]) + ('…' if len(ex) > 4 else '')
+    rows.append((f, n, file_roles.get(f, ''), exs or '—'))
+rows.append(('../cloudbase-staging/functions/api/index.js', len(lines_of(FUNC)), file_roles['cloudbase-staging/functions/api/index.js'], 'exports.main'))
+
+file_table = table(['文件', '行数', '职责', '主要导出'], rows)
+
+# ---------------- 核心类方法 ----------------
+def method_section(path, title, note=''):
+    ms = methods_of(os.path.join(ROOT, path))
+    r = []
+    for line, name, group in ms:
+        r.append((line, f'`{name}`', group or '—'))
+    return f'### {title}\n\n{note}\n\n' + table(['行号', '方法', '分组'], r) + '\n'
+
+reimburse_methods = method_section('src/ui/reimburse.js', 'ReimburseBoard（src/ui/reimburse.js）',
+    '按源码行首两空格自动扫描；少数单行箭头方法可能未收录。分组取最近的 `/* ---- 分组 ---- */` 注释。')
+auth_methods = method_section('src/core/authCloudSync.js', 'AuthCloudSync（src/core/authCloudSync.js）',
+    '当前生产使用的同步器。')
+cloud_methods = method_section('src/core/cloudSync.js', 'CloudSync（src/core/cloudSync.js，历史匿名模式）',
+    '仅作参考；生产已不使用匿名模式。')
+main_methods = method_section('src/main.js', 'GoodworkApp（src/main.js）',
+    '3D 场景与工作台装配；业务逻辑不要写在这里。')
+ui_methods = method_section('src/ui/ui.js', 'UI（src/ui/ui.js）', '场景 HUD 与面板。')
+
+# ---------------- 云函数 action ----------------
+func_rows = []
+for i, l in enumerate(lines_of(FUNC), 1):
+    m = re.search(r"action === '([a-z]+)'", l)
+    if m:
+        func_rows.append((i, m.group(1)))
+func_table = table(['行号', 'action'], func_rows)
+
+# ---------------- CODE_MAP ----------------
+code_map = f'''# GOODWORK 代码地图（CODE_MAP）
+
+> 版本：**{VERSION}** · 生成日期：{GEN_DATE} · 对应构建：`BUILD = '{BUILD}'`
+> 配套快照：[CODE_STATE.md](./CODE_STATE.md) · 配套文档：《GOODWORK 报销工作台 v18 代码全面解析》
+> 重新生成：`python3 scripts/gen-code-map.py`（会同时刷新 CODE_STATE 的文件指纹）
+
+## 0. 先读这一页
+
+这份文件是给“未来的维护者 / AI 助手”看的**代码索引**，不是产品文档。
+对话上下文丢失时，按下面顺序恢复认知：
+
+1. 读 `CODE_STATE.md`：确认版本、部署 ID、文件哈希是否与当前代码一致。
+2. 读本文件第 1、2 节：知道每个文件负责什么、业务链路怎么走。
+3. 改代码前，用 `grep`/搜索定位真实函数，**不要凭本文记忆直接改**。
+4. 改完按第 7 节“改动协议”执行：改版本号 → 预览验证 → 生产发布 → 更新文档。
+5. 行号是 {GEN_DATE} 快照，代码一变就会漂移；函数名比行号可靠。
+
+## 1. 一句话架构
+
+静态前端（原生 ES Modules + Three.js） → CloudBase 云函数 `api` → PostgreSQL `goodwork_*` 表；
+附件由浏览器直传云存储桶 `tasks`，文件登记由云函数写入 `goodwork_attachments`。
+
+## 2. 文件清单与职责
+
+{file_table}
+> `cloudbase-staging` 不在前端站点目录内，部署静态站时不需要上传；它只用于云函数。
+
+## 3. 核心业务类方法索引
+
+### 启动入口（src/auth/boot.js）
+
+| 行号 | 函数 | 用途 |
+|---|---|---|
+| 10 | `injectGate` | 生成登录门 DOM |
+| 70 | `boot` | 检查会话；已登录则 profile + enter |
+| 76 | `enter` | 移除登录门、动态加载 main.js、挂账号入口 |
+| 106 | `profile` | 调云函数 profile，写 `window.__AUTH_USER__` |
+| 114 | `doLogin` | 用户名密码登录 → profile → enter |
+
+{reimburse_methods}
+{auth_methods}
+{cloud_methods}
+{main_methods}
+{ui_methods}
+### 系统自检（src/core/selfcheck.js）
+
+| 行号 | 函数 | 用途 |
+|---|---|---|
+| 96 | `runChecks` | 执行十项检查并汇总 |
+| 186 | `loadLogs` | 读取最近 30 天日志 |
+| 194 | `saveLog` | 按日期保存/覆盖当天日志 |
+| 202 | `logText` | 生成可读文本 |
+| 222 | `downloadLog` | 下载 txt |
+
+> 3D 世界（`src/world/*`、`src/systems/*`）与样式文件（`styles.css`、`reimburse.css`）未逐方法展开；
+> 它们只负责视觉与交互氛围，业务入口统一是“打开报销工作台”。改 3D 前先读对应文件头部注释与导出工厂函数。
+
+## 4. 云函数 action 索引
+
+{func_table}
+全部 action 都在 `cloudbase-staging/functions/api/index.js` 的 `exports.main` 内，先 `currentUser()` 鉴权，再分支。
+
+## 5. 关键调用链
+
+### 5.1 登录
+`index.html` → `boot.js: boot()` → `auth.getLoginState()` → `profile()`（云函数 `profile`）
+→ `enter()` → 动态 `import main.js` → `main.js` 创建全局同步单例 → `GoodworkApp.boot()`
+→ `new ReimburseBoard()` → `renderAll()`。
+
+### 5.2 新建报销
+`handleAction('new')` → `openDrawer()` → `saveDrawer()` → `persistTasks()` + `markPendingCreate()`
+→ `pushNow()` → 云函数 `create` → 上传附件 → 云函数 `attach` → 云函数 `submit`
+→ `pullNow()` → `applyCloudState()` → `renderAll()`。
+
+### 5.3 标记已报销
+`authAction('reimburse')` → 云函数 `reimburse`（写 `reimbursed_at`）
+→ `pullNow()` → `applyCloudState()` → `withProcessedBackfill()` 补齐事件
+→ `renderProcessed()` 更新当日金额 → `exportProcessed()` 有数据可导。
+
+### 5.4 管理员删除
+`confirmDelete()` → `deleteTask()` → 云函数 `remove`
+→ 本地移除任务与事件 → `pullNow()`；成员端按“云端缺失且非 pendingCreate”移除。
+
+## 6. 数据与存储速查
+
+| 项目 | 值 |
+|---|---|
+| 生产环境 | attractive-starfish-d0bp2e865971 |
+| 预览环境 | ready-puma-d4gmuy5yeca0a8f3c |
+| 任务表 | goodwork_tasks |
+| 附件表 | goodwork_attachments（task_id 级联删除） |
+| 用户表 | goodwork_users（username / auth_uid / role / status） |
+| 审计表 | goodwork_audit（只增） |
+| 事件表 | goodwork_processed（认证模式不读写） |
+| 存储桶 | tasks |
+| 附件路径 | attachments/{{username}}/{{taskId}}/{{attId}}-{{timestamp}}.{{ext}} |
+| 本地任务键 | goodwork.reimburse.tasks.v3 |
+| 本地事件键 | goodwork.reimburse.processed.v1 |
+| 待创建键 | goodwork.reimburse.pendingCreate.v1 |
+| 自检日志键 | goodwork.selfcheck.logs.v1 |
+
+## 7. 改动协议（每次必须执行）
+
+1. **确认版本**：账号菜单 `BUILD`、`CODE_STATE.md`、当前部署 ID 三者一致。
+2. **定位**：先用函数名/关键字搜索，读完整方法；不要只读片段。
+3. **判断层次**：前端展示 / 业务规则 / 同步 / 云函数 / 数据库，逐层确认要不要一起改。
+4. **改版本号**：`index.html` → `boot.js` → `main.js` 的 `?v=` 与 `boot.js BUILD` 一起更新。
+5. **预览验证**：用成员、管理员两个账号跑登录、新建、审批、报销、删除、导出。
+6. **生产发布**：先预览站，后生产站；记录部署 ID。
+7. **更新文档**：本文件行号、`CODE_STATE.md` 哈希、Word 文档对应章节。
+
+## 8. 已知限制（不要误当 Bug）
+
+- 发票“已取得”标记目前只写本地，认证模式没有云端 action。
+- 高额配件三个字段（highValuePart / crossMonth / stockingCost）前端计算，云函数 create/update 未完整写入。
+- 任务列表 `list` 最多返回 200 条，暂无分页。
+- 删除任务只删数据库登记，云存储对象文件保留。
+- “已补充附件”列是旧版遗留，服务端不会产生 `supplemented` 状态。
+- 管理员不能编辑他人单据（`update` 按 `applicant_uid` 过滤）。
+- 驳回 `rejected` 为终态，当前不能重新提交。
+
+## 9. Word 文档章节映射
+
+| 想了解 | 看 Word 文档 |
+|---|---|
+| 架构、请求链路 | 第 2、3 章 |
+| 启动与登录 | 第 4 章 |
+| 业务核心方法 | 第 5 章、第 10 章 |
+| 同步规则 | 第 6 章 |
+| 云函数与数据库 | 第 7、8 章 |
+| 全流程 | 第 9 章 |
+| 改动指南 | 第 11 章 |
+| 已知坑 | 第 12 章 |
+'''
+
+# ---------------- CODE_STATE ----------------
+hash_files = ['index.html', 'src/auth/boot.js', 'src/main.js', 'src/ui/reimburse.js',
+              'src/core/authCloudSync.js', 'src/core/selfcheck.js', 'src/core/env.js',
+              'src/core/reimburseConfig.js', 'cloudbase-staging/functions/api/index.js',
+              'cloudbase-staging/schema.sql', 'cloudbase-staging/base-schema.sql']
+hrows = []
+for f in hash_files:
+    p = os.path.join(ROOT, f) if not f.startswith('cloudbase-staging') else os.path.join(str(Path(ROOT).parent), f)
+    if os.path.exists(p):
+        hrows.append((f, len(lines_of(p)), sha(p)))
+
+state = f'''# GOODWORK 代码状态快照（CODE_STATE）
+
+> 快照日期：{GEN_DATE} · 系统版本：**{VERSION}** · 构建：`BUILD = '{BUILD}'`
+> 用途：判断“文档/索引”是否与当前代码一致；发现漂移时先更新本文件，再改业务代码。
+
+## 1. 当前部署
+
+| 项目 | 值 |
+|---|---|
+| 生产站点 | https://37l9gib3n8sziipttw9.traesite.cn |
+| 生产部署 ID | `{PROD_DEP}` |
+| 预览站点 | https://37m3azrfslbooai6pa4.traesite.cn |
+| 预览部署 ID | `{PREVIEW_DEP}` |
+| 生产环境 | attractive-starfish-d0bp2e865971（上海） |
+| 预览环境 | ready-puma-d4gmuy5yeca0a8f3c |
+| 云函数 | `api` · Node.js 18.15 · 256MB · 20s |
+| 存储桶 | `tasks` |
+
+## 2. 关键文件指纹
+
+| 文件 | 行数 | SHA-256（前 16 位） |
+|---|---|---|
+''' + ''.join(f'| {f} | {n} | `{h}` |\n' for f, n, h in hrows) + f'''
+> 校验方法：`shasum -a 256 <文件> | cut -c1-16`。
+> 若哈希与上表不一致，说明代码已变更；先确认变更内容，再更新本表与 `CODE_MAP.md`。
+
+## 3. 版本号位置
+
+| 位置 | 当前值 |
+|---|---|
+| `index.html` → `boot.js` | `?v=20261129v1` |
+| `boot.js` → `main.js` | `?v=20261129v1` |
+| `main.js` → `reimburse.js` | `?v=20261129v1` |
+| `boot.js` 的 `BUILD` | `{BUILD}` |
+
+发布新版本时，这四处必须一起改，否则浏览器会混合加载新旧模块。
+
+## 4. 当前数据与配置事实
+
+- 生产数据库当前记录数：以线上为准（自检或 `select count(*)` 查看）。
+- 生产匿名登录：已关闭；所有访问必须登录。
+- API Key：云函数环境变量 `TCB_API_KEY`，永不过期。
+- 云存储策略：控制台配置，代码库无策略 SQL；改策略需在控制台操作并记录在此。
+- 生产数据备份表：`goodwork_tasks_bak_20261127`、`goodwork_attachments_bak_20261127`、`goodwork_users_bak_20261127`。
+
+## 5. 已知代码限制
+
+| 限制 | 影响 | 相关文件 |
+|---|---|---|
+| 发票状态不云端同步 | 换设备后“已取得发票”丢失 | reimburse.js `markInvoiceReceived` |
+| 高额配件字段未完整入库 | 刷新后标记丢失 | 云函数 create/update |
+| list 上限 200 | 数据多时看不全 | 云函数 list |
+| 删除不清理云存储对象 | 存储缓慢增长 | 云函数 remove |
+| `supplemented` 为遗留列 | 该列长期为空 | reimburseConfig / 看板 |
+| 管理员不能编辑他人单据 | 按钮可能可点但保存失败 | 云函数 update |
+
+## 6. 漂移检查与更新流程
+
+1. 部署前：确认 `BUILD` 与部署 ID；跑一次自检。
+2. 代码改动后：更新本文件第 2 节哈希、第 3 节版本号、第 1 节部署 ID。
+3. 同步更新 `CODE_MAP.md` 的方法行号（可重新运行生成脚本）。
+4. 同步更新 Word 文档第 10 章函数索引、第 12 章已知坑、第 14.3 版本演进。
+5. 把新部署 ID 写入 Word 附录 A。
+
+## 7. 文档与代码的边界
+
+- 本文件与 `CODE_MAP.md` 是**快照**，不是运行时真相；运行时以浏览器加载的代码与云函数部署为准。
+- 涉及 3D、CSS、导出细节时，必须读源码；索引只保证“找得到”，不保证“记得住每一行”。
+- 新会话只拿到 Word 文档时，应先读第 3、10、12 章，再要求提供源码或仓库路径。
+'''
+
+with open(os.path.join(ROOT, 'CODE_MAP.md'), 'w', encoding='utf8') as f:
+    f.write(code_map)
+with open(os.path.join(ROOT, 'CODE_STATE.md'), 'w', encoding='utf8') as f:
+    f.write(state)
+print('written CODE_MAP.md / CODE_STATE.md')
+print('hash rows', len(hrows))
