@@ -1,0 +1,11 @@
+{
+  "appId": "cn.goodwork.finance",
+  "appName": "GOODWORK",
+  "webDir": "www",
+  "server": {
+    "androidScheme": "https"
+  },
+  "android": {
+    "backgroundColor": "#05070d"
+  }
+}

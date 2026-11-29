@@ -31,7 +31,7 @@
 | src/ui/reimburse.js | 5256 | 业务核心 ReimburseBoard：看板/表单/审批/附件/统计/导出/自检 | ReimburseBoard |
 | src/ui/ui.js | 850 | 场景 HUD、面板、Toast、加载层 | UI |
 | src/audio.js | 219 | 环境音与交互音效 | AudioEngine |
-| src/core/env.js | 20 | 生产/预览环境选择 | PROD_ENV、STAGING_ENV、resolveEnv |
+| src/core/env.js | 23 | 生产/预览环境选择 | PROD_ENV、STAGING_ENV、resolveEnv |
 | src/core/authCloudSync.js | 502 | 认证模式同步：轮询、推送、附件、删除、状态操作 | AuthCloudSync |
 | src/core/cloudSync.js | 1812 | 匿名旧模式同步（保留，不用于生产） | CloudSync |
 | src/core/selfcheck.js | 234 | 系统自检十项检查与日志 | todayKey、runChecks、loadLogs、saveLog… |
@@ -40,7 +40,7 @@
 | src/core/utils.js | 162 | 补间、事件总线等工具 | clamp、lerp、invLerp、smoothstep… |
 | src/core/archive.js | 350 | 22 类场景元素档案（3D 展示用） | INTERACTIONS、getInteraction |
 | src/core/textures.js | 829 | 程序化纹理生成 | makeSpaceTexture、makeGrassTexture、makeAsphaltTexture、makeStoneTexture… |
-| src/core/pwa.js | 335 | PWA 外壳：注册 SW、安装入口、新版本提示、离线只读横幅 | — |
+| src/core/pwa.js | 341 | PWA 外壳：注册 SW、安装入口、新版本提示、离线只读横幅 | — |
 | sw.js | 114 | Service Worker：外壳预缓存、导航回退、静态资源 SWR、旧缓存清理 | — |
 | src/world/island.js | 1309 | 岛屿地形与海岸 | createIsland |
 | src/world/buildings.js | 932 | 车房与建筑群 | createBuildings |
@@ -466,6 +466,7 @@
 - 离线为“只读缓存”：外壳能打开，登录与写数据仍依赖 CloudBase 云函数。
 - 手机端不等待 `beforeinstallprompt`：微信 / QQ / iOS / 安卓都固定显示安装入口，点击后按浏览器给出对应步骤；桌面端仍走原生安装提示。
 - iOS 独立模式的存储与 Safari 隔离，装到主屏后需重新登录一次。
+- 安卓 App 用 Capacitor 打包、资源内置（非薄壳）：工程 `/workspace/goodwork-apk`，`build-apk.sh` 一键出包；App 内 `env.js` 强制生产环境，前端关闭 PWA 安装与 SW，导出/下载改走系统分享。
 
 ## 7. 改动协议（每次必须执行）
 

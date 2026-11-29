@@ -1,5 +1,5 @@
 import cloudbase from '../../vendor/cloudbase-v3.esm.js';
-import { resolveEnv } from '../core/env.js?v=20261127v1';
+import { resolveEnv } from '../core/env.js?v=20261129v2';
 
 const ENV = resolveEnv();
 const BUILD = 'v18';

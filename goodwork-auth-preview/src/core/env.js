@@ -16,5 +16,8 @@ export function resolveEnv() {
     if (saved === 'prod') return PROD_ENV;
     if (saved === 'staging') return STAGING_ENV;
   } catch { /* noop */ }
+  // Capacitor 打包的安卓 App 内 hostname 是 localhost，必须强制生产环境
+  const native = window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform();
+  if (native) return PROD_ENV;
   return PROD_HOSTS.some((re) => re.test(location.hostname)) ? PROD_ENV : STAGING_ENV;
 }

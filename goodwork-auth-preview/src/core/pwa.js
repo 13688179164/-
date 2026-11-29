@@ -11,6 +11,9 @@ const STORE = {
 const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent)
   || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
 
+// Capacitor 打包的安卓 App 内不注册 SW，也不显示“安装到桌面/新版本”提示
+const isNativeApp = !!(window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform());
+
 const isStandalone = () => window.matchMedia('(display-mode: standalone)').matches
   || window.navigator.standalone === true;
 
@@ -322,10 +325,13 @@ function watchRegistration(reg) {
 
 injectStyle();
 setupOfflineBar();
-setupInstallEntry();
-setupUpdateBar();
 
-if ('serviceWorker' in navigator) {
+if (!isNativeApp) {
+  setupInstallEntry();
+  setupUpdateBar();
+}
+
+if (!isNativeApp && 'serviceWorker' in navigator) {
   window.addEventListener('load', () => {
     navigator.serviceWorker
       .register('./sw.js', { scope: './' })

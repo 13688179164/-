@@ -1,0 +1,20 @@
+{
+  "name": "goodwork-apk",
+  "version": "1.0.0",
+  "private": true,
+  "description": "GOODWORK 古德車房财务工作台 Android 安装包（Capacitor，资源内置）",
+  "scripts": {
+    "sync": "cap sync android",
+    "build": "cd android && ./gradlew assembleRelease"
+  },
+  "dependencies": {
+    "@capacitor/android": "^7.6.11",
+    "@capacitor/core": "^7.6.11",
+    "@capacitor/filesystem": "^7.1.9",
+    "@capacitor/share": "^7.0.4"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "^7.6.11",
+    "esbuild": "^0.28.2"
+  }
+}

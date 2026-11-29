@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">GOODWORK</string>
+    <string name="title_activity_main">GOODWORK</string>
+    <string name="package_name">cn.goodwork.finance</string>
+    <string name="custom_url_scheme">cn.goodwork.finance</string>
+</resources>

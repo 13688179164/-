@@ -1,0 +1,21 @@
+#!/usr/bin/env bash
+# 一键重新打包安卓安装包（资源内置，非薄壳）
+# 发布新版本前：先把 android/app/build.gradle 的 versionCode +1，versionName 改成新版本号。
+set -euo pipefail
+ROOT="$(cd "$(dirname "$0")" && pwd)"
+cd "$ROOT"
+
+"$ROOT/sync-web.sh"
+npx cap sync android
+
+export JAVA_HOME="$(mise where java@21)"
+export ANDROID_HOME=/opt/android-sdk
+export GRADLE_OPTS="-Dhttps.proxyHost=127.0.0.1 -Dhttps.proxyPort=18080 -Dhttp.proxyHost=127.0.0.1 -Dhttp.proxyPort=18080"
+
+cd "$ROOT/android"
+./gradlew assembleRelease --no-daemon
+
+OUT="$ROOT/android/app/build/outputs/apk/release/app-release.apk"
+VER="$(grep -m1 'versionName' "$ROOT/android/app/build.gradle" | sed -E 's/.*"([^"]+)".*/\1/')"
+cp "$OUT" "/workspace/GOODWORK-Android-v${VER}.apk"
+echo "APK: /workspace/GOODWORK-Android-v${VER}.apk"
