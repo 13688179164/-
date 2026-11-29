@@ -120,7 +120,16 @@ class GoodworkApp {
       return;
     }
     this.renderer = renderer;
-    const pr = Math.min(window.devicePixelRatio || 1, 1.75);
+    // 性能档位：手机降低像素比并关闭泛光；桌面限制像素比，避免高分屏过度渲染
+    const isMobile = /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent)
+      || (navigator.maxTouchPoints > 1 && window.innerWidth < 900);
+    this.quality = {
+      mobile: isMobile,
+      dpr: isMobile ? 1.2 : Math.min(window.devicePixelRatio || 1, 1.5),
+      bloom: !isMobile,
+      step: 0,
+    };
+    const pr = this.quality.dpr;
     renderer.setPixelRatio(pr);
     renderer.setSize(window.innerWidth, window.innerHeight, false);
     renderer.outputColorSpace = THREE.SRGBColorSpace;
@@ -162,6 +171,7 @@ class GoodworkApp {
       new THREE.Vector2(window.innerWidth, window.innerHeight),
       0.55, 0.72, 0.8
     );
+    this.bloomPass.enabled = this.quality.bloom;
     this.outputPass = new OutputPass();
     this.composer.addPass(this.renderPass);
     this.composer.addPass(this.bloomPass);
@@ -585,9 +595,22 @@ class GoodworkApp {
   }
 
   startLoop() {
-    const loop = () => {
+    let last = 0;
+    const loop = (now) => {
       requestAnimationFrame(loop);
+
+      // 报销工作台全屏打开 / 页面不可见时，完全暂停 3D 渲染，把 GPU 让给工作台
+      if (document.hidden || document.body.classList.contains('is-focus')) {
+        this.clock.getDelta();
+        last = 0;
+        return;
+      }
+
       const dt = Math.min(this.clock.getDelta(), 0.05);
+      // 60fps 上限：高刷屏上不做无意义的双倍渲染
+      if (now - last < 15) return;
+      last = now;
+
       this.time += dt;
       this.frameCount++;
 
@@ -613,7 +636,7 @@ class GoodworkApp {
       }
       this.updateStats(dt);
     };
-    loop();
+    loop(0);
   }
 
   updateStats(dt) {
@@ -625,6 +648,33 @@ class GoodworkApp {
       this._fpsFrames = 0;
       const calls = this.renderer.info.render.calls;
       this.ui.setStats(Math.min(120, this.fps), this.particles.count, calls);
+
+      // 启动 3 秒后仍持续低帧，自动降一档画质（先关泛光，再降像素比）
+      if (this.time > 3) {
+        if (this.fps < 40) {
+          this._lowFps = (this._lowFps || 0) + 1;
+          if (this._lowFps >= 3) this.degradeQuality();
+        } else {
+          this._lowFps = 0;
+        }
+      }
+    }
+  }
+
+  degradeQuality() {
+    this._lowFps = 0;
+    const q = this.quality;
+    if (!q) return;
+    if (q.bloom) {
+      q.bloom = false;
+      this.bloomPass.enabled = false;
+      return;
+    }
+    if (q.dpr > 1.05) {
+      q.dpr = Math.max(1, q.dpr - 0.2);
+      this.renderer.setPixelRatio(q.dpr);
+      this.composer.setPixelRatio(q.dpr);
+      this.resize();
     }
   }
 

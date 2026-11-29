@@ -13,7 +13,7 @@ export ANDROID_HOME=/opt/android-sdk
 export GRADLE_OPTS="-Dhttps.proxyHost=127.0.0.1 -Dhttps.proxyPort=18080 -Dhttp.proxyHost=127.0.0.1 -Dhttp.proxyPort=18080"
 
 cd "$ROOT/android"
-./gradlew assembleRelease --no-daemon
+gradle assembleRelease --no-daemon
 
 OUT="$ROOT/android/app/build/outputs/apk/release/app-release.apk"
 VER="$(grep -m1 'versionName' "$ROOT/android/app/build.gradle" | sed -E 's/.*"([^"]+)".*/\1/')"

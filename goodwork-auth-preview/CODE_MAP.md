@@ -27,7 +27,7 @@
 | index.html | 215 | 页面入口：样式、canvas、加载层、boot.js | — |
 | manifest.json | 37 | PWA 清单：名称 GOODWORK、standalone、图标、start_url | — |
 | src/auth/boot.js | 149 | 登录门、会话检查、profile、动态加载 main.js、账号入口 | — |
-| src/main.js | 691 | GoodworkApp：3D 场景、系统装配、工作台实例化、降级模式 | — |
+| src/main.js | 741 | GoodworkApp：3D 场景、系统装配、工作台实例化、降级模式 | — |
 | src/ui/reimburse.js | 5256 | 业务核心 ReimburseBoard：看板/表单/审批/附件/统计/导出/自检 | ReimburseBoard |
 | src/ui/ui.js | 850 | 场景 HUD、面板、Toast、加载层 | UI |
 | src/audio.js | 219 | 环境音与交互音效 | AudioEngine |
@@ -319,19 +319,20 @@
 | 60 | `requestAnimationFrame` | — |
 | 64 | `constructor` | — |
 | 88 | `boot` | — |
-| 322 | `bindUI` | — |
-| 349 | `bindEnvironment` | — |
-| 365 | `handleAction` | — |
-| 401 | `onSelect` | — |
-| 423 | `onSeasonChanged` | — |
-| 436 | `enterGarageFlow` | 三阶段运镜 |
-| 497 | `exitGarageFocus` | 三阶段运镜 |
-| 532 | `startIntro` | 三阶段运镜 |
-| 572 | `updateInteractionState` | 三阶段运镜 |
-| 578 | `resize` | 三阶段运镜 |
-| 587 | `startLoop` | 三阶段运镜 |
-| 619 | `updateStats` | 三阶段运镜 |
-| 631 | `exposeDebug` | 三阶段运镜 |
+| 332 | `bindUI` | — |
+| 359 | `bindEnvironment` | — |
+| 375 | `handleAction` | — |
+| 411 | `onSelect` | — |
+| 433 | `onSeasonChanged` | — |
+| 446 | `enterGarageFlow` | 三阶段运镜 |
+| 507 | `exitGarageFocus` | 三阶段运镜 |
+| 542 | `startIntro` | 三阶段运镜 |
+| 582 | `updateInteractionState` | 三阶段运镜 |
+| 588 | `resize` | 三阶段运镜 |
+| 597 | `startLoop` | 三阶段运镜 |
+| 642 | `updateStats` | 三阶段运镜 |
+| 664 | `degradeQuality` | 三阶段运镜 |
+| 681 | `exposeDebug` | 三阶段运镜 |
 
 
 ### UI（src/ui/ui.js）
@@ -467,6 +468,7 @@
 - 手机端不等待 `beforeinstallprompt`：微信 / QQ / iOS / 安卓都固定显示安装入口，点击后按浏览器给出对应步骤；桌面端仍走原生安装提示。
 - iOS 独立模式的存储与 Safari 隔离，装到主屏后需重新登录一次。
 - 安卓 App 用 Capacitor 打包、资源内置（非薄壳）：工程 `/workspace/goodwork-apk`，`build-apk.sh` 一键出包；App 内 `env.js` 强制生产环境，前端关闭 PWA 安装与 SW，导出/下载改走系统分享。
+- 3D 性能档位在 `main.js`：工作台打开（`body.is-focus`）时暂停渲染并隐藏画布；手机 DPR 1.2、关闭泛光；桌面 DPR ≤1.5；渲染上限 60fps；连续低帧自动降档（`degradeQuality`）。
 
 ## 7. 改动协议（每次必须执行）
 

@@ -10,7 +10,7 @@
  * 3. 云函数 / CloudBase 请求是跨域 POST，不在本 SW 的缓存范围内。
  */
 
-const CACHE = 'gw-shell-v18-20261129b';
+const CACHE = 'gw-shell-v18-20261129c';
 const OFFLINE_URL = './index.html';
 
 const PRECACHE = [
