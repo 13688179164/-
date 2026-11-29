@@ -18,4 +18,7 @@ gradle assembleRelease --no-daemon
 OUT="$ROOT/android/app/build/outputs/apk/release/app-release.apk"
 VER="$(grep -m1 'versionName' "$ROOT/android/app/build.gradle" | sed -E 's/.*"([^"]+)".*/\1/')"
 cp "$OUT" "/workspace/GOODWORK-Android-v${VER}.apk"
+mkdir -p /workspace/goodwork-auth-preview/download
+cp "$OUT" /workspace/goodwork-auth-preview/download/GOODWORK.apk
 echo "APK: /workspace/GOODWORK-Android-v${VER}.apk"
+echo "下载地址: https://37l9gib3n8sziipttw9.traesite.cn/download/GOODWORK.apk（重新部署网页后生效）"
