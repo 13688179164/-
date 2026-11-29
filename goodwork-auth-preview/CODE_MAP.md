@@ -40,7 +40,7 @@
 | src/core/utils.js | 162 | 补间、事件总线等工具 | clamp、lerp、invLerp、smoothstep… |
 | src/core/archive.js | 350 | 22 类场景元素档案（3D 展示用） | INTERACTIONS、getInteraction |
 | src/core/textures.js | 829 | 程序化纹理生成 | makeSpaceTexture、makeGrassTexture、makeAsphaltTexture、makeStoneTexture… |
-| src/core/pwa.js | 296 | PWA 外壳：注册 SW、安装入口、新版本提示、离线只读横幅 | — |
+| src/core/pwa.js | 329 | PWA 外壳：注册 SW、安装入口、新版本提示、离线只读横幅 | — |
 | sw.js | 114 | Service Worker：外壳预缓存、导航回退、静态资源 SWR、旧缓存清理 | — |
 | src/world/island.js | 1309 | 岛屿地形与海岸 | createIsland |
 | src/world/buildings.js | 932 | 车房与建筑群 | createBuildings |
@@ -464,6 +464,7 @@
 - 清单文件名必须是 `manifest.json`：静态托管对 `.webmanifest` 返回 `binary/octet-stream`，浏览器不识别为可安装清单。
 - 每次发布都要递增 `sw.js` 的 `CACHE`（当前 `gw-shell-v18-20261129b`），否则浏览器继续使用旧外壳。
 - 离线为“只读缓存”：外壳能打开，登录与写数据仍依赖 CloudBase 云函数。
+- 手机端不等待 `beforeinstallprompt`：微信 / QQ / iOS / 安卓都固定显示安装入口，点击后按浏览器给出对应步骤；桌面端仍走原生安装提示。
 - iOS 独立模式的存储与 Safari 隔离，装到主屏后需重新登录一次。
 
 ## 7. 改动协议（每次必须执行）

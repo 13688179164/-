@@ -6,7 +6,6 @@
 
 const STORE = {
   installDismissed: 'goodwork.pwa.installDismissed.v1',
-  iosHintSeen: 'goodwork.pwa.iosHintSeen.v1',
 };
 
 const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent)
@@ -51,7 +50,7 @@ function injectStyle() {
       border-radius:50%;border:0;background:transparent;color:#9c9a92;cursor:pointer;font-size:14px;}
 
     .gw-install-pill{position:fixed;right:14px;bottom:calc(16px + env(safe-area-inset-bottom));
-      z-index:99989;display:flex;align-items:center;gap:8px;padding:8px 12px 8px 10px;border-radius:100px;
+      z-index:100000;display:flex;align-items:center;gap:8px;padding:8px 12px 8px 10px;border-radius:100px;
       background:rgba(12,15,30,.92);border:1px solid rgba(216,180,119,.4);color:#e9d5ab;
       box-shadow:0 10px 28px rgba(0,0,0,.5);backdrop-filter:blur(10px);cursor:pointer;
       font:11px/1 "Microsoft YaHei","PingFang SC",system-ui,sans-serif;}
@@ -60,8 +59,8 @@ function injectStyle() {
     .gw-install-pill .gw-install-x{display:grid;place-items:center;width:18px;height:18px;margin-left:2px;
       border-radius:50%;background:rgba(255,255,255,.08);color:#9c9a92;font-size:12px;}
     @media (max-width:700px){
-      .gw-install-pill{right:10px;bottom:calc(78px + env(safe-area-inset-bottom));padding:7px 10px;}
-      .gw-install-pill span.gw-install-label{display:none;}
+      .gw-install-pill{right:10px;bottom:calc(80px + env(safe-area-inset-bottom));padding:7px 10px;font-size:11px;}
+      .gw-install-pill .gw-install-x{width:16px;height:16px;}
     }
 
     .gw-ios-mask{position:fixed;inset:0;z-index:100001;display:grid;place-items:end center;
@@ -144,17 +143,17 @@ function setupInstallEntry() {
   });
 
   installPill.addEventListener('click', async () => {
-    if (isIOS) {
-      openIosSheet();
+    if (deferredPrompt) {
+      deferredPrompt.prompt();
+      try {
+        const { outcome } = await deferredPrompt.userChoice;
+        if (outcome === 'accepted') dismiss();
+      } catch (_) { /* ignore */ }
+      deferredPrompt = null;
       return;
     }
-    if (!deferredPrompt) return;
-    deferredPrompt.prompt();
-    try {
-      const { outcome } = await deferredPrompt.userChoice;
-      if (outcome === 'accepted') dismiss();
-    } catch (_) { /* ignore */ }
-    deferredPrompt = null;
+    // 微信 / QQ / 小米 / 华为 / iOS 等没有 beforeinstallprompt 的浏览器
+    openInstallSheet();
   });
 
   window.addEventListener('beforeinstallprompt', (e) => {
@@ -169,18 +168,15 @@ function setupInstallEntry() {
     showToast('已安装到桌面，可从主屏直接打开');
   });
 
-  if (isIOS) {
-    // iOS 没有 beforeinstallprompt：首次进入时提示一次
-    let seen = false;
-    try { seen = localStorage.getItem(STORE.iosHintSeen) === '1'; } catch (_) { /* ignore */ }
-    if (!isStandalone() && !seen) {
-      setTimeout(() => {
-        if (isStandalone()) return;
-        try { localStorage.setItem(STORE.iosHintSeen, '1'); } catch (_) { /* ignore */ }
-        showInstallPill(true);
-      }, 1600);
-    }
+  // 手机端不依赖 beforeinstallprompt（很多内置浏览器根本不触发），
+  // 进入后固定展示入口，点开给出对应浏览器的安装步骤。
+  if (isMobile() && !isStandalone()) {
+    setTimeout(() => showInstallPill(), 1500);
   }
+}
+
+function isMobile() {
+  return isIOS || /Android|Mobile|HarmonyOS/i.test(navigator.userAgent);
 }
 
 function showInstallPill(force) {
@@ -191,25 +187,62 @@ function showInstallPill(force) {
   installPill.hidden = false;
 }
 
-function openIosSheet() {
-  if (iosSheet) { iosSheet.hidden = false; return; }
+function installSteps() {
+  const ua = navigator.userAgent;
+  if (/MicroMessenger/i.test(ua)) {
+    return {
+      title: '请在浏览器中安装',
+      steps: ['点右上角「…」', '选择「在浏览器打开」', '在浏览器里再点「安装到桌面」'],
+    };
+  }
+  if (/QQ\/|QQBrowser|MQQBrowser/i.test(ua)) {
+    return {
+      title: '请在浏览器中安装',
+      steps: ['点右上角「…」', '选择「在浏览器打开」', '在浏览器里再点「安装到桌面」'],
+    };
+  }
+  if (isIOS) {
+    if (/CriOS|EdgiOS|FxiOS|OPiOS/i.test(ua)) {
+      return {
+        title: '请用 Safari 打开',
+        steps: ['复制网址，在 Safari 中打开', '点底部「分享」按钮', '选择「添加到主屏幕」'],
+      };
+    }
+    return {
+      title: '添加到主屏幕',
+      steps: ['在 Safari 底部点「分享」按钮', '向上滑动，选择「添加到主屏幕」', '点右上角「添加」'],
+    };
+  }
+  if (/Android/i.test(ua)) {
+    return {
+      title: '安装到桌面',
+      steps: ['点浏览器右上角「⋮」或「≡」', '选择「安装应用」或「添加到主屏幕」', '按提示确认即可'],
+    };
+  }
+  return {
+    title: '安装到桌面',
+    steps: ['点地址栏右侧的安装图标', '或打开浏览器菜单，选择「安装 GOODWORK」'],
+  };
+}
+
+function openInstallSheet() {
+  if (iosSheet) {
+    iosSheet.hidden = false;
+    return;
+  }
+  const { title, steps } = installSteps();
   iosSheet = document.createElement('div');
   iosSheet.className = 'gw-ios-mask';
   iosSheet.innerHTML = `
     <div class="gw-ios-card">
-      <h3>添加到主屏幕</h3>
-      <ol>
-        <li>在 Safari 底部点「分享」按钮</li>
-        <li>向上滑动，选择「添加到主屏幕」</li>
-        <li>点右上角「添加」，桌面就会出现 GOODWORK 图标</li>
-      </ol>
+      <h3>${title}</h3>
+      <ol>${steps.map((s) => `<li>${s}</li>`).join('')}</ol>
       <button type="button" class="gw-ios-ok">我知道了</button>
     </div>
   `;
   document.body.appendChild(iosSheet);
   const close = () => {
     iosSheet.hidden = true;
-    try { localStorage.setItem(STORE.iosHintSeen, '1'); } catch (_) { /* ignore */ }
   };
   iosSheet.querySelector('.gw-ios-ok').addEventListener('click', close);
   iosSheet.addEventListener('click', (e) => { if (e.target === iosSheet) close(); });

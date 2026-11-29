@@ -19,7 +19,7 @@ SCHEMA = str(Path(ROOT).parent / 'cloudbase-staging/schema.sql')
 BASE_SCHEMA = str(Path(ROOT).parent / 'cloudbase-staging/base-schema.sql')
 
 # 发布后手动更新这两个部署 ID
-PROD_DEP = 'dep_6b0c13f664cfba5be0210397'
+PROD_DEP = 'dep_6b0c16906c88433fd9f8bd11'
 PREVIEW_DEP = 'dep_6b0b0483a98b2da956ad9321'
 
 # 从 boot.js 读取 BUILD，避免版本号写死
@@ -27,6 +27,11 @@ _boot = Path(ROOT, 'src/auth/boot.js').read_text(encoding='utf8')
 _m = re.search(r"const BUILD = '([^']+)'", _boot)
 BUILD = _m.group(1) if _m else 'unknown'
 VERSION = BUILD
+
+# PWA 外壳单独带版本号，从 index.html 读取
+_html = open(os.path.join(ROOT, 'index.html'), encoding='utf8').read()
+_pwa = re.search(r'pwa\.js\?v=([0-9A-Za-z]+)', _html)
+PWA_VER = _pwa.group(1) if _pwa else 'unknown'
 GEN_DATE = datetime.date.today().isoformat()
 
 def rel(p):
@@ -271,6 +276,7 @@ code_map = f'''# GOODWORK 代码地图（CODE_MAP）
 - 清单文件名必须是 `manifest.json`：静态托管对 `.webmanifest` 返回 `binary/octet-stream`，浏览器不识别为可安装清单。
 - 每次发布都要递增 `sw.js` 的 `CACHE`（当前 `gw-shell-v18-20261129b`），否则浏览器继续使用旧外壳。
 - 离线为“只读缓存”：外壳能打开，登录与写数据仍依赖 CloudBase 云函数。
+- 手机端不等待 `beforeinstallprompt`：微信 / QQ / iOS / 安卓都固定显示安装入口，点击后按浏览器给出对应步骤；桌面端仍走原生安装提示。
 - iOS 独立模式的存储与 Safari 隔离，装到主屏后需重新登录一次。
 
 ## 7. 改动协议（每次必须执行）
@@ -353,6 +359,7 @@ state = f'''# GOODWORK 代码状态快照（CODE_STATE）
 | `boot.js` → `main.js` | `?v=20261129v1` |
 | `main.js` → `reimburse.js` | `?v=20261129v1` |
 | `boot.js` 的 `BUILD` | `{BUILD}` |
+| `index.html` → `pwa.js` | `?v={PWA_VER}` |
 
 发布新版本时，这四处必须一起改，否则浏览器会混合加载新旧模块。
 
