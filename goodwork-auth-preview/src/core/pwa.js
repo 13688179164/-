@@ -214,6 +214,12 @@ function installSteps() {
     };
   }
   if (/Android/i.test(ua)) {
+    if (/VivoBrowser|OppoBrowser|HeyTapBrowser|MiuiBrowser|XiaoMi|HuaweiBrowser|HONORBrowser|Quark|UCBrowser/i.test(ua)) {
+      return {
+        title: '请用 Chrome 安装',
+        steps: ['复制网址，在 Chrome 中打开', '登录后点右上角「⋮」', '选择「安装应用」（不要选“添加到主屏幕”）'],
+      };
+    }
     return {
       title: '安装到桌面',
       steps: ['点浏览器右上角「⋮」或「≡」', '选择「安装应用」或「添加到主屏幕」', '按提示确认即可'],

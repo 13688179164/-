@@ -40,7 +40,7 @@
 | src/core/utils.js | 162 | 补间、事件总线等工具 | clamp、lerp、invLerp、smoothstep… |
 | src/core/archive.js | 350 | 22 类场景元素档案（3D 展示用） | INTERACTIONS、getInteraction |
 | src/core/textures.js | 829 | 程序化纹理生成 | makeSpaceTexture、makeGrassTexture、makeAsphaltTexture、makeStoneTexture… |
-| src/core/pwa.js | 329 | PWA 外壳：注册 SW、安装入口、新版本提示、离线只读横幅 | — |
+| src/core/pwa.js | 335 | PWA 外壳：注册 SW、安装入口、新版本提示、离线只读横幅 | — |
 | sw.js | 114 | Service Worker：外壳预缓存、导航回退、静态资源 SWR、旧缓存清理 | — |
 | src/world/island.js | 1309 | 岛屿地形与海岸 | createIsland |
 | src/world/buildings.js | 932 | 车房与建筑群 | createBuildings |

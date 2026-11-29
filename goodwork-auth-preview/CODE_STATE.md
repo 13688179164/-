@@ -8,7 +8,7 @@
 | 项目 | 值 |
 |---|---|
 | 生产站点 | https://37l9gib3n8sziipttw9.traesite.cn |
-| 生产部署 ID | `dep_6b0c16906c88433fd9f8bd11` |
+| 生产部署 ID | `dep_6b0c1988e703b70aa064d592` |
 | 预览站点 | https://37m3azrfslbooai6pa4.traesite.cn |
 | 预览部署 ID | `dep_6b0b0483a98b2da956ad9321` |
 | 生产环境 | attractive-starfish-d0bp2e865971（上海） |
@@ -20,7 +20,7 @@
 
 | 文件 | 行数 | SHA-256（前 16 位） |
 |---|---|---|
-| index.html | 215 | `d553a1b222fa1fee` |
+| index.html | 215 | `cd7bec28d106ce54` |
 | src/auth/boot.js | 149 | `7afd65f0c2a30fe2` |
 | src/main.js | 691 | `240ebfdbcf1f13ba` |
 | src/ui/reimburse.js | 5256 | `387345db75be88b1` |
@@ -28,7 +28,7 @@
 | src/core/selfcheck.js | 234 | `28bfbb9946a70706` |
 | src/core/env.js | 20 | `9e48df2f45da61c6` |
 | src/core/reimburseConfig.js | 179 | `4030c7a10fada6ae` |
-| src/core/pwa.js | 329 | `8e9b1093e75b9421` |
+| src/core/pwa.js | 335 | `051e43fd18c11df9` |
 | sw.js | 114 | `d781b445d56fb933` |
 | manifest.json | 37 | `0e2798bb73693395` |
 | cloudbase-staging/functions/api/index.js | 299 | `84335a3f9df36991` |
@@ -46,7 +46,7 @@
 | `boot.js` → `main.js` | `?v=20261129v1` |
 | `main.js` → `reimburse.js` | `?v=20261129v1` |
 | `boot.js` 的 `BUILD` | `v18` |
-| `index.html` → `pwa.js` | `?v=20261129v2` |
+| `index.html` → `pwa.js` | `?v=20261129v3` |
 
 发布新版本时，这四处必须一起改，否则浏览器会混合加载新旧模块。
 
