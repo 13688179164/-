@@ -24,7 +24,8 @@
 
 | 文件 | 行数 | 职责 | 主要导出 |
 |---|---|---|---|
-| index.html | 206 | 页面入口：样式、canvas、加载层、boot.js | — |
+| index.html | 215 | 页面入口：样式、canvas、加载层、boot.js | — |
+| manifest.json | 37 | PWA 清单：名称 GOODWORK、standalone、图标、start_url | — |
 | src/auth/boot.js | 149 | 登录门、会话检查、profile、动态加载 main.js、账号入口 | — |
 | src/main.js | 691 | GoodworkApp：3D 场景、系统装配、工作台实例化、降级模式 | — |
 | src/ui/reimburse.js | 5256 | 业务核心 ReimburseBoard：看板/表单/审批/附件/统计/导出/自检 | ReimburseBoard |
@@ -39,6 +40,8 @@
 | src/core/utils.js | 162 | 补间、事件总线等工具 | clamp、lerp、invLerp、smoothstep… |
 | src/core/archive.js | 350 | 22 类场景元素档案（3D 展示用） | INTERACTIONS、getInteraction |
 | src/core/textures.js | 829 | 程序化纹理生成 | makeSpaceTexture、makeGrassTexture、makeAsphaltTexture、makeStoneTexture… |
+| src/core/pwa.js | 296 | PWA 外壳：注册 SW、安装入口、新版本提示、离线只读横幅 | — |
+| sw.js | 114 | Service Worker：外壳预缓存、导航回退、静态资源 SWR、旧缓存清理 | — |
 | src/world/island.js | 1309 | 岛屿地形与海岸 | createIsland |
 | src/world/buildings.js | 932 | 车房与建筑群 | createBuildings |
 | src/world/props.js | 800 | 道具、车辆、招牌等 | createProps |
@@ -446,6 +449,22 @@
 | 本地事件键 | goodwork.reimburse.processed.v1 |
 | 待创建键 | goodwork.reimburse.pendingCreate.v1 |
 | 自检日志键 | goodwork.selfcheck.logs.v1 |
+
+## 6.5 PWA 安装与离线外壳（v18 起）
+
+| 文件 | 作用 |
+|---|---|
+| `manifest.json` | 应用清单：名称 GOODWORK、standalone、图标、`start_url=./index.html?mode=app` |
+| `sw.js` | 预缓存外壳；导航网络优先（4s 超时）回退 `index.html`；静态资源 SWR；激活时清理旧 `gw-shell-*` |
+| `src/core/pwa.js` | 注册 SW、安装入口、新版本刷新提示、离线只读横幅 |
+| `assets/icons/*` | 192 / 512 / maskable / 180 / favicon |
+
+规则：
+
+- 清单文件名必须是 `manifest.json`：静态托管对 `.webmanifest` 返回 `binary/octet-stream`，浏览器不识别为可安装清单。
+- 每次发布都要递增 `sw.js` 的 `CACHE`（当前 `gw-shell-v18-20261129b`），否则浏览器继续使用旧外壳。
+- 离线为“只读缓存”：外壳能打开，登录与写数据仍依赖 CloudBase 云函数。
+- iOS 独立模式的存储与 Safari 隔离，装到主屏后需重新登录一次。
 
 ## 7. 改动协议（每次必须执行）
 

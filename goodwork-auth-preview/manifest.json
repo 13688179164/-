@@ -1,0 +1,37 @@
+{
+  "id": "./",
+  "name": "GOODWORK 古德車房 · 财务工作台",
+  "short_name": "GOODWORK",
+  "description": "GOODWORK 古德車房财务报销工作台：票据、报销、审批与统计。",
+  "lang": "zh-CN",
+  "dir": "ltr",
+  "start_url": "./index.html?mode=app",
+  "scope": "./",
+  "display": "standalone",
+  "display_override": ["standalone", "minimal-ui"],
+  "orientation": "any",
+  "background_color": "#05070d",
+  "theme_color": "#05070d",
+  "categories": ["finance", "productivity", "business"],
+  "prefer_related_applications": false,
+  "icons": [
+    {
+      "src": "./assets/icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./assets/icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./assets/icons/icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}

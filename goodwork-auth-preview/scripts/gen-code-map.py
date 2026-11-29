@@ -19,7 +19,7 @@ SCHEMA = str(Path(ROOT).parent / 'cloudbase-staging/schema.sql')
 BASE_SCHEMA = str(Path(ROOT).parent / 'cloudbase-staging/base-schema.sql')
 
 # 发布后手动更新这两个部署 ID
-PROD_DEP = 'dep_6b0b049ab75a05fcdee22be1'
+PROD_DEP = 'dep_6b0c13f664cfba5be0210397'
 PREVIEW_DEP = 'dep_6b0b0483a98b2da956ad9321'
 
 # 从 boot.js 读取 BUILD，避免版本号写死
@@ -80,6 +80,9 @@ file_roles = {
     'src/auth/boot.js': '登录门、会话检查、profile、动态加载 main.js、账号入口',
     'src/main.js': 'GoodworkApp：3D 场景、系统装配、工作台实例化、降级模式',
     'src/ui/reimburse.js': '业务核心 ReimburseBoard：看板/表单/审批/附件/统计/导出/自检',
+    'src/core/pwa.js': 'PWA 外壳：注册 SW、安装入口、新版本提示、离线只读横幅',
+    'sw.js': 'Service Worker：外壳预缓存、导航回退、静态资源 SWR、旧缓存清理',
+    'manifest.json': 'PWA 清单：名称 GOODWORK、standalone、图标、start_url',
     'src/ui/ui.js': '场景 HUD、面板、Toast、加载层',
     'src/audio.js': '环境音与交互音效',
     'src/core/env.js': '生产/预览环境选择',
@@ -108,13 +111,13 @@ file_roles = {
 js_files = ['src/auth/boot.js', 'src/main.js', 'src/ui/reimburse.js', 'src/ui/ui.js', 'src/audio.js',
             'src/core/env.js', 'src/core/authCloudSync.js', 'src/core/cloudSync.js', 'src/core/selfcheck.js',
             'src/core/reimburseConfig.js', 'src/core/config.js', 'src/core/utils.js', 'src/core/archive.js',
-            'src/core/textures.js', 'src/world/island.js', 'src/world/buildings.js', 'src/world/props.js',
+            'src/core/textures.js', 'src/core/pwa.js', 'sw.js', 'src/world/island.js', 'src/world/buildings.js', 'src/world/props.js',
             'src/world/terrain.js', 'src/world/materials.js', 'src/world/environment.js',
             'src/systems/particles.js', 'src/systems/seasons.js', 'src/systems/npc.js',
             'src/systems/interaction.js', 'src/systems/quest.js']
 
 rows = []
-for f in ['index.html'] + js_files:
+for f in ['index.html', 'manifest.json'] + js_files:
     p = os.path.join(ROOT, f)
     if not os.path.exists(p):
         continue
@@ -254,6 +257,22 @@ code_map = f'''# GOODWORK 代码地图（CODE_MAP）
 | 待创建键 | goodwork.reimburse.pendingCreate.v1 |
 | 自检日志键 | goodwork.selfcheck.logs.v1 |
 
+## 6.5 PWA 安装与离线外壳（v18 起）
+
+| 文件 | 作用 |
+|---|---|
+| `manifest.json` | 应用清单：名称 GOODWORK、standalone、图标、`start_url=./index.html?mode=app` |
+| `sw.js` | 预缓存外壳；导航网络优先（4s 超时）回退 `index.html`；静态资源 SWR；激活时清理旧 `gw-shell-*` |
+| `src/core/pwa.js` | 注册 SW、安装入口、新版本刷新提示、离线只读横幅 |
+| `assets/icons/*` | 192 / 512 / maskable / 180 / favicon |
+
+规则：
+
+- 清单文件名必须是 `manifest.json`：静态托管对 `.webmanifest` 返回 `binary/octet-stream`，浏览器不识别为可安装清单。
+- 每次发布都要递增 `sw.js` 的 `CACHE`（当前 `gw-shell-v18-20261129b`），否则浏览器继续使用旧外壳。
+- 离线为“只读缓存”：外壳能打开，登录与写数据仍依赖 CloudBase 云函数。
+- iOS 独立模式的存储与 Safari 隔离，装到主屏后需重新登录一次。
+
 ## 7. 改动协议（每次必须执行）
 
 1. **确认版本**：账号菜单 `BUILD`、`CODE_STATE.md`、当前部署 ID 三者一致。
@@ -291,7 +310,8 @@ code_map = f'''# GOODWORK 代码地图（CODE_MAP）
 # ---------------- CODE_STATE ----------------
 hash_files = ['index.html', 'src/auth/boot.js', 'src/main.js', 'src/ui/reimburse.js',
               'src/core/authCloudSync.js', 'src/core/selfcheck.js', 'src/core/env.js',
-              'src/core/reimburseConfig.js', 'cloudbase-staging/functions/api/index.js',
+              'src/core/reimburseConfig.js', 'src/core/pwa.js', 'sw.js', 'manifest.json',
+              'cloudbase-staging/functions/api/index.js',
               'cloudbase-staging/schema.sql', 'cloudbase-staging/base-schema.sql']
 hrows = []
 for f in hash_files:

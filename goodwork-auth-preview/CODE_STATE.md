@@ -8,7 +8,7 @@
 | 项目 | 值 |
 |---|---|
 | 生产站点 | https://37l9gib3n8sziipttw9.traesite.cn |
-| 生产部署 ID | `dep_6b0b049ab75a05fcdee22be1` |
+| 生产部署 ID | `dep_6b0c13f664cfba5be0210397` |
 | 预览站点 | https://37m3azrfslbooai6pa4.traesite.cn |
 | 预览部署 ID | `dep_6b0b0483a98b2da956ad9321` |
 | 生产环境 | attractive-starfish-d0bp2e865971（上海） |
@@ -20,7 +20,7 @@
 
 | 文件 | 行数 | SHA-256（前 16 位） |
 |---|---|---|
-| index.html | 206 | `517178a902f25876` |
+| index.html | 215 | `be060f74d7869056` |
 | src/auth/boot.js | 149 | `7afd65f0c2a30fe2` |
 | src/main.js | 691 | `240ebfdbcf1f13ba` |
 | src/ui/reimburse.js | 5256 | `387345db75be88b1` |
@@ -28,6 +28,9 @@
 | src/core/selfcheck.js | 234 | `28bfbb9946a70706` |
 | src/core/env.js | 20 | `9e48df2f45da61c6` |
 | src/core/reimburseConfig.js | 179 | `4030c7a10fada6ae` |
+| src/core/pwa.js | 296 | `17f88da8533949d7` |
+| sw.js | 114 | `d781b445d56fb933` |
+| manifest.json | 37 | `0e2798bb73693395` |
 | cloudbase-staging/functions/api/index.js | 299 | `84335a3f9df36991` |
 | cloudbase-staging/schema.sql | 42 | `de542e987782a83b` |
 | cloudbase-staging/base-schema.sql | 51 | `3de88211999d1a85` |
