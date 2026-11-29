@@ -1,0 +1,480 @@
+# GOODWORK 代码地图（CODE_MAP）
+
+> 版本：**v18** · 生成日期：2026-11-29 · 对应构建：`BUILD = 'v18'`
+> 配套快照：[CODE_STATE.md](./CODE_STATE.md) · 配套文档：《GOODWORK 报销工作台 v18 代码全面解析》
+
+## 0. 先读这一页
+
+这份文件是给“未来的维护者 / AI 助手”看的**代码索引**，不是产品文档。
+对话上下文丢失时，按下面顺序恢复认知：
+
+1. 读 `CODE_STATE.md`：确认版本、部署 ID、文件哈希是否与当前代码一致。
+2. 读本文件第 1、2 节：知道每个文件负责什么、业务链路怎么走。
+3. 改代码前，用 `grep`/搜索定位真实函数，**不要凭本文记忆直接改**。
+4. 改完按第 7 节“改动协议”执行：改版本号 → 预览验证 → 生产发布 → 更新文档。
+5. 行号是 2026-11-29 快照，代码一变就会漂移；函数名比行号可靠。
+
+## 1. 一句话架构
+
+静态前端（原生 ES Modules + Three.js） → CloudBase 云函数 `api` → PostgreSQL `goodwork_*` 表；
+附件由浏览器直传云存储桶 `tasks`，文件登记由云函数写入 `goodwork_attachments`。
+
+## 2. 文件清单与职责
+
+| 文件 | 行数 | 职责 | 主要导出 |
+|---|---|---|---|
+| index.html | 206 | 页面入口：样式、canvas、加载层、boot.js | — |
+| src/auth/boot.js | 149 | 登录门、会话检查、profile、动态加载 main.js、账号入口 | — |
+| src/main.js | 691 | GoodworkApp：3D 场景、系统装配、工作台实例化、降级模式 | — |
+| src/ui/reimburse.js | 5256 | 业务核心 ReimburseBoard：看板/表单/审批/附件/统计/导出/自检 | ReimburseBoard |
+| src/ui/ui.js | 850 | 场景 HUD、面板、Toast、加载层 | UI |
+| src/audio.js | 219 | 环境音与交互音效 | AudioEngine |
+| src/core/env.js | 20 | 生产/预览环境选择 | PROD_ENV、STAGING_ENV、resolveEnv |
+| src/core/authCloudSync.js | 502 | 认证模式同步：轮询、推送、附件、删除、状态操作 | AuthCloudSync |
+| src/core/cloudSync.js | 1812 | 匿名旧模式同步（保留，不用于生产） | CloudSync |
+| src/core/selfcheck.js | 234 | 系统自检十项检查与日志 | todayKey、runChecks、loadLogs、saveLog… |
+| src/core/reimburseConfig.js | 179 | 部门、分类、三列状态、员工名单、高额配件规则 | DEPARTMENTS、DEPT_CATEGORIES、STATUS_LIST、STATUS_MAP… |
+| src/core/config.js | 242 | 季节、相机、动画参数 | CAMERA、SEASONS、SEASON_MAP、EMPLOYEES… |
+| src/core/utils.js | 162 | 补间、事件总线等工具 | clamp、lerp、invLerp、smoothstep… |
+| src/core/archive.js | 350 | 22 类场景元素档案（3D 展示用） | INTERACTIONS、getInteraction |
+| src/core/textures.js | 829 | 程序化纹理生成 | makeSpaceTexture、makeGrassTexture、makeAsphaltTexture、makeStoneTexture… |
+| src/world/island.js | 1309 | 岛屿地形与海岸 | createIsland |
+| src/world/buildings.js | 932 | 车房与建筑群 | createBuildings |
+| src/world/props.js | 800 | 道具、车辆、招牌等 | createProps |
+| src/world/terrain.js | 231 | 地形几何 | ISLAND、WATER_Y、PLAZA_Y、PLAZA… |
+| src/world/materials.js | 374 | 材质与环境贴图 | createEnvironment、makeCubeGlassMaterial、makeBuildingGlassMaterial、makeTintedGlass… |
+| src/world/environment.js | 439 | 天空、星空、环境光 | createEnvironment |
+| src/systems/particles.js | 546 | 粒子与光效 | ParticleSystem |
+| src/systems/seasons.js | 210 | 四季切换与灯光 | SeasonSystem |
+| src/systems/npc.js | 567 | NPC 与动画 | NPCSystem |
+| src/systems/interaction.js | 360 | 射线拾取与交互 | InteractionSystem |
+| src/systems/quest.js | 199 | 开场任务与引导 | QuestSystem |
+| ../cloudbase-staging/functions/api/index.js | 299 | 云函数：12 个 action、鉴权、SQL、审计 | exports.main |
+
+> `cloudbase-staging` 不在前端站点目录内，部署静态站时不需要上传；它只用于云函数。
+
+## 3. 核心业务类方法索引
+
+### 启动入口（src/auth/boot.js）
+
+| 行号 | 函数 | 用途 |
+|---|---|---|
+| 10 | `injectGate` | 生成登录门 DOM |
+| 70 | `boot` | 检查会话；已登录则 profile + enter |
+| 76 | `enter` | 移除登录门、动态加载 main.js、挂账号入口 |
+| 106 | `profile` | 调云函数 profile，写 `window.__AUTH_USER__` |
+| 114 | `doLogin` | 用户名密码登录 → profile → enter |
+
+### ReimburseBoard（src/ui/reimburse.js）
+
+按源码行首两空格自动扫描；少数单行箭头方法可能未收录。分组取最近的 `/* ---- 分组 ---- */` 注释。
+
+| 行号 | 方法 | 分组 |
+|---|---|---|
+| 265 | `constructor` | — |
+| 359 | `loadTasks` | 存储 |
+| 379 | `loadProcessedEvents` | 存储 |
+| 392 | `makeProcessedEvent` | 存储 |
+| 408 | `persistProcessed` | 存储 |
+| 417 | `recordProcessed` | 存储 |
+| 435 | `removeProcessed` | 存储 |
+| 442 | `syncProcessed` | 存储 |
+| 453 | `withProcessedBackfill` | 存储 |
+| 471 | `normalizeTask` | 存储 |
+| 508 | `loadSettings` | 存储 |
+| 515 | `persistTasks` | 存储 |
+| 532 | `persistSettings` | 存储 |
+| 540 | `toast` | 存储 |
+| 546 | `_buildShell` | DOM |
+| 1041 | `_bind` | DOM |
+| 1230 | `open` | 打开 / 关闭 |
+| 1252 | `close` | 打开 / 关闭 |
+| 1274 | `isOpen` | 打开 / 关闭 |
+| 1276 | `handleAction` | 打开 / 关闭 |
+| 1373 | `filtersActive` | 渲染：整体 |
+| 1380 | `scopeLabel` | 渲染：整体 |
+| 1389 | `dayTasks` | 渲染：整体 |
+| 1401 | `tasksByStatus` | 渲染：整体 |
+| 1407 | `captureCardRects` | 渲染：整体 |
+| 1415 | `renderAll` | 渲染：整体 |
+| 1432 | `renderFilters` | 渲染：整体 |
+| 1454 | `renderProcessed` | 渲染：整体 |
+| 1481 | `invoicePendingTasks` | 渲染：整体 |
+| 1485 | `invoiceReceivedTasks` | 渲染：整体 |
+| 1489 | `renderInvoiceBadge` | 渲染：整体 |
+| 1497 | `toggleCardById` | 渲染：整体 |
+| 1515 | `renderCards` | 渲染：整体 |
+| 1555 | `renderStats` | 渲染：整体 |
+| 1598 | `animatePercentage` | 渲染：整体 |
+| 1616 | `animateNewCards` | 渲染：整体 |
+| 1628 | `cardHtml` | 渲染：整体 |
+| 1686 | `renderExportMeta` | 导出时间范围 |
+| 1703 | `applyPreset` | 导出时间范围 |
+| 1723 | `ensureValidRange` | 导出时间范围 |
+| 1735 | `rangeTasks` | 导出时间范围 |
+| 1743 | `openDrawer` | 新增 / 编辑表单 |
+| 1790 | `closeDrawer` | 新增 / 编辑表单 |
+| 1802 | `drawerHtml` | 新增 / 编辑表单 |
+| 1902 | `onFormChange` | 新增 / 编辑表单 |
+| 1919 | `onFormInput` | 新增 / 编辑表单 |
+| 1929 | `setDraftToggle` | 新增 / 编辑表单 |
+| 1940 | `isDraftHighValue` | 新增 / 编辑表单 |
+| 1944 | `updateHighValueSection` | 新增 / 编辑表单 |
+| 1960 | `onFilePickStart` | 新增 / 编辑表单 |
+| 1972 | `addFiles` | 新增 / 编辑表单 |
+| 1999 | `renderDrawerAttachments` | 新增 / 编辑表单 |
+| 2029 | `removeDraftAttachment` | 新增 / 编辑表单 |
+| 2043 | `revokeDraftPreviews` | 新增 / 编辑表单 |
+| 2047 | `saveDrawer` | 新增 / 编辑表单 |
+| 2198 | `nextOrder` | 新增 / 编辑表单 |
+| 2206 | `authAction` | 删除 |
+| 2230 | `openDeleteConfirm` | 删除 |
+| 2242 | `closeConfirm` | 删除 |
+| 2248 | `confirmDelete` | 删除 |
+| 2299 | `onCardPointerDown` | 拖拽 |
+| 2339 | `onCardPointerMove` | 拖拽 |
+| 2382 | `startGhost` | 拖拽 |
+| 2396 | `columnAtPoint` | 拖拽 |
+| 2414 | `clearDropMarks` | 拖拽 |
+| 2419 | `onCardPointerUp` | 拖拽 |
+| 2456 | `cleanupDrag` | 拖拽 |
+| 2472 | `cancelDrag` | 拖拽 |
+| 2479 | `downloadAttachment` | 附件下载 |
+| 2495 | `initFolder` | D 盘凭证文件夹 |
+| 2518 | `queryPermission` | D 盘凭证文件夹 |
+| 2523 | `ensureFolderPermission` | D 盘凭证文件夹 |
+| 2535 | `folderAction` | D 盘凭证文件夹 |
+| 2558 | `bindVoucherFolder` | D 盘凭证文件夹 |
+| 2596 | `syncAllAttachments` | D 盘凭证文件夹 |
+| 2638 | `voucherFileName` | D 盘凭证文件夹 |
+| 2648 | `writeVoucherFile` | D 盘凭证文件夹 |
+| 2658 | `renderFolderStatus` | D 盘凭证文件夹 |
+| 2689 | `computeStats` | 统计 |
+| 2763 | `reportHtml` | 统计 |
+| 2864 | `openReport` | 统计 |
+| 2875 | `closeReport` | 统计 |
+| 2882 | `syncModalBodyClass` | 统计 |
+| 2892 | `openInvoice` | 发票追踪 |
+| 2900 | `closeInvoice` | 发票追踪 |
+| 2907 | `invoiceFilteredTasks` | 发票追踪 |
+| 2920 | `renderInvoice` | 发票追踪 |
+| 2986 | `markInvoiceReceived` | 发票追踪 |
+| 3000 | `openStatement` | 月度财务报表 |
+| 3010 | `closeStatement` | 月度财务报表 |
+| 3019 | `getCloudState` | 腾讯云开发同步 |
+| 3028 | `applyCloudState` | 腾讯云开发同步 |
+| 3096 | `onCloudStatus` | 腾讯云开发同步 |
+| 3121 | `scheduleDailyCheck` | 系统自检 |
+| 3139 | `runSelfCheck` | 系统自检 |
+| 3154 | `updateSelfCheckDot` | 系统自检 |
+| 3165 | `openSelfCheck` | 系统自检 |
+| 3178 | `renderSelfCheck` | 系统自检 |
+| 3216 | `openCloudModal` | 系统自检 |
+| 3224 | `closeCloudModal` | 系统自检 |
+| 3231 | `renderCloudSettings` | 系统自检 |
+| 3264 | `setCloudBusy` | 系统自检 |
+| 3269 | `showCloudError` | 系统自检 |
+| 3278 | `clearCloudError` | 系统自检 |
+| 3286 | `cloudConnect` | 系统自检 |
+| 3305 | `cloudDisconnect` | 系统自检 |
+| 3317 | `cloudUpload` | 系统自检 |
+| 3326 | `cloudDownload` | 系统自检 |
+| 3339 | `cloudSyncAttachments` | 系统自检 |
+| 3348 | `findAttachmentMeta` | 系统自检 |
+| 3357 | `ensureAttachmentBlob` | 系统自检 |
+| 3382 | `statementTasks` | 系统自检 |
+| 3390 | `buildStatement` | 系统自检 |
+| 3424 | `statementHtml` | 系统自检 |
+| 3495 | `renderStatement` | 系统自检 |
+| 3504 | `buildStatementWorkbookExcelJS` | 系统自检 |
+| 3874 | `buildStatementDetailSheet` | 系统自检 |
+| 4009 | `buildStatementWorkbook` | 系统自检 |
+| 4146 | `exportStatement` | 系统自检 |
+| 4230 | `exportProcessed` | 当日已处理待报销 |
+| 4323 | `loadXLSX` | Excel |
+| 4344 | `loadExcelJS` | Excel |
+| 4365 | `loadFFlate` | Excel |
+| 4386 | `injectInternalHyperlinks` | Excel |
+| 4444 | `loadImageFromUrl` | Excel |
+| 4453 | `blobToPreviewPng` | Excel |
+| 4479 | `blobToBase64String` | Excel |
+| 4488 | `imageSourceForExcel` | Excel |
+| 4511 | `makeDocumentPreviewPng` | Excel |
+| 4582 | `documentTileImage` | Excel |
+| 4586 | `makeAttachmentStrip` | Excel |
+| 4662 | `prepareExcelAttachments` | Excel |
+| 4782 | `buildStatsWorkbookExcelJS` | Excel |
+| 5077 | `buildWorkbook` | Excel |
+| 5168 | `exportExcel` | Excel |
+| 5249 | `closePreview` | 预览 / 收尾 |
+
+
+### AuthCloudSync（src/core/authCloudSync.js）
+
+当前生产使用的同步器。
+
+| 行号 | 方法 | 分组 |
+|---|---|---|
+| 69 | `constructor` | — |
+| 98 | `isConnected` | — |
+| 100 | `getStatus` | — |
+| 112 | `api` | — |
+| 120 | `init` | — |
+| 152 | `connect` | — |
+| 154 | `disconnect` | — |
+| 161 | `startPoll` | — |
+| 169 | `stopPoll` | — |
+| 174 | `mapTask` | — |
+| 209 | `pullNow` | — |
+| 244 | `markLocalChange` | — |
+| 254 | `markPendingCreate` | — |
+| 260 | `clearPendingCreate` | — |
+| 264 | `_persistPendingCreates` | — |
+| 268 | `uploadAttachment` | — |
+| 291 | `uploadTaskAttachments` | — |
+| 299 | `testStorage` | — |
+| 327 | `pushNow` | — |
+| 427 | `reviewTask` | — |
+| 432 | `reimburseTask` | — |
+| 437 | `reassignTask` | — |
+| 442 | `recordDeletion` | — |
+| 449 | `cancelTask` | — |
+| 455 | `removeDraft` | — |
+| 462 | `deleteTask` | — |
+| 468 | `syncTaskAttachments` | — |
+| 473 | `syncAllAttachments` | — |
+| 480 | `downloadAttachment` | — |
+| 501 | `pullFullState` | — |
+
+
+### CloudSync（src/core/cloudSync.js，历史匿名模式）
+
+仅作参考；生产已不使用匿名模式。
+
+| 行号 | 方法 | 分组 |
+|---|---|---|
+| 265 | `constructor` | — |
+| 378 | `isConnected` | — |
+| 379 | `isConfigured` | — |
+| 381 | `getStatus` | — |
+| 393 | `emit` | — |
+| 405 | `saveSettings` | — |
+| 411 | `ensureApp` | — |
+| 425 | `resetConnection` | — |
+| 433 | `init` | — |
+| 459 | `connect` | — |
+| 484 | `disconnect` | — |
+| 492 | `afterConnect` | — |
+| 511 | `rowToTask` | — |
+| 543 | `hydrateTaskAttachments` | — |
+| 580 | `taskToRow` | — |
+| 626 | `connectData` | — |
+| 760 | `applyRemote` | — |
+| 781 | `markLocalChange` | — |
+| 794 | `schedulePush` | — |
+| 808 | `saveTombstones` | — |
+| 818 | `isTombstoned` | — |
+| 826 | `loadTombstonesFromCloud` | — |
+| 852 | `pushTombstones` | — |
+| 863 | `recordDeletion` | — |
+| 890 | `repairLongValues` | — |
+| 912 | `pushNow` | — |
+| 1120 | `pullNow` | — |
+| 1127 | `startPoll` | — |
+| 1153 | `_bindVisibilityPoll` | — |
+| 1169 | `scheduleNextPoll` | — |
+| 1179 | `stopPoll` | — |
+| 1194 | `computeRemoteFingerprint` | — |
+| 1222 | `hashParts` | — |
+| 1230 | `buildFingerprint` | — |
+| 1237 | `tombstoneSignature` | — |
+| 1241 | `notePoll` | — |
+| 1254 | `pollTick` | — |
+| 1283 | `pullFullState` | — |
+| 1407 | `ensureStorageApp` | — |
+| 1433 | `uploadAttachment` | — |
+| 1454 | `uploadAttachmentToStorage` | — |
+| 1470 | `compressImageForUpload` | — |
+| 1509 | `uploadAttachmentToDb` | — |
+| 1531 | `migrateDbAttachments` | — |
+| 1614 | `deleteDbAttachment` | — |
+| 1624 | `downloadAttachment` | — |
+| 1686 | `uploadTaskAttachments` | — |
+| 1710 | `syncTaskAttachments` | — |
+| 1728 | `syncAllAttachments` | — |
+| 1767 | `setAutoSync` | — |
+| 1783 | `friendlyError` | — |
+
+
+### GoodworkApp（src/main.js）
+
+3D 场景与工作台装配；业务逻辑不要写在这里。
+
+| 行号 | 方法 | 分组 |
+|---|---|---|
+| 60 | `requestAnimationFrame` | — |
+| 64 | `constructor` | — |
+| 88 | `boot` | — |
+| 322 | `bindUI` | — |
+| 349 | `bindEnvironment` | — |
+| 365 | `handleAction` | — |
+| 401 | `onSelect` | — |
+| 423 | `onSeasonChanged` | — |
+| 436 | `enterGarageFlow` | 三阶段运镜 |
+| 497 | `exitGarageFocus` | 三阶段运镜 |
+| 532 | `startIntro` | 三阶段运镜 |
+| 572 | `updateInteractionState` | 三阶段运镜 |
+| 578 | `resize` | 三阶段运镜 |
+| 587 | `startLoop` | 三阶段运镜 |
+| 619 | `updateStats` | 三阶段运镜 |
+| 631 | `exposeDebug` | 三阶段运镜 |
+
+
+### UI（src/ui/ui.js）
+
+场景 HUD 与面板。
+
+| 行号 | 方法 | 分组 |
+|---|---|---|
+| 12 | `constructor` | — |
+| 85 | `on` | — |
+| 86 | `emit` | — |
+| 90 | `bind` | 全局绑定 |
+| 114 | `bindDelegates` | 全局绑定 |
+| 207 | `setLoading` | 加载 / 状态 |
+| 214 | `setReady` | 加载 / 状态 |
+| 220 | `setMuted` | 加载 / 状态 |
+| 225 | `setStats` | 加载 / 状态 |
+| 231 | `toast` | 加载 / 状态 |
+| 250 | `buildSeasonButtons` | 季节 |
+| 267 | `updateSeason` | 季节 |
+| 279 | `setQuests` | 任务链 |
+| 284 | `setQuestStatus` | 任务链 |
+| 291 | `renderQuests` | 任务链 |
+| 323 | `showTooltip` | 提示浮层 |
+| 332 | `moveTooltip` | 提示浮层 |
+| 345 | `hideTooltip` | 提示浮层 |
+| 351 | `showPanel` | 面板通用 |
+| 366 | `closePanel` | 面板通用 |
+| 378 | `isPanelOpen` | 面板通用 |
+| 382 | `openDetail` | 档案详情 |
+| 446 | `buildNpcMeta` | 档案详情 |
+| 466 | `buildLogs` | 档案详情 |
+| 492 | `openGarageForm` | 报销表单 |
+| 592 | `captureDraft` | 报销表单 |
+| 605 | `selectedReceiptTotal` | 报销表单 |
+| 611 | `syncAmountFromReceipts` | 报销表单 |
+| 624 | `updateReceiptHint` | 报销表单 |
+| 629 | `addReceipts` | 报销表单 |
+| 652 | `submitForm` | 报销表单 |
+| 705 | `showPending` | 报销表单 |
+| 743 | `approveRecord` | 报销表单 |
+| 756 | `showApproved` | 报销表单 |
+| 803 | `openArchive` | 档案库 |
+| 846 | `getLatestPending` | 通知外部数据 |
+
+
+### 系统自检（src/core/selfcheck.js）
+
+| 行号 | 函数 | 用途 |
+|---|---|---|
+| 96 | `runChecks` | 执行十项检查并汇总 |
+| 186 | `loadLogs` | 读取最近 30 天日志 |
+| 194 | `saveLog` | 按日期保存/覆盖当天日志 |
+| 202 | `logText` | 生成可读文本 |
+| 222 | `downloadLog` | 下载 txt |
+
+> 3D 世界（`src/world/*`、`src/systems/*`）与样式文件（`styles.css`、`reimburse.css`）未逐方法展开；
+> 它们只负责视觉与交互氛围，业务入口统一是“打开报销工作台”。改 3D 前先读对应文件头部注释与导出工厂函数。
+
+## 4. 云函数 action 索引
+
+| 行号 | action |
+|---|---|
+| 116 | profile |
+| 121 | list |
+| 125 | create |
+| 151 | update |
+| 172 | remove |
+| 196 | attach |
+| 215 | submit |
+| 218 | submit |
+| 219 | submit |
+| 232 | review |
+| 252 | reimburse |
+| 267 | reassign |
+| 285 | audit |
+
+全部 action 都在 `cloudbase-staging/functions/api/index.js` 的 `exports.main` 内，先 `currentUser()` 鉴权，再分支。
+
+## 5. 关键调用链
+
+### 5.1 登录
+`index.html` → `boot.js: boot()` → `auth.getLoginState()` → `profile()`（云函数 `profile`）
+→ `enter()` → 动态 `import main.js` → `main.js` 创建全局同步单例 → `GoodworkApp.boot()`
+→ `new ReimburseBoard()` → `renderAll()`。
+
+### 5.2 新建报销
+`handleAction('new')` → `openDrawer()` → `saveDrawer()` → `persistTasks()` + `markPendingCreate()`
+→ `pushNow()` → 云函数 `create` → 上传附件 → 云函数 `attach` → 云函数 `submit`
+→ `pullNow()` → `applyCloudState()` → `renderAll()`。
+
+### 5.3 标记已报销
+`authAction('reimburse')` → 云函数 `reimburse`（写 `reimbursed_at`）
+→ `pullNow()` → `applyCloudState()` → `withProcessedBackfill()` 补齐事件
+→ `renderProcessed()` 更新当日金额 → `exportProcessed()` 有数据可导。
+
+### 5.4 管理员删除
+`confirmDelete()` → `deleteTask()` → 云函数 `remove`
+→ 本地移除任务与事件 → `pullNow()`；成员端按“云端缺失且非 pendingCreate”移除。
+
+## 6. 数据与存储速查
+
+| 项目 | 值 |
+|---|---|
+| 生产环境 | attractive-starfish-d0bp2e865971 |
+| 预览环境 | ready-puma-d4gmuy5yeca0a8f3c |
+| 任务表 | goodwork_tasks |
+| 附件表 | goodwork_attachments（task_id 级联删除） |
+| 用户表 | goodwork_users（username / auth_uid / role / status） |
+| 审计表 | goodwork_audit（只增） |
+| 事件表 | goodwork_processed（认证模式不读写） |
+| 存储桶 | tasks |
+| 附件路径 | attachments/{username}/{taskId}/{attId}-{timestamp}.{ext} |
+| 本地任务键 | goodwork.reimburse.tasks.v3 |
+| 本地事件键 | goodwork.reimburse.processed.v1 |
+| 待创建键 | goodwork.reimburse.pendingCreate.v1 |
+| 自检日志键 | goodwork.selfcheck.logs.v1 |
+
+## 7. 改动协议（每次必须执行）
+
+1. **确认版本**：账号菜单 `BUILD`、`CODE_STATE.md`、当前部署 ID 三者一致。
+2. **定位**：先用函数名/关键字搜索，读完整方法；不要只读片段。
+3. **判断层次**：前端展示 / 业务规则 / 同步 / 云函数 / 数据库，逐层确认要不要一起改。
+4. **改版本号**：`index.html` → `boot.js` → `main.js` 的 `?v=` 与 `boot.js BUILD` 一起更新。
+5. **预览验证**：用成员、管理员两个账号跑登录、新建、审批、报销、删除、导出。
+6. **生产发布**：先预览站，后生产站；记录部署 ID。
+7. **更新文档**：本文件行号、`CODE_STATE.md` 哈希、Word 文档对应章节。
+
+## 8. 已知限制（不要误当 Bug）
+
+- 发票“已取得”标记目前只写本地，认证模式没有云端 action。
+- 高额配件三个字段（highValuePart / crossMonth / stockingCost）前端计算，云函数 create/update 未完整写入。
+- 任务列表 `list` 最多返回 200 条，暂无分页。
+- 删除任务只删数据库登记，云存储对象文件保留。
+- “已补充附件”列是旧版遗留，服务端不会产生 `supplemented` 状态。
+- 管理员不能编辑他人单据（`update` 按 `applicant_uid` 过滤）。
+- 驳回 `rejected` 为终态，当前不能重新提交。
+
+## 9. Word 文档章节映射
+
+| 想了解 | 看 Word 文档 |
+|---|---|
+| 架构、请求链路 | 第 2、3 章 |
+| 启动与登录 | 第 4 章 |
+| 业务核心方法 | 第 5 章、第 10 章 |
+| 同步规则 | 第 6 章 |
+| 云函数与数据库 | 第 7、8 章 |
+| 全流程 | 第 9 章 |
+| 改动指南 | 第 11 章 |
+| 已知坑 | 第 12 章 |
