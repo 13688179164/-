@@ -19,7 +19,7 @@ SCHEMA = str(Path(ROOT).parent / 'cloudbase-staging/schema.sql')
 BASE_SCHEMA = str(Path(ROOT).parent / 'cloudbase-staging/base-schema.sql')
 
 # 发布后手动更新这两个部署 ID
-PROD_DEP = 'dep_6b0fcf31b5f9a15828239ef0'
+PROD_DEP = 'dep_6b0fef70f76d358a384159bf'
 PREVIEW_DEP = 'dep_6b0b0483a98b2da956ad9321'
 
 # 从 boot.js 读取 BUILD，避免版本号写死
@@ -32,6 +32,18 @@ VERSION = BUILD
 _html = open(os.path.join(ROOT, 'index.html'), encoding='utf8').read()
 _pwa = re.search(r'pwa\.js\?v=([0-9A-Za-z]+)', _html)
 PWA_VER = _pwa.group(1) if _pwa else 'unknown'
+_boot_src = Path(ROOT, 'src/auth/boot.js').read_text(encoding='utf8')
+_main_src = Path(ROOT, 'src/main.js').read_text(encoding='utf8')
+_reimb_src = Path(ROOT, 'src/ui/reimburse.js').read_text(encoding='utf8')
+_sw_src = Path(ROOT, 'sw.js').read_text(encoding='utf8')
+def _ver(regex, text):
+    m = re.search(regex, text)
+    return m.group(1) if m else 'unknown'
+BOOT_VER = _ver(r'boot\.js\?v=([0-9A-Za-z]+)', _html)
+MAIN_VER = _ver(r'main\.js\?v=([0-9A-Za-z]+)', _boot_src)
+REIMBURSE_VER = _ver(r'reimburse\.js\?v=([0-9A-Za-z]+)', _main_src)
+OCR_VER = _ver(r'receiptOcr\.js\?v=([0-9A-Za-z]+)', _reimb_src)
+SW_CACHE = _ver(r"CACHE = '([^']+)'", _sw_src)
 GEN_DATE = datetime.date.today().isoformat()
 
 def rel(p):
@@ -91,7 +103,8 @@ file_roles = {
     'src/ui/ui.js': '场景 HUD、面板、Toast、加载层',
     'src/audio.js': '环境音与交互音效',
     'src/core/env.js': '生产/预览环境选择',
-    'src/core/authCloudSync.js': '认证模式同步：轮询、推送、附件、删除、状态操作',
+    'src/core/authCloudSync.js': '认证模式同步：轮询、推送、附件、删除、状态操作、风险结果保存/复核',
+    'src/core/receiptOcr.js': '附件金额识别：Tesseract.js 本地 OCR、金额规则、风险分级',
     'src/core/cloudSync.js': '匿名旧模式同步（保留，不用于生产）',
     'src/core/selfcheck.js': '系统自检十项检查与日志',
     'src/core/reimburseConfig.js': '部门、分类、三列状态、员工名单、高额配件规则',
@@ -110,12 +123,12 @@ file_roles = {
     'src/systems/npc.js': 'NPC 与动画',
     'src/systems/interaction.js': '射线拾取与交互',
     'src/systems/quest.js': '开场任务与引导',
-    'cloudbase-staging/functions/api/index.js': '云函数：12 个 action、鉴权、SQL、审计',
+    'cloudbase-staging/functions/api/index.js': '云函数：14 个 action、鉴权、SQL、审计、金额风险',
 }
 
 js_files = ['src/auth/boot.js', 'src/main.js', 'src/ui/reimburse.js', 'src/ui/ui.js', 'src/audio.js',
             'src/core/env.js', 'src/core/authCloudSync.js', 'src/core/cloudSync.js', 'src/core/selfcheck.js',
-            'src/core/reimburseConfig.js', 'src/core/config.js', 'src/core/utils.js', 'src/core/archive.js',
+            'src/core/reimburseConfig.js', 'src/core/receiptOcr.js', 'src/core/config.js', 'src/core/utils.js', 'src/core/archive.js',
             'src/core/textures.js', 'src/core/pwa.js', 'sw.js', 'src/world/island.js', 'src/world/buildings.js', 'src/world/props.js',
             'src/world/terrain.js', 'src/world/materials.js', 'src/world/environment.js',
             'src/systems/particles.js', 'src/systems/seasons.js', 'src/systems/npc.js',
@@ -155,7 +168,7 @@ ui_methods = method_section('src/ui/ui.js', 'UI（src/ui/ui.js）', '场景 HUD 
 # ---------------- 云函数 action ----------------
 func_rows = []
 for i, l in enumerate(lines_of(FUNC), 1):
-    m = re.search(r"action === '([a-z]+)'", l)
+    m = re.search(r"action === '([a-z-]+)'", l)
     if m:
         func_rows.append((i, m.group(1)))
 func_table = table(['行号', 'action'], func_rows)
@@ -164,7 +177,7 @@ func_table = table(['行号', 'action'], func_rows)
 code_map = f'''# GOODWORK 代码地图（CODE_MAP）
 
 > 版本：**{VERSION}** · 生成日期：{GEN_DATE} · 对应构建：`BUILD = '{BUILD}'`
-> 配套快照：[CODE_STATE.md](./CODE_STATE.md) · 配套文档：《GOODWORK 报销工作台 v18 代码全面解析》
+> 配套快照：[CODE_STATE.md](./CODE_STATE.md) · 配套文档：《GOODWORK 报销工作台 v19 代码全面解析》
 > 重新生成：`python3 scripts/gen-code-map.py`（会同时刷新 CODE_STATE 的文件指纹）
 
 ## 0. 先读这一页
@@ -244,6 +257,11 @@ code_map = f'''# GOODWORK 代码地图（CODE_MAP）
 `confirmDelete()` → `deleteTask()` → 云函数 `remove`
 → 本地移除任务与事件 → `pullNow()`；成员端按“云端缺失且非 pendingCreate”移除。
 
+### 5.5 提交后金额核对（v19 起）
+`saveDrawer()` → `pushNow()`（create → attach → submit）→ `runRiskCheck()`
+→ `checkTaskAttachments()` 本地 OCR → 本地更新风险字段 → `saveRiskCheck()` → 云函数 `risk-save`
+→ `pullNow()`；管理员在卡片上 `reviewRisk()` → 云函数 `risk-review` → `pullNow()`。
+
 ## 6. 数据与存储速查
 
 | 项目 | 值 |
@@ -252,6 +270,7 @@ code_map = f'''# GOODWORK 代码地图（CODE_MAP）
 | 预览环境 | ready-puma-d4gmuy5yeca0a8f3c |
 | 任务表 | goodwork_tasks |
 | 附件表 | goodwork_attachments（task_id 级联删除） |
+| 附件 OCR 表 | goodwork_attachment_ocr（task_id 索引；v19 起） |
 | 用户表 | goodwork_users（username / auth_uid / role / status） |
 | 审计表 | goodwork_audit（只增） |
 | 事件表 | goodwork_processed（认证模式不读写） |
@@ -280,6 +299,67 @@ code_map = f'''# GOODWORK 代码地图（CODE_MAP）
 - iOS 独立模式的存储与 Safari 隔离，装到主屏后需重新登录一次。
 - 安卓 App 用 Capacitor 打包、资源内置（非薄壳）：工程 `/workspace/goodwork-apk`，`build-apk.sh` 一键出包；App 内 `env.js` 强制生产环境，前端关闭 PWA 安装与 SW，导出/下载改走系统分享。
 - 3D 性能档位在 `main.js`：工作台打开（`body.is-focus`）时暂停渲染并隐藏画布；手机 DPR 1.2、关闭泛光；桌面 DPR ≤1.5；渲染上限 60fps；连续低帧自动降档（`degradeQuality`）。
+
+## 6.6 附件金额识别与风险标记（v19 起）
+
+### 架构
+
+- 运行位置：申请人手机浏览器 / 安卓 WebView 本地。使用 `vendor/tesseract/tesseract.min.js` + `worker.min.js` + `core/*` + `lang/chi_sim.traineddata`、`lang/eng.traineddata`；不调用云端 OCR，不上传图片到第三方。
+- 入口：`src/ui/reimburse.js` 的 `saveDrawer()` 在 `pushNow()` 成功后调用 `runRiskCheck(task.id)`，异步执行，不拦截提交。
+- 识别模块：`src/core/receiptOcr.js`。
+  - `isImageAttachment(att)`：只处理图片附件，PDF/文档跳过。
+  - `checkTaskAttachments({{task, getBlob, onProgress}})`：逐张读取 IndexedDB 附件 → 本地识别 → 汇总风险。
+  - `parseTsv` / `extractAmount`：解析 Tesseract TSV 行并提取金额。
+  - `assessRisk`：按阈值给出 `match / pending / risk / unrecognized`。
+- 预处理：灰度 → 深色截图反色（均值 <120）→ 最长边 2x（上限 3200px）→ 3x3 锐化；每张图跑 PSM 6 与 PSM 11 两遍，按稀疏页面规则选主/备结果。
+- 金额规则（与离线验收脚本一致）：
+  - 电商：优先“实付款”后的金额；先用后付/待付款取“确认收货后再付款/实付价/待付款”行。
+  - 支付成功/转账：取字号最大的金额行；转账截图即使金额一致也只标“待核对”。
+  - 订单列表：优先“合计”行，否则把“已完成”附近金额相加。
+  - 账单/收据：优先“合计/总计/实收/应收/小写”行。
+  - 其他：仅当页面出现“支付/账单/订单/收据/合计/实付/转账/商品/已完成/元”等语义线索时回退取最大金额行；否则“未识别”，不自动填金额。
+- 风险阈值：
+  - 差额 ≤0.01 → `match`（金额一致）
+  - 差额 >2 且 >申报金额 5% → `risk`（金额不符）
+  - 其余差额 → `pending`（待核对）
+  - 全部图片未识别，或部分未识别且未构成 `risk` → `unrecognized`（未识别）
+  - 含转账截图 → 最高只到 `pending`
+
+### 数据链路
+
+1. `checkTaskAttachments()` 返回 `{{items, level, amount, reason, flagged, diff}}`。
+2. `runRiskCheck()` 先写本地任务字段并 `renderAll()`，再调用 `cloud.saveRiskCheck(taskId, items)`。
+3. `AuthCloudSync.saveRiskCheck()` → 云函数 `risk-save`：
+   - 校验收件人、状态（submitted/approved）、管理员是否已核对；
+   - 服务端用同一套阈值复算，写 `goodwork_tasks.risk_*`；
+   - 删除并重建 `goodwork_attachment_ocr` 明细（逐附件金额/状态/置信度/原因）；
+   - 写审计 `risk-check`。
+   - 若 items 全部是“本机缺少附件缓存”，拒绝覆盖，保留原结果。
+4. 管理员操作 → `AuthCloudSync.reviewRisk()` → 云函数 `risk-review`：
+   - `confirm`：`risk_review='confirmed'`
+   - `ignore`：`risk_flag=false, risk_review='ignored'`
+   - `manual`：写入管理员补录的实际金额，重新分级，`risk_source='manual'`、`risk_review='confirmed'`
+   - 全部写审计 `risk-review`。
+
+### 数据库
+
+`goodwork_tasks` 新增：`risk_flag boolean`、`risk_level text`、`risk_amount numeric(12,2)`、`risk_reason text`、`risk_source text`、`risk_review text`、`risk_checked_at timestamptz`。
+
+`goodwork_attachment_ocr`：`id / task_id / attachment_id / attachment_name / recognized_amount / status / reason / confidence / raw_text / created_at`，按 `task_id` 查询。
+
+### 前端表现
+
+- 卡片角标：金额一致 / 金额待核对 / 金额不符 / 金额未识别。
+- 非一致卡片展开后显示：申报金额、识别金额、差额、原因、逐附件结果；管理员多三个按钮：确认无误 / 补录金额 / 忽略。
+- 筛选栏“金额核对”：全部 / 异常待核对 / 金额不符 / 待核对 / 未识别 / 金额一致。
+- Excel 明细新增“金额核对”列（`riskText()`）。
+
+### 已知边界
+
+- 手写收据/潦草字迹按设计“未识别”，需管理员补录后重新比对。
+- PDF 与文档附件跳过识别；一笔报销只做图片附件。
+- OCR 在客户端执行，识别结果属于辅助风控，不替代人工复核；首次识别需加载约 10MB 模型，手机上可能需要数秒。
+- 一笔报销多张图片时金额求和；单图多笔订单按“合计/已完成”规则处理。
 
 ## 7. 改动协议（每次必须执行）
 
@@ -313,11 +393,12 @@ code_map = f'''# GOODWORK 代码地图（CODE_MAP）
 | 全流程 | 第 9 章 |
 | 改动指南 | 第 11 章 |
 | 已知坑 | 第 12 章 |
+| 附件金额识别与风险标记（v19） | 第 15 章、本文件 6.6 |
 '''
 
 # ---------------- CODE_STATE ----------------
 hash_files = ['index.html', 'src/auth/boot.js', 'src/main.js', 'src/ui/reimburse.js',
-              'src/core/authCloudSync.js', 'src/core/selfcheck.js', 'src/core/env.js',
+              'src/core/authCloudSync.js', 'src/core/receiptOcr.js', 'src/core/selfcheck.js', 'src/core/env.js',
               'src/core/reimburseConfig.js', 'src/core/pwa.js', 'src/core/env.js', 'sw.js', 'manifest.json',
               'cloudbase-staging/functions/api/index.js',
               'cloudbase-staging/schema.sql', 'cloudbase-staging/base-schema.sql']
@@ -344,7 +425,7 @@ state = f'''# GOODWORK 代码状态快照（CODE_STATE）
 | 预览环境 | ready-puma-d4gmuy5yeca0a8f3c |
 | 云函数 | `api` · Node.js 18.15 · 256MB · 20s |
 | 存储桶 | `tasks` |
-| 安卓安装包 | `/workspace/GOODWORK-Android-v1.0.2.apk`（包名 cn.goodwork.finance · versionCode 3 · 资源内置，非薄壳） |
+| 安卓安装包 | `/workspace/GOODWORK-Android-v1.0.4.apk`（包名 cn.goodwork.finance · versionCode 5 · 资源内置，非薄壳，含 OCR 模型） |
 | 安卓下载地址 | https://37l9gib3n8sziipttw9.traesite.cn/download/GOODWORK.apk |
 | 安卓构建工程 | `/workspace/goodwork-apk`（Capacitor 7；`build-apk.sh` 一键出包） |
 | 安卓签名证书 | `/workspace/GOODWORK-release.jks`（alias `goodwork`，密码由管理员单独保管） |
@@ -361,13 +442,15 @@ state = f'''# GOODWORK 代码状态快照（CODE_STATE）
 
 | 位置 | 当前值 |
 |---|---|
-| `index.html` → `boot.js` | `?v=20261129v1` |
-| `boot.js` → `main.js` | `?v=20261129v1` |
-| `main.js` → `reimburse.js` | `?v=20261129v1` |
+| `index.html` → `boot.js` | `?v={BOOT_VER}` |
+| `boot.js` → `main.js` | `?v={MAIN_VER}` |
+| `main.js` → `reimburse.js` | `?v={REIMBURSE_VER}` |
+| `reimburse.js` → `receiptOcr.js` | `?v={OCR_VER}` |
 | `boot.js` 的 `BUILD` | `{BUILD}` |
 | `index.html` → `pwa.js` | `?v={PWA_VER}` |
+| `sw.js` 的 `CACHE` | `{SW_CACHE}` |
 
-发布新版本时，这四处必须一起改，否则浏览器会混合加载新旧模块。
+发布新版本时，这五处必须一起改，否则浏览器会混合加载新旧模块。
 
 ## 4. 当前数据与配置事实
 
@@ -376,6 +459,18 @@ state = f'''# GOODWORK 代码状态快照（CODE_STATE）
 - API Key：云函数环境变量 `TCB_API_KEY`，永不过期。
 - 云存储策略：控制台配置，代码库无策略 SQL；改策略需在控制台操作并记录在此。
 - 生产数据备份表：`goodwork_tasks_bak_20261127`、`goodwork_attachments_bak_20261127`、`goodwork_users_bak_20261127`。
+
+## 4.5 附件金额识别与风险标记（v19 起）
+
+- 引擎：手机本地 Tesseract.js（`vendor/tesseract`，chi_sim+eng fast 模型），不调用云端 OCR，不上传图片到第三方。
+- 识别模块：`src/core/receiptOcr.js`；提交成功后由 `reimburse.js` 的 `runRiskCheck()` 异步触发，不拦截提交。
+- 范围：只识别图片附件；PDF/Word/Excel 跳过。多张图片金额求和。
+- 风险字段（`goodwork_tasks`）：`risk_flag / risk_level / risk_amount / risk_reason / risk_source / risk_review / risk_checked_at`。
+- 明细表：`goodwork_attachment_ocr`（逐附件金额、状态、原因、置信度、原始文本）。
+- 云函数新增 action：`risk-save`（申请人提交识别结果，服务端复算）、`risk-review`（管理员确认/忽略/补录）。
+- 分级：差额 ≤0.01 一致；>2 且 >5% 风险；其余待核对；全部未识别或部分未识别且未构成风险 → 未识别；含转账截图最高只到待核对。
+- 管理员入口：卡片角标 + 展开面板（确认无误 / 补录金额 / 忽略）；筛选栏“金额核对”；Excel 明细“金额核对”列。
+- 验收结论：6 张真实截图浏览器实测 5 张金额准确；手写收据按设计“未识别”，需人工补录。
 
 ## 5. 已知代码限制
 
@@ -387,20 +482,24 @@ state = f'''# GOODWORK 代码状态快照（CODE_STATE）
 | 删除不清理云存储对象 | 存储缓慢增长 | 云函数 remove |
 | `supplemented` 为遗留列 | 该列长期为空 | reimburseConfig / 看板 |
 | 管理员不能编辑他人单据 | 按钮可能可点但保存失败 | 云函数 update |
+| OCR 只处理图片 | PDF/文档附件不参与金额核对 | receiptOcr.js |
+| 手写/模糊件会“未识别” | 不自动填金额，需管理员补录 | receiptOcr.js / risk-review |
+| OCR 在客户端执行 | 结果属于辅助风控，不替代人工复核 | receiptOcr.js |
+| 首次识别需加载约 10MB 模型 | 手机上可能等待数秒，期间不阻塞提交 | vendor/tesseract |
 
 ## 6. 漂移检查与更新流程
 
 1. 部署前：确认 `BUILD` 与部署 ID；跑一次自检。
 2. 代码改动后：更新本文件第 2 节哈希、第 3 节版本号、第 1 节部署 ID。
 3. 同步更新 `CODE_MAP.md` 的方法行号（可重新运行生成脚本）。
-4. 同步更新 Word 文档第 10 章函数索引、第 12 章已知坑、第 14.3 版本演进。
+4. 同步更新 Word 文档第 10 章函数索引、第 12 章已知坑、第 14.3 版本演进、第 15 章 OCR 增量。
 5. 把新部署 ID 写入 Word 附录 A。
 
 ## 7. 文档与代码的边界
 
 - 本文件与 `CODE_MAP.md` 是**快照**，不是运行时真相；运行时以浏览器加载的代码与云函数部署为准。
 - 涉及 3D、CSS、导出细节时，必须读源码；索引只保证“找得到”，不保证“记得住每一行”。
-- 新会话只拿到 Word 文档时，应先读第 3、10、12 章，再要求提供源码或仓库路径。
+- 新会话只拿到 Word 文档时，应先读第 3、10、12、15 章，再要求提供源码或仓库路径。
 '''
 
 with open(os.path.join(ROOT, 'CODE_MAP.md'), 'w', encoding='utf8') as f:
