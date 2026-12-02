@@ -2,7 +2,7 @@ import cloudbase from '../../vendor/cloudbase-v3.esm.js';
 import { resolveEnv } from '../core/env.js?v=20261129v2';
 
 const ENV = resolveEnv();
-const BUILD = 'v19';
+const BUILD = 'v20';
 window.__GW_BUILD__ = BUILD;
 const app = cloudbase.init({ env: ENV });
 const auth = app.auth();
@@ -76,7 +76,7 @@ async function boot() {
   const enter = async () => {
     gate.remove();
     window.__GW_BUILD__ = BUILD;
-    await import('../main.js?v=20261202v4');
+    await import('../main.js?v=20261203v1');
     const who = window.__AUTH_USER__ || {};
     const chip = document.createElement('div');
     chip.className = 'gw-user-chip';

@@ -455,6 +455,37 @@ export class AuthCloudSync {
     await this.pullNow({ silent: false });
   }
 
+  // 批量操作复用单笔 action，逐笔调用以兼容已部署的云函数；单笔状态不合法时跳过
+  async batchApproveTasks(taskIds) {
+    const approved = [];
+    const skipped = [];
+    for (const id of taskIds) {
+      try {
+        await this.api('review', { taskId: id, decision: 'approve', note: '' });
+        approved.push(id);
+      } catch {
+        skipped.push(id);
+      }
+    }
+    await this.pullNow({ silent: false });
+    return { ok: true, approved, skipped };
+  }
+
+  async batchReimburseTasks(taskIds) {
+    const reimbursed = [];
+    const skipped = [];
+    for (const id of taskIds) {
+      try {
+        await this.api('reimburse', { taskId: id });
+        reimbursed.push(id);
+      } catch {
+        skipped.push(id);
+      }
+    }
+    await this.pullNow({ silent: false });
+    return { ok: true, reimbursed, skipped };
+  }
+
   async reassignTask(taskId, username) {
     await this.api('reassign', { taskId, username });
     await this.pullNow({ silent: false });

@@ -19,7 +19,7 @@ SCHEMA = str(Path(ROOT).parent / 'cloudbase-staging/schema.sql')
 BASE_SCHEMA = str(Path(ROOT).parent / 'cloudbase-staging/base-schema.sql')
 
 # 发布后手动更新这两个部署 ID
-PROD_DEP = 'dep_6b0fef70f76d358a384159bf'
+PROD_DEP = 'dep_6b10749ca99fa9b73df9a01a'
 PREVIEW_DEP = 'dep_6b0b0483a98b2da956ad9321'
 
 # 从 boot.js 读取 BUILD，避免版本号写死
@@ -177,7 +177,7 @@ func_table = table(['行号', 'action'], func_rows)
 code_map = f'''# GOODWORK 代码地图（CODE_MAP）
 
 > 版本：**{VERSION}** · 生成日期：{GEN_DATE} · 对应构建：`BUILD = '{BUILD}'`
-> 配套快照：[CODE_STATE.md](./CODE_STATE.md) · 配套文档：《GOODWORK 报销工作台 v19 代码全面解析》
+> 配套快照：[CODE_STATE.md](./CODE_STATE.md) · 配套文档：《GOODWORK 报销工作台 v20 代码全面解析》
 > 重新生成：`python3 scripts/gen-code-map.py`（会同时刷新 CODE_STATE 的文件指纹）
 
 ## 0. 先读这一页
@@ -361,6 +361,20 @@ code_map = f'''# GOODWORK 代码地图（CODE_MAP）
 - OCR 在客户端执行，识别结果属于辅助风控，不替代人工复核；首次识别需加载约 10MB 模型，手机上可能需要数秒。
 - 一笔报销多张图片时金额求和；单图多笔订单按“合计/已完成”规则处理。
 
+## 6.7 批量审批与批量标记已报销（v20 起）
+
+- 仅管理员可见：卡片左侧出现复选框；“待报销”列中 `serverStatus = submitted / approved` 的记录可勾选。
+- 批量工具栏：`rbBatchBar`（看板上方），显示已选笔数与合计金额；“全选”按当前筛选范围选中所有可批量记录。
+- 两个动作：
+  - `一键审批`：只处理选中的 `submitted` 记录，逐笔调用云函数 `review`（approve）。
+  - `一键标记已报销`：只处理选中的 `approved` 记录，逐笔调用云函数 `reimburse`。
+- 实现位置：
+  - `reimburse.js`：`selectedTaskIds`、`eligibleBatchTasks()`、`renderBatchBar()`、`selectAllEligible()`、`batchApproveSelected()`、`batchReimburseSelected()`、`clearSelection()`。
+  - `authCloudSync.js`：`batchApproveTasks()` / `batchReimburseTasks()` 逐笔复用单笔 action，最后统一 `pullNow()`；单笔状态已变化时跳过。
+- 状态行为：审批后保留选中，便于紧接着“一键标记已报销”；报销后清空选中；被跳过的记录会从选中集合移除。
+- 当日已处理金额：批量报销后的 `pullNow()` 会走 `withProcessedBackfill()`，多笔报销都会回填为“当日已处理”。
+- 没有新增云函数 action；批量是前端编排，服务端仍使用 `review` / `reimburse`，因此不需要改数据库或重新部署云函数。
+
 ## 7. 改动协议（每次必须执行）
 
 1. **确认版本**：账号菜单 `BUILD`、`CODE_STATE.md`、当前部署 ID 三者一致。
@@ -394,6 +408,7 @@ code_map = f'''# GOODWORK 代码地图（CODE_MAP）
 | 改动指南 | 第 11 章 |
 | 已知坑 | 第 12 章 |
 | 附件金额识别与风险标记（v19） | 第 15 章、本文件 6.6 |
+| 批量审批与批量标记已报销（v20） | 第 16 章、本文件 6.7 |
 '''
 
 # ---------------- CODE_STATE ----------------
@@ -425,7 +440,7 @@ state = f'''# GOODWORK 代码状态快照（CODE_STATE）
 | 预览环境 | ready-puma-d4gmuy5yeca0a8f3c |
 | 云函数 | `api` · Node.js 18.15 · 256MB · 20s |
 | 存储桶 | `tasks` |
-| 安卓安装包 | `/workspace/GOODWORK-Android-v1.0.4.apk`（包名 cn.goodwork.finance · versionCode 5 · 资源内置，非薄壳，含 OCR 模型） |
+| 安卓安装包 | `/workspace/GOODWORK-Android-v1.0.5.apk`（包名 cn.goodwork.finance · versionCode 6 · 资源内置，非薄壳，含 OCR 模型） |
 | 安卓下载地址 | https://37l9gib3n8sziipttw9.traesite.cn/download/GOODWORK.apk |
 | 安卓构建工程 | `/workspace/goodwork-apk`（Capacitor 7；`build-apk.sh` 一键出包） |
 | 安卓签名证书 | `/workspace/GOODWORK-release.jks`（alias `goodwork`，密码由管理员单独保管） |
@@ -474,6 +489,14 @@ state = f'''# GOODWORK 代码状态快照（CODE_STATE）
 - 管理员入口：卡片角标 + 展开面板（确认无误 / 补录金额 / 忽略）；筛选栏“金额核对”；Excel 明细“金额核对”列。
 - 验收结论：6 张真实截图浏览器实测 5 张金额准确；手写收据按设计“未识别”，需人工补录。
 
+## 4.6 批量审批与批量标记已报销（v20 起）
+
+- 仅管理员：卡片复选框 + 看板上方批量工具栏（全选、已选金额、一键审批、一键标记已报销）。
+- 审批只处理 `submitted`，报销只处理 `approved`；逐笔调用现有 `review` / `reimburse`，最后统一 `pullNow()`。
+- 没有新增云函数 action、数据库字段或表；批量属于前端编排。
+- 审批后保留选中以便立即报销；报销后清空；状态已变化的记录会被跳过并提示。
+- 相关方法：`reimburse.js` 的 `renderBatchBar / selectAllEligible / batchApproveSelected / batchReimburseSelected`；`authCloudSync.js` 的 `batchApproveTasks / batchReimburseTasks`。
+
 ## 5. 已知代码限制
 
 | 限制 | 影响 | 相关文件 |
@@ -488,6 +511,7 @@ state = f'''# GOODWORK 代码状态快照（CODE_STATE）
 | 手写/模糊件会“未识别” | 不自动填金额，需管理员补录 | receiptOcr.js / risk-review |
 | OCR 在客户端执行 | 结果属于辅助风控，不替代人工复核 | receiptOcr.js |
 | 首次识别需加载约 10MB 模型 | 手机上可能等待数秒，期间不阻塞提交 | vendor/tesseract |
+| 批量操作逐笔调用云函数 | 数十笔时耗时较长，期间按钮禁用 | authCloudSync batch* |
 
 ## 6. 漂移检查与更新流程
 

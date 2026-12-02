@@ -8,8 +8,9 @@ cd "$ROOT"
 "$ROOT/sync-web.sh"
 npx cap sync android
 
-export JAVA_HOME="$(mise where java@21)"
+export JAVA_HOME="$(mise where java@21 2>/dev/null || mise where java@17.0.20+101 2>/dev/null || mise where java@17)"
 export ANDROID_HOME=/opt/android-sdk
+echo "sdk.dir=/opt/android-sdk" > "$ROOT/android/local.properties"
 export GRADLE_OPTS="-Dhttps.proxyHost=127.0.0.1 -Dhttps.proxyPort=18080 -Dhttp.proxyHost=127.0.0.1 -Dhttp.proxyPort=18080"
 
 cd "$ROOT/android"

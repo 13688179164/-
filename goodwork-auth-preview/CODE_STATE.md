@@ -1,6 +1,6 @@
 # GOODWORK 代码状态快照（CODE_STATE）
 
-> 快照日期：2026-12-02 · 系统版本：**v19** · 构建：`BUILD = 'v19'`
+> 快照日期：2026-12-03 · 系统版本：**v20** · 构建：`BUILD = 'v20'`
 > 用途：判断“文档/索引”是否与当前代码一致；发现漂移时先更新本文件，再改业务代码。
 
 ## 1. 当前部署
@@ -8,14 +8,14 @@
 | 项目 | 值 |
 |---|---|
 | 生产站点 | https://37l9gib3n8sziipttw9.traesite.cn |
-| 生产部署 ID | `dep_6b0fef70f76d358a384159bf` |
+| 生产部署 ID | `dep_6b10749ca99fa9b73df9a01a` |
 | 预览站点 | https://37m3azrfslbooai6pa4.traesite.cn |
 | 预览部署 ID | `dep_6b0b0483a98b2da956ad9321` |
 | 生产环境 | attractive-starfish-d0bp2e865971（上海） |
 | 预览环境 | ready-puma-d4gmuy5yeca0a8f3c |
 | 云函数 | `api` · Node.js 18.15 · 256MB · 20s |
 | 存储桶 | `tasks` |
-| 安卓安装包 | `/workspace/GOODWORK-Android-v1.0.4.apk`（包名 cn.goodwork.finance · versionCode 5 · 资源内置，非薄壳，含 OCR 模型） |
+| 安卓安装包 | `/workspace/GOODWORK-Android-v1.0.5.apk`（包名 cn.goodwork.finance · versionCode 6 · 资源内置，非薄壳，含 OCR 模型） |
 | 安卓下载地址 | https://37l9gib3n8sziipttw9.traesite.cn/download/GOODWORK.apk |
 | 安卓构建工程 | `/workspace/goodwork-apk`（Capacitor 7；`build-apk.sh` 一键出包） |
 | 安卓签名证书 | `/workspace/GOODWORK-release.jks`（alias `goodwork`，密码由管理员单独保管） |
@@ -24,18 +24,18 @@
 
 | 文件 | 行数 | SHA-256（前 16 位） |
 |---|---|---|
-| index.html | 215 | `ef5ce7850271c08d` |
-| src/auth/boot.js | 149 | `5757988bc5669d3f` |
-| src/main.js | 741 | `a596db49664b206c` |
-| src/ui/reimburse.js | 5494 | `eae2dc08ccc79063` |
-| src/core/authCloudSync.js | 532 | `f4c64b51fc6e4f73` |
+| index.html | 215 | `3ee18b84cfe66469` |
+| src/auth/boot.js | 149 | `df2e08099f1551c4` |
+| src/main.js | 741 | `1e7d4d4022cd9d24` |
+| src/ui/reimburse.js | 5657 | `5cb1a6d47b09e9d7` |
+| src/core/authCloudSync.js | 563 | `d79be6abdd3c4695` |
 | src/core/receiptOcr.js | 406 | `d9d270fb89447f24` |
 | src/core/selfcheck.js | 234 | `28bfbb9946a70706` |
 | src/core/env.js | 23 | `5c294d19cd801d2c` |
 | src/core/reimburseConfig.js | 179 | `4030c7a10fada6ae` |
 | src/core/pwa.js | 341 | `00706f1fb7992e37` |
 | src/core/env.js | 23 | `5c294d19cd801d2c` |
-| sw.js | 114 | `08f73bd88c0a8818` |
+| sw.js | 114 | `e209401b535d767d` |
 | manifest.json | 37 | `0e2798bb73693395` |
 | cloudbase-staging/functions/api/index.js | 464 | `acf50aa6ec58d6cc` |
 | cloudbase-staging/schema.sql | 65 | `29e4a8aea9a77660` |
@@ -48,13 +48,13 @@
 
 | 位置 | 当前值 |
 |---|---|
-| `index.html` → `boot.js` | `?v=20261202v4` |
-| `boot.js` → `main.js` | `?v=20261202v4` |
-| `main.js` → `reimburse.js` | `?v=20261202v4` |
-| `reimburse.js` → `receiptOcr.js` | `?v=20261202v4` |
-| `boot.js` 的 `BUILD` | `v19` |
+| `index.html` → `boot.js` | `?v=20261203v1` |
+| `boot.js` → `main.js` | `?v=20261203v1` |
+| `main.js` → `reimburse.js` | `?v=20261203v1` |
+| `reimburse.js` → `receiptOcr.js` | `?v=20261203v1` |
+| `boot.js` 的 `BUILD` | `v20` |
 | `index.html` → `pwa.js` | `?v=20261129v4` |
-| `sw.js` 的 `CACHE` | `gw-shell-v18-20261202d` |
+| `sw.js` 的 `CACHE` | `gw-shell-v18-20261203a` |
 
 发布新版本时，这五处必须一起改，否则浏览器会混合加载新旧模块。
 
@@ -80,6 +80,14 @@
 - 管理员入口：卡片角标 + 展开面板（确认无误 / 补录金额 / 忽略）；筛选栏“金额核对”；Excel 明细“金额核对”列。
 - 验收结论：6 张真实截图浏览器实测 5 张金额准确；手写收据按设计“未识别”，需人工补录。
 
+## 4.6 批量审批与批量标记已报销（v20 起）
+
+- 仅管理员：卡片复选框 + 看板上方批量工具栏（全选、已选金额、一键审批、一键标记已报销）。
+- 审批只处理 `submitted`，报销只处理 `approved`；逐笔调用现有 `review` / `reimburse`，最后统一 `pullNow()`。
+- 没有新增云函数 action、数据库字段或表；批量属于前端编排。
+- 审批后保留选中以便立即报销；报销后清空；状态已变化的记录会被跳过并提示。
+- 相关方法：`reimburse.js` 的 `renderBatchBar / selectAllEligible / batchApproveSelected / batchReimburseSelected`；`authCloudSync.js` 的 `batchApproveTasks / batchReimburseTasks`。
+
 ## 5. 已知代码限制
 
 | 限制 | 影响 | 相关文件 |
@@ -94,6 +102,7 @@
 | 手写/模糊件会“未识别” | 不自动填金额，需管理员补录 | receiptOcr.js / risk-review |
 | OCR 在客户端执行 | 结果属于辅助风控，不替代人工复核 | receiptOcr.js |
 | 首次识别需加载约 10MB 模型 | 手机上可能等待数秒，期间不阻塞提交 | vendor/tesseract |
+| 批量操作逐笔调用云函数 | 数十笔时耗时较长，期间按钮禁用 | authCloudSync batch* |
 
 ## 6. 漂移检查与更新流程
 

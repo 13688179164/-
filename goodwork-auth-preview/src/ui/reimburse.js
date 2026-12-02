@@ -9,7 +9,7 @@ import {
 } from '../core/reimburseConfig.js?v=20261124v923';
 import { CloudSync } from '../core/cloudSync.js?v=20261125v935';
 import { runChecks, loadLogs, saveLog, downloadLog, todayKey } from '../core/selfcheck.js?v=20261128v1';
-import { checkTaskAttachments, isImageAttachment } from '../core/receiptOcr.js?v=20261202v4';
+import { checkTaskAttachments, isImageAttachment } from '../core/receiptOcr.js?v=20261203v1';
 
 // 历史遗留的内置示例任务（GW-RB-SAMPLE-*），一律过滤不再展示/同步
 function isSampleTask(t) {
@@ -296,6 +296,8 @@ export class ReimburseBoard {
     this.filterStart = this.viewDate;
     this.filterEnd = this.viewDate;
     this.riskRunning = new Set();
+    this.selectedTaskIds = new Set();
+    this.batchBusy = false;
     this.lastProcessedTotal = -1;
     this.openFlag = false;
     this.closing = false;
@@ -789,6 +791,19 @@ export class ReimburseBoard {
 
         <main class="rb-kanban" id="rbKanban">${statusColumns}</main>
 
+        <div class="rb-batchbar" id="rbBatchBar" hidden>
+          <label class="rb-batch-all">
+            <input type="checkbox" id="rbBatchAll" aria-label="全选可批量操作的报销" />
+            <span>全选</span>
+          </label>
+          <span class="rb-batch-count" id="rbBatchCount">勾选卡片进行批量操作</span>
+          <div class="rb-batch-actions">
+            <button type="button" class="rb-batch-btn" data-rb="batch-approve" id="rbBatchApprove" disabled>一键审批 <em></em></button>
+            <button type="button" class="rb-batch-btn" data-rb="batch-reimburse" id="rbBatchReimburse" disabled>一键标记已报销 <em></em></button>
+            <button type="button" class="rb-batch-btn ghost" data-rb="batch-clear">取消选择</button>
+          </div>
+        </div>
+
         <footer class="rb-bottom">
           <div class="rb-total rb-total--pending">
             <span>待报销总额</span>
@@ -1077,6 +1092,11 @@ export class ReimburseBoard {
       filterStartEl: $('#rbFilterStart', shell),
       filterEndEl: $('#rbFilterEnd', shell),
       filterResult: $('#rbFilterResult', shell),
+      batchBar: $('#rbBatchBar', shell),
+      batchAll: $('#rbBatchAll', shell),
+      batchCount: $('#rbBatchCount', shell),
+      batchApprove: $('#rbBatchApprove', shell),
+      batchReimburse: $('#rbBatchReimburse', shell),
       invoice: $('#rbInvoiceModal', shell),
       invoiceMeta: $('#rbInvoiceMeta', shell),
       invoiceApplicantEl: $('#rbInvoiceApplicant', shell),
@@ -1144,6 +1164,20 @@ export class ReimburseBoard {
         if (card && !e.target.closest('button, a, input, select, textarea')) {
           this.toggleCardById(card.dataset.id);
         }
+      }
+    });
+
+    this.root.addEventListener('change', (e) => {
+      const single = e.target.closest('[data-select-task]');
+      if (single) {
+        const id = single.dataset.selectTask;
+        if (single.checked) this.selectedTaskIds.add(id);
+        else this.selectedTaskIds.delete(id);
+        this.renderBatchBar();
+        return;
+      }
+      if (e.target === this.el.batchAll) {
+        this.selectAllEligible(e.target.checked);
       }
     });
 
@@ -1413,6 +1447,9 @@ export class ReimburseBoard {
       case 'auth-reimburse': this.authAction(el.dataset.id, 'reimburse'); break;
       case 'auth-cancel': this.authAction(el.dataset.id, 'cancel'); break;
       case 'auth-reassign': this.authAction(el.dataset.id, 'reassign'); break;
+      case 'batch-approve': this.batchApproveSelected(); break;
+      case 'batch-reimburse': this.batchReimburseSelected(); break;
+      case 'batch-clear': this.clearSelection(); break;
       case 'risk-confirm': this.confirmRisk(el.dataset.id); break;
       case 'risk-ignore': this.ignoreRisk(el.dataset.id); break;
       case 'risk-manual': this.manualRisk(el.dataset.id); break;
@@ -1519,6 +1556,7 @@ export class ReimburseBoard {
       : (this.viewDate === toDateKey() ? '今天 / TODAY' : '历史日报 / ARCHIVE');
     this.renderFilters();
     this.renderCards(previous);
+    this.renderBatchBar();
     this.renderStats();
     this.renderProcessed();
     this.renderInvoiceBadge();
@@ -1736,10 +1774,13 @@ export class ReimburseBoard {
     const riskMeta = RISK_META[riskLevel];
     const riskDiff = task.riskAmount != null ? Math.abs(Number(task.amount) - Number(task.riskAmount)) : null;
     const isAdmin = !!(window.__AUTH_USER__ && window.__AUTH_USER__.role === 'admin');
+    const canSelect = isAdmin && task.status === 'pending' && ['submitted', 'approved'].includes(task.serverStatus);
+    const selected = this.selectedTaskIds.has(task.id);
     return `
-      <article class="rb-card rb-card--${task.status} ${collapsed ? 'is-collapsed' : ''}" data-id="${esc(task.id)}" data-card-id="${esc(task.id)}" tabindex="0" aria-expanded="${!collapsed}" aria-label="${esc(task.applicant)} ${esc(task.department)} ${money(task.amount)}，点击${collapsed ? '展开' : '折叠'}详情">
+      <article class="rb-card rb-card--${task.status} ${collapsed ? 'is-collapsed' : ''} ${selected ? 'is-selected' : ''}" data-id="${esc(task.id)}" data-card-id="${esc(task.id)}" tabindex="0" aria-expanded="${!collapsed}" aria-label="${esc(task.applicant)} ${esc(task.department)} ${money(task.amount)}，点击${collapsed ? '展开' : '折叠'}详情">
         <div class="rb-card-glow"></div>
         <header class="rb-card-top">
+          ${canSelect ? `<input type="checkbox" class="rb-card-check" data-select-task="${esc(task.id)}" ${selected ? 'checked' : ''} aria-label="选择 ${esc(task.applicant)} 的报销" />` : ''}
           <div class="rb-card-person">
             <span class="rb-avatar">${esc(task.applicant.slice(0, 1) || '?')}</span>
             <div>
@@ -2377,6 +2418,128 @@ export class ReimburseBoard {
     const same = this.tasks.filter((t) => t.status === status);
     if (!same.length) return Date.now();
     return Math.min(...same.map((t) => t.order)) - 10;
+  }
+
+  /* ---------------- 批量审批 / 批量报销 ---------------- */
+
+  eligibleBatchTasks() {
+    if (!(window.__AUTH_USER__ && window.__AUTH_USER__.role === 'admin')) return [];
+    return this.dayTasks().filter(
+      (t) => t.status === 'pending' && ['submitted', 'approved'].includes(t.serverStatus)
+    );
+  }
+
+  renderBatchBar() {
+    if (!this.el?.batchBar) return;
+    const isAdmin = !!(window.__AUTH_USER__ && window.__AUTH_USER__.role === 'admin');
+    if (!isAdmin) {
+      this.el.batchBar.hidden = true;
+      return;
+    }
+    const eligible = this.eligibleBatchTasks();
+    const alive = new Map(eligible.map((t) => [t.id, t]));
+    for (const id of [...this.selectedTaskIds]) {
+      if (!alive.has(id)) this.selectedTaskIds.delete(id);
+    }
+    const selected = [...this.selectedTaskIds].map((id) => alive.get(id)).filter(Boolean);
+    const approve = selected.filter((t) => t.serverStatus === 'submitted');
+    const reimburse = selected.filter((t) => t.serverStatus === 'approved');
+    this.el.batchBar.hidden = eligible.length === 0;
+    if (this.el.batchBar.hidden) return;
+    const sum = selected.reduce((s, t) => s + (Number(t.amount) || 0), 0);
+    this.el.batchCount.textContent = selected.length
+      ? `已选 ${selected.length} 笔 · ¥${money(sum)}`
+      : '勾选卡片进行批量操作';
+    this.el.batchApprove.disabled = approve.length === 0 || this.batchBusy;
+    this.el.batchReimburse.disabled = reimburse.length === 0 || this.batchBusy;
+    this.el.batchApprove.querySelector('em').textContent = approve.length ? String(approve.length) : '';
+    this.el.batchReimburse.querySelector('em').textContent = reimburse.length ? String(reimburse.length) : '';
+    const allChecked = eligible.length > 0 && eligible.every((t) => this.selectedTaskIds.has(t.id));
+    this.el.batchAll.checked = allChecked;
+    this.el.batchAll.indeterminate = !allChecked && selected.length > 0;
+  }
+
+  selectAllEligible(checked) {
+    const eligible = this.eligibleBatchTasks();
+    if (checked) this.selectedTaskIds = new Set(eligible.map((t) => t.id));
+    else this.selectedTaskIds.clear();
+    this.renderAll({ animate: false });
+  }
+
+  clearSelection() {
+    this.selectedTaskIds.clear();
+    this.renderAll({ animate: false });
+  }
+
+  async batchApproveSelected() {
+    const tasks = this.eligibleBatchTasks().filter(
+      (t) => this.selectedTaskIds.has(t.id) && t.serverStatus === 'submitted'
+    );
+    if (!tasks.length) {
+      this.toast('没有可审批的记录', '请先勾选待审批的报销。');
+      return;
+    }
+    if (!this.cloud?.batchApproveTasks) {
+      this.toast('需要管理员登录', '批量审批需要云端连接。');
+      return;
+    }
+    if (this.batchBusy) return;
+    if (!confirm(`确认批量通过 ${tasks.length} 笔待审批报销？`)) return;
+    this.batchBusy = true;
+    this.renderBatchBar();
+    this.toast('正在批量审批', `共 ${tasks.length} 笔，请稍候…`);
+    try {
+      const res = await this.cloud.batchApproveTasks(tasks.map((t) => t.id));
+      const approved = res.approved || [];
+      this.selectedTaskIds = new Set(approved);
+      this.renderAll({ animate: false });
+      this.toast(
+        '批量审批完成',
+        `已通过 ${approved.length} 笔${res.skipped?.length ? `，跳过 ${res.skipped.length} 笔（状态已变化）` : ''}`,
+        'ok'
+      );
+    } catch (e) {
+      this.toast('批量审批失败', e.message || '请稍后重试', 'error');
+    } finally {
+      this.batchBusy = false;
+      this.renderBatchBar();
+    }
+  }
+
+  async batchReimburseSelected() {
+    const tasks = this.eligibleBatchTasks().filter(
+      (t) => this.selectedTaskIds.has(t.id) && t.serverStatus === 'approved'
+    );
+    if (!tasks.length) {
+      this.toast('没有可标记的记录', '请先勾选待报销的报销。');
+      return;
+    }
+    if (!this.cloud?.batchReimburseTasks) {
+      this.toast('需要管理员登录', '批量标记已报销需要云端连接。');
+      return;
+    }
+    if (this.batchBusy) return;
+    const total = tasks.reduce((s, t) => s + (Number(t.amount) || 0), 0);
+    if (!confirm(`确认将 ${tasks.length} 笔（合计 ¥${money(total)}）标记为已报销？`)) return;
+    this.batchBusy = true;
+    this.renderBatchBar();
+    this.toast('正在批量标记', `共 ${tasks.length} 笔，请稍候…`);
+    try {
+      const res = await this.cloud.batchReimburseTasks(tasks.map((t) => t.id));
+      const reimbursed = res.reimbursed || [];
+      this.selectedTaskIds.clear();
+      this.renderAll({ animate: false });
+      this.toast(
+        '批量标记完成',
+        `已报销 ${reimbursed.length} 笔${res.skipped?.length ? `，跳过 ${res.skipped.length} 笔（状态已变化）` : ''}`,
+        'ok'
+      );
+    } catch (e) {
+      this.toast('批量标记失败', e.message || '请稍后重试', 'error');
+    } finally {
+      this.batchBusy = false;
+      this.renderBatchBar();
+    }
   }
 
   /* ---------------- 删除 ---------------- */

@@ -575,6 +575,18 @@ body.is-reimburse .labels { display: none; }
 .rb-card:not(.rb-card--pending) .rb-card-glow { display: none; }
 
 .rb-card-top { position: relative; z-index: 1; display: flex; align-items: flex-start; gap: 9px; min-width: 0; }
+.rb-card-check {
+  width: 15px;
+  height: 15px;
+  margin-top: 6px;
+  flex: 0 0 auto;
+  accent-color: #c9a75a;
+  cursor: pointer;
+}
+.rb-card.is-selected {
+  border-color: rgba(216, 180, 119, 0.55);
+  box-shadow: 0 0 0 1px rgba(216, 180, 119, 0.22), 0 10px 30px rgba(0, 0, 0, 0.25);
+}
 .rb-card-person { display: flex; align-items: center; gap: 8px; min-width: 0; flex: 1; }
 .rb-avatar {
   width: 28px; height: 28px;
@@ -789,6 +801,47 @@ body.is-reimburse .labels { display: none; }
 }
 body.is-reimburse-drag { cursor: grabbing; }
 body.is-reimburse-drag .rb-card { cursor: grabbing; }
+
+/* ---------------- batch actions ---------------- */
+
+.rb-batchbar {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px 12px;
+  padding: 8px 12px;
+  margin: 0 0 10px;
+  border: 1px solid rgba(216, 180, 119, 0.28);
+  border-radius: 10px;
+  background: rgba(216, 180, 119, 0.055);
+}
+.rb-batchbar[hidden] { display: none; }
+.rb-batch-all {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 9px;
+  color: var(--rb-muted);
+  cursor: pointer;
+  user-select: none;
+}
+.rb-batch-all input { width: 14px; height: 14px; accent-color: #c9a75a; cursor: pointer; }
+.rb-batch-count { font-size: 9.5px; color: #e3c98f; letter-spacing: 0.03em; }
+.rb-batch-actions { margin-left: auto; display: flex; flex-wrap: wrap; gap: 6px; }
+.rb-batch-btn {
+  padding: 5px 10px;
+  border: 1px solid rgba(216, 180, 119, 0.4);
+  border-radius: 7px;
+  background: rgba(216, 180, 119, 0.08);
+  color: #efd7a3;
+  font-size: 9.5px;
+  letter-spacing: 0.03em;
+  cursor: pointer;
+}
+.rb-batch-btn em { font-style: normal; color: #fff; }
+.rb-batch-btn:hover:not(:disabled) { background: rgba(216, 180, 119, 0.18); border-color: rgba(216, 180, 119, 0.62); }
+.rb-batch-btn:disabled { opacity: 0.38; cursor: not-allowed; }
+.rb-batch-btn.ghost { border-color: rgba(170, 184, 201, 0.24); background: transparent; color: var(--rb-muted-2); }
 
 /* ---------------- bottom totals ---------------- */
 
