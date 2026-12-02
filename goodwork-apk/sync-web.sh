@@ -9,6 +9,7 @@ rsync -a --delete \
   --exclude='.git' --exclude='node_modules' --exclude='__pycache__' \
   --exclude='.DS_Store' --exclude='scripts' --exclude='*.md' \
   --exclude='server.mjs' --exclude='package.json' --exclude='test-sync.html' \
+  --exclude='download' \
   "$PREV/" "$ROOT/www/"
 
 python3 - "$ROOT/www/index.html" <<'PY'

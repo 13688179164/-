@@ -9,7 +9,7 @@ import {
 } from '../core/reimburseConfig.js?v=20261124v923';
 import { CloudSync } from '../core/cloudSync.js?v=20261125v935';
 import { runChecks, loadLogs, saveLog, downloadLog, todayKey } from '../core/selfcheck.js?v=20261128v1';
-import { checkTaskAttachments, isImageAttachment } from '../core/receiptOcr.js?v=20261202v3';
+import { checkTaskAttachments, isImageAttachment } from '../core/receiptOcr.js?v=20261202v4';
 
 // 历史遗留的内置示例任务（GW-RB-SAMPLE-*），一律过滤不再展示/同步
 function isSampleTask(t) {
@@ -2356,6 +2356,7 @@ export class ReimburseBoard {
       } catch (saveErr) {
         console.warn('[risk] 风险结果保存失败', saveErr);
         this.toast('金额核对未保存', saveErr.message || '本地已标记，可稍后重试。');
+        try { await this.cloud.pullNow({ silent: true }); } catch { /* 以云端状态为准 */ }
         return;
       }
       const label = RISK_META[result.level]?.label || '已完成';

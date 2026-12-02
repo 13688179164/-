@@ -333,12 +333,15 @@ exports.main = async (event) => {
       const id = text(event.taskId, 60);
       if (!id) return fail('VALIDATION', '缺少任务 ID');
       const own = await q(
-        'select id, amount, status from goodwork_tasks where id=$1 and applicant_uid=$2',
+        'select id, amount, status, risk_review from goodwork_tasks where id=$1 and applicant_uid=$2',
         [id, user.auth_uid]
       );
       if (!own.length) return fail('NOT_FOUND', '报销记录不存在');
       if (!['submitted', 'approved'].includes(own[0].status)) {
         return fail('INVALID_STATE', '仅已提交的报销可以核对附件金额');
+      }
+      if (['confirmed', 'ignored'].includes(own[0].risk_review)) {
+        return fail('INVALID_STATE', '管理员已完成金额核对，不能重复提交');
       }
       const declared = Number(own[0].amount) || 0;
       const rawItems = Array.isArray(event.items) ? event.items.slice(0, 20) : [];
@@ -356,6 +359,11 @@ exports.main = async (event) => {
           rawText: text(it && it.rawText, 3000),
         };
       });
+      const allMissingCache = items.length > 0
+        && items.every((i) => i.status !== 'recognized' && /本机缺少附件缓存/.test(i.reason));
+      if (allMissingCache) {
+        return fail('INVALID_STATE', '本机没有附件缓存，已保留原金额核对结果');
+      }
       const recognizedItems = items.filter((i) => i.status === 'recognized');
       const total = round2(recognizedItems.reduce((s, i) => s + i.amount, 0));
       const unrecognizedCount = items.filter((i) => i.status !== 'recognized').length;
