@@ -49,6 +49,42 @@ function text(v, max = 500) {
   return String(v == null ? '' : v).trim().slice(0, max);
 }
 
+function round2(n) {
+  return Math.round((Number(n) || 0) * 100) / 100;
+}
+
+// 与前端 receiptOcr.assessRisk 保持同一套阈值：
+// ≤0.01 一致；>2 且 >5% 风险；其余待核对；全部未识别 → 未识别
+function computeRisk(declared, total, recognizedCount, unrecognizedCount, hasTransfer) {
+  const diff = round2(Math.abs(declared - total));
+  let level = 'unrecognized';
+  let reason = '附件金额未识别，需人工补录后核对';
+  if (recognizedCount > 0) {
+    if (diff <= 0.01) {
+      level = 'match';
+      reason = '附件识别金额与申报一致';
+    } else if (diff > 2 && diff > declared * 0.05) {
+      level = 'risk';
+      reason = `识别合计 ¥${total.toFixed(2)}，与申报相差 ¥${diff.toFixed(2)}`;
+    } else {
+      level = 'pending';
+      reason = `识别合计 ¥${total.toFixed(2)}，差额 ¥${diff.toFixed(2)}，需核对`;
+    }
+    if (hasTransfer && level === 'match') {
+      level = 'pending';
+      reason = `识别合计 ¥${total.toFixed(2)}，转账截图需确认到账`;
+    } else if (level === 'risk' && hasTransfer) {
+      level = 'pending';
+      reason += '（含转账截图，需确认到账）';
+    }
+    if (unrecognizedCount > 0 && level !== 'risk') {
+      level = 'unrecognized';
+      reason = `部分附件未识别（已识别 ¥${total.toFixed(2)}），需人工补录后核对`;
+    }
+  }
+  return { level, flag: level !== 'match', amount: recognizedCount > 0 ? total : null, reason, diff };
+}
+
 // 前端传的是 datetime-local 的“墙上时间”（不带时区）。云函数运行在 UTC，
 // 若直接 new Date() 会被当作 UTC 解析，导致 +08 用户晚间填报的日期整体后移一天。
 // 这里统一按门店本地时区（+08:00）解释；带时区的字符串保持原样。
@@ -84,7 +120,8 @@ async function listTasks(user, status) {
   const tasks = await q(
     `select id, applicant, applicant_uid, amount, department, category, applied_at, content,
             status, has_invoice, invoice_received, reimbursed_at, reviewed_by, reviewed_at,
-            review_note, legacy_unclaimed, updated_at
+            review_note, legacy_unclaimed, updated_at,
+            risk_flag, risk_level, risk_amount, risk_reason, risk_source, risk_review, risk_checked_at
      from goodwork_tasks
      where ${where}
      order by applied_at desc
@@ -101,10 +138,20 @@ async function listTasks(user, status) {
       ids
     );
   }
+  let ocr = [];
+  if (ids.length) {
+    const placeholders = ids.map((_, i) => `$${i + 1}`).join(',');
+    ocr = await q(
+      `select id, task_id, attachment_id, attachment_name, recognized_amount, status,
+              reason, confidence, created_at
+       from goodwork_attachment_ocr where task_id in (${placeholders}) order by created_at`,
+      ids
+    );
+  }
   const users = user.role === 'admin'
     ? await q('select username, auth_uid, name, role, status from goodwork_users order by role, username')
     : [];
-  return { tasks, attachments, users };
+  return { tasks, attachments, ocr, users };
 }
 
 exports.main = async (event) => {
@@ -280,6 +327,116 @@ exports.main = async (event) => {
       if (!rows.length) return fail('NOT_FOUND', '记录不存在');
       await audit(user, 'reassign', id, null, null, { to: username });
       return { ok: true, task: rows[0] };
+    }
+
+    if (action === 'risk-save') {
+      const id = text(event.taskId, 60);
+      if (!id) return fail('VALIDATION', '缺少任务 ID');
+      const own = await q(
+        'select id, amount, status from goodwork_tasks where id=$1 and applicant_uid=$2',
+        [id, user.auth_uid]
+      );
+      if (!own.length) return fail('NOT_FOUND', '报销记录不存在');
+      if (!['submitted', 'approved'].includes(own[0].status)) {
+        return fail('INVALID_STATE', '仅已提交的报销可以核对附件金额');
+      }
+      const declared = Number(own[0].amount) || 0;
+      const rawItems = Array.isArray(event.items) ? event.items.slice(0, 20) : [];
+      const items = rawItems.map((it) => {
+        const rawAmount = Number(it && it.amount);
+        const recognized = !!(it && it.status === 'recognized')
+          && Number.isFinite(rawAmount) && rawAmount > 0 && rawAmount <= 100000;
+        return {
+          attachmentId: text(it && it.attachmentId, 60),
+          name: text(it && it.name, 200),
+          amount: recognized ? round2(rawAmount) : null,
+          status: recognized ? 'recognized' : 'unrecognized',
+          reason: text(it && it.reason, 300),
+          confidence: Math.max(0, Math.min(100, Number(it && it.confidence) || 0)),
+          rawText: text(it && it.rawText, 3000),
+        };
+      });
+      const recognizedItems = items.filter((i) => i.status === 'recognized');
+      const total = round2(recognizedItems.reduce((s, i) => s + i.amount, 0));
+      const unrecognizedCount = items.filter((i) => i.status !== 'recognized').length;
+      const hasTransfer = items.some((i) => /transfer/i.test(i.reason));
+      const risk = computeRisk(declared, total, recognizedItems.length, unrecognizedCount, hasTransfer);
+
+      await q('delete from goodwork_attachment_ocr where task_id=$1', [id]);
+      for (let i = 0; i < items.length; i += 1) {
+        const it = items[i];
+        await q(
+          `insert into goodwork_attachment_ocr
+            (id, task_id, attachment_id, attachment_name, recognized_amount, status, reason, confidence, raw_text)
+           values ($1,$2,$3,$4,$5,$6,$7,$8,$9)`,
+          [`ocr-${id.slice(-10)}-${i}-${Math.random().toString(36).slice(2, 6)}`,
+            id, it.attachmentId || null, it.name || null, it.amount, it.status,
+            it.reason || null, it.confidence, it.rawText || null]
+        );
+      }
+      await q(
+        `update goodwork_tasks
+         set risk_flag=$1, risk_level=$2, risk_amount=$3, risk_reason=$4,
+             risk_source='auto', risk_review='pending', risk_checked_at=now(),
+             updated_at=now(), version=version+1
+         where id=$5`,
+        [risk.flag, risk.level, risk.amount, risk.reason, id]
+      );
+      await audit(user, 'risk-check', id, own[0].status, own[0].status, {
+        level: risk.level, amount: risk.amount, diff: risk.diff, reason: risk.reason,
+      });
+      return { ok: true, risk: { ...risk, items: items.length } };
+    }
+
+    if (action === 'risk-review') {
+      if (user.role !== 'admin') return fail('FORBIDDEN', '只有管理员可以核对风险');
+      const id = text(event.taskId, 60);
+      const decision = text(event.decision, 20);
+      if (!id || !['confirm', 'ignore', 'manual'].includes(decision)) {
+        return fail('VALIDATION', '参数不正确');
+      }
+      const rows = await q('select id, amount, status, risk_level from goodwork_tasks where id=$1', [id]);
+      if (!rows.length) return fail('NOT_FOUND', '报销记录不存在');
+      const declared = Number(rows[0].amount) || 0;
+      if (decision === 'manual') {
+        const manualAmount = Number(event.manualAmount);
+        if (!Number.isFinite(manualAmount) || manualAmount < 0 || manualAmount > 100000) {
+          return fail('VALIDATION', '补录金额不正确');
+        }
+        const total = round2(manualAmount);
+        const risk = computeRisk(declared, total, 1, 0, false);
+        await q(
+          `update goodwork_tasks
+           set risk_flag=$1, risk_level=$2, risk_amount=$3, risk_reason=$4,
+               risk_source='manual', risk_review='confirmed', risk_checked_at=now(),
+               updated_at=now(), version=version+1
+           where id=$5`,
+          [risk.flag, risk.level, total,
+            `管理员补录凭证金额 ¥${total.toFixed(2)}，${risk.level === 'match' ? '与申报一致' : `差额 ¥${risk.diff.toFixed(2)}`}`,
+            id]
+        );
+        await audit(user, 'risk-review', id, rows[0].status, rows[0].status, {
+          decision, manualAmount: total, level: risk.level,
+        });
+        return { ok: true, risk };
+      }
+      if (decision === 'ignore') {
+        await q(
+          `update goodwork_tasks
+           set risk_flag=false, risk_review='ignored', updated_at=now(), version=version+1
+           where id=$1`,
+          [id]
+        );
+      } else {
+        await q(
+          `update goodwork_tasks
+           set risk_review='confirmed', updated_at=now(), version=version+1
+           where id=$1`,
+          [id]
+        );
+      }
+      await audit(user, 'risk-review', id, rows[0].status, rows[0].status, { decision });
+      return { ok: true };
     }
 
     if (action === 'audit') {

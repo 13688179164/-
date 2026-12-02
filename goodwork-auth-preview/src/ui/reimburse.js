@@ -9,6 +9,7 @@ import {
 } from '../core/reimburseConfig.js?v=20261124v923';
 import { CloudSync } from '../core/cloudSync.js?v=20261125v935';
 import { runChecks, loadLogs, saveLog, downloadLog, todayKey } from '../core/selfcheck.js?v=20261128v1';
+import { checkTaskAttachments, isImageAttachment } from '../core/receiptOcr.js?v=20261202v3';
 
 // 历史遗留的内置示例任务（GW-RB-SAMPLE-*），一律过滤不再展示/同步
 function isSampleTask(t) {
@@ -29,6 +30,12 @@ const VOUCHER_FOLDER = '车房凭证';
 
 const STATUS_ORDER = { pending: 0, reimbursed: 1, supplemented: 2 };
 const STATUS_LABEL = Object.fromEntries(STATUS_LIST.map((s) => [s.id, s.label]));
+const RISK_META = {
+  match: { label: '金额一致', cls: 'ok' },
+  pending: { label: '金额待核对', cls: 'warn' },
+  risk: { label: '金额不符', cls: 'danger' },
+  unrecognized: { label: '金额未识别', cls: 'unknown' },
+};
 
 const $ = (sel, root = document) => root.querySelector(sel);
 const $$ = (sel, root = document) => [...root.querySelectorAll(sel)];
@@ -81,6 +88,16 @@ function money(n) {
 function compactMoney(n) {
   const num = Number(n) || 0;
   return num.toLocaleString('zh-CN', { maximumFractionDigits: 0 });
+}
+function riskText(t) {
+  const level = t?.riskReview === 'ignored' ? '' : (t?.riskLevel || '');
+  if (!level) return '—';
+  if (level === 'match') return '一致';
+  if (level === 'unrecognized') {
+    return `未识别${t.riskAmount != null ? `（已识别 ¥${money(t.riskAmount)}）` : ''}`;
+  }
+  const diff = Math.abs(Number(t.amount) - Number(t.riskAmount || 0));
+  return `${level === 'risk' ? '风险' : '待核对'}：识别 ¥${money(t.riskAmount)}，差额 ¥${money(diff)}`;
 }
 function monthStartKey(d = new Date()) {
   return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-01`;
@@ -275,8 +292,10 @@ export class ReimburseBoard {
     this.exportEnd = this.settings.exportEnd || toDateKey();
     this.filterApplicant = 'all';
     this.filterInvoice = 'all';
+    this.filterRisk = 'all';
     this.filterStart = this.viewDate;
     this.filterEnd = this.viewDate;
+    this.riskRunning = new Set();
     this.lastProcessedTotal = -1;
     this.openFlag = false;
     this.closing = false;
@@ -493,6 +512,21 @@ export class ReimburseBoard {
         written: !!a.written,
         voucherName: a.voucherName || '',
         cloudFileId: a.cloudFileId || '',
+      })) : [],
+      riskFlag: !!t.riskFlag,
+      riskLevel: t.riskLevel || '',
+      riskAmount: t.riskAmount == null ? null : Number(t.riskAmount),
+      riskReason: String(t.riskReason || ''),
+      riskSource: t.riskSource || '',
+      riskReview: t.riskReview || '',
+      riskCheckedAt: t.riskCheckedAt || null,
+      ocrItems: Array.isArray(t.ocrItems) ? t.ocrItems.map((o) => ({
+        attachmentId: o.attachmentId || '',
+        name: o.name || '',
+        amount: o.amount == null ? null : Number(o.amount),
+        status: o.status || '',
+        reason: o.reason || '',
+        confidence: Number(o.confidence) || 0,
       })) : [],
       collapsed: !!t.collapsed,
       invoiceReceived: !!t.invoiceReceived,
@@ -724,6 +758,17 @@ export class ReimburseBoard {
               <option value="all">全部</option>
               <option value="yes">有发票</option>
               <option value="no">无发票</option>
+            </select>
+          </label>
+          <label class="rb-filter-field">
+            <span>金额核对</span>
+            <select id="rbFilterRisk" aria-label="按附件金额核对结果筛选">
+              <option value="all">全部</option>
+              <option value="flag">异常/待核对</option>
+              <option value="risk">金额不符</option>
+              <option value="pending">待核对</option>
+              <option value="unrecognized">未识别</option>
+              <option value="match">金额一致</option>
             </select>
           </label>
           <div class="rb-filter-field rb-filter-date">
@@ -1028,6 +1073,7 @@ export class ReimburseBoard {
       filterBar: $('#rbFilterBar', shell),
       filterApplicantEl: $('#rbFilterApplicant', shell),
       filterInvoiceEl: $('#rbFilterInvoice', shell),
+      filterRiskEl: $('#rbFilterRisk', shell),
       filterStartEl: $('#rbFilterStart', shell),
       filterEndEl: $('#rbFilterEnd', shell),
       filterResult: $('#rbFilterResult', shell),
@@ -1119,6 +1165,10 @@ export class ReimburseBoard {
     });
     this.el.filterInvoiceEl.addEventListener('change', () => {
       this.filterInvoice = this.el.filterInvoiceEl.value || 'all';
+      rerenderFiltered();
+    });
+    this.el.filterRiskEl.addEventListener('change', () => {
+      this.filterRisk = this.el.filterRiskEl.value || 'all';
       rerenderFiltered();
     });
     this.el.filterStartEl.addEventListener('change', () => {
@@ -1363,6 +1413,9 @@ export class ReimburseBoard {
       case 'auth-reimburse': this.authAction(el.dataset.id, 'reimburse'); break;
       case 'auth-cancel': this.authAction(el.dataset.id, 'cancel'); break;
       case 'auth-reassign': this.authAction(el.dataset.id, 'reassign'); break;
+      case 'risk-confirm': this.confirmRisk(el.dataset.id); break;
+      case 'risk-ignore': this.ignoreRisk(el.dataset.id); break;
+      case 'risk-manual': this.manualRisk(el.dataset.id); break;
       case 'drawer-close': this.closeDrawer(); break;
       case 'report': this.openReport(); break;
       case 'report-close': this.closeReport(); break;
@@ -1414,6 +1467,7 @@ export class ReimburseBoard {
   filtersActive() {
     return this.filterApplicant !== 'all'
       || this.filterInvoice !== 'all'
+      || this.filterRisk !== 'all'
       || this.filterStart !== this.filterEnd
       || this.filterStart !== this.viewDate;
   }
@@ -1435,6 +1489,9 @@ export class ReimburseBoard {
       if (this.filterApplicant !== 'all' && t.applicant !== this.filterApplicant) return false;
       if (this.filterInvoice === 'yes' && !t.hasInvoice) return false;
       if (this.filterInvoice === 'no' && t.hasInvoice) return false;
+      const riskLevel = t.riskReview === 'ignored' ? '' : (t.riskLevel || '');
+      if (this.filterRisk === 'flag' && !['risk', 'pending', 'unrecognized'].includes(riskLevel)) return false;
+      if (this.filterRisk !== 'all' && this.filterRisk !== 'flag' && riskLevel !== this.filterRisk) return false;
       return true;
     });
   }
@@ -1482,6 +1539,7 @@ export class ReimburseBoard {
     ].join('');
     this.el.filterApplicantEl.value = this.filterApplicant;
     this.el.filterInvoiceEl.value = this.filterInvoice;
+    this.el.filterRiskEl.value = this.filterRisk;
     this.el.filterStartEl.value = this.filterStart;
     this.el.filterEndEl.value = this.filterEnd;
     const tasks = this.dayTasks();
@@ -1674,6 +1732,10 @@ export class ReimburseBoard {
     const invoice = task.hasInvoice;
     const cleanContent = esc(task.content).slice(0, 150);
     const collapsed = !!task.collapsed;
+    const riskLevel = task.riskReview === 'ignored' ? '' : (task.riskLevel || '');
+    const riskMeta = RISK_META[riskLevel];
+    const riskDiff = task.riskAmount != null ? Math.abs(Number(task.amount) - Number(task.riskAmount)) : null;
+    const isAdmin = !!(window.__AUTH_USER__ && window.__AUTH_USER__.role === 'admin');
     return `
       <article class="rb-card rb-card--${task.status} ${collapsed ? 'is-collapsed' : ''}" data-id="${esc(task.id)}" data-card-id="${esc(task.id)}" tabindex="0" aria-expanded="${!collapsed}" aria-label="${esc(task.applicant)} ${esc(task.department)} ${money(task.amount)}，点击${collapsed ? '展开' : '折叠'}详情">
         <div class="rb-card-glow"></div>
@@ -1698,8 +1760,23 @@ export class ReimburseBoard {
               ${task.serverStatus === 'submitted' ? '<span class="rb-badge rb-badge--warn">待审批</span>' : ''}
               ${task.serverStatus === 'approved' ? '<span class="rb-badge rb-badge--ok">待报销</span>' : ''}
               ${task.legacyUnclaimed ? '<span class="rb-badge rb-badge--high">历史待认领</span>' : ''}
+              ${riskMeta ? `<span class="rb-badge rb-badge--${riskMeta.cls}">${riskMeta.label}</span>` : ''}
             </div>
             ${high ? `<div class="rb-high-note">跨月：${task.crossMonth ? '是' : '否'} · 备货成本：${task.stockingCost ? '是' : '否'}</div>` : ''}
+            ${riskMeta && riskLevel !== 'match' ? `
+              <div class="rb-risk-panel rb-risk-panel--${riskLevel}">
+                <div class="rb-risk-line">
+                  <b>${riskMeta.label}</b>
+                  <span>申报 ¥${money(task.amount)} · 识别 ${task.riskAmount != null ? `¥${money(task.riskAmount)}` : '—'}${riskDiff != null ? ` · 差额 ¥${money(riskDiff)}` : ''}</span>
+                </div>
+                <div class="rb-risk-reason">${esc(task.riskReason || '')}${task.riskSource === 'manual' ? ' · 人工补录' : ''}${task.riskReview === 'confirmed' ? ' · 已确认' : ''}</div>
+                ${task.ocrItems?.length ? `<div class="rb-risk-items">${task.ocrItems.map((o) => `<span>${esc(o.name || '附件')}：${o.status === 'recognized' && o.amount != null ? `¥${money(o.amount)}` : '未识别'}</span>`).join('')}</div>` : ''}
+                ${isAdmin ? `<div class="rb-risk-actions">
+                  <button type="button" class="rb-risk-btn" data-rb="risk-confirm" data-id="${esc(task.id)}">确认无误</button>
+                  <button type="button" class="rb-risk-btn" data-rb="risk-manual" data-id="${esc(task.id)}">补录金额</button>
+                  <button type="button" class="rb-risk-btn ghost" data-rb="risk-ignore" data-id="${esc(task.id)}">忽略</button>
+                </div>` : ''}
+              </div>` : ''}
           </div>
         </div>
         <footer class="rb-card-foot">
@@ -2214,6 +2291,10 @@ export class ReimburseBoard {
       if (this.cloud?.isConnected() && task.attachments.length) {
         this.cloud.syncTaskAttachments(task).catch((err) => console.warn('附件云同步失败', err));
       }
+      // 提交后在本机识别附件金额并生成风险标记（不阻塞提交）
+      if (!pushError && window.__AUTH_USER__ && this.cloud?.saveRiskCheck && task.attachments.length) {
+        this.runRiskCheck(task.id);
+      }
       const localOnly = task.attachments.length > 0 && this.folderStatus !== 'connected';
       const statusText = (!isEditing && window.__AUTH_USER__) ? '待审批' : STATUS_LABEL[task.status];
       this.toast(
@@ -2235,6 +2316,59 @@ export class ReimburseBoard {
       this.draftLoading = false;
       this.el.saveBtn.disabled = false;
       this.el.saveBtn.textContent = '保存报销';
+    }
+  }
+
+  async runRiskCheck(taskId) {
+    if (!taskId || this.riskRunning.has(taskId)) return;
+    const task = this.tasks.find((t) => t.id === taskId);
+    if (!task) return;
+    const images = (task.attachments || []).filter(isImageAttachment);
+    if (!images.length) return;
+    this.riskRunning.add(taskId);
+    try {
+      const result = await checkTaskAttachments({
+        task,
+        getBlob: (id) => readAttachmentBlob(id),
+        onProgress: (p) => {
+          if (p.stage === 'attachment') {
+            console.log(`[risk] 识别附件 ${p.index + 1}/${p.total}：${p.name}`);
+          }
+        },
+      });
+      if (result.skipped) return;
+      const latest = this.tasks.find((t) => t.id === taskId);
+      if (latest) {
+        latest.riskFlag = result.flagged;
+        latest.riskLevel = result.level;
+        latest.riskAmount = result.amount;
+        latest.riskReason = result.reason;
+        latest.riskSource = 'auto';
+        latest.riskReview = 'pending';
+        latest.riskCheckedAt = new Date().toISOString();
+        latest.ocrItems = result.items.map(({ rawText, ...rest }) => ({ ...rest }));
+        this.persistTasks();
+        this.renderAll({ animate: false });
+      }
+      try {
+        await this.cloud.saveRiskCheck(taskId, result.items);
+        await this.cloud.pullNow({ silent: true });
+      } catch (saveErr) {
+        console.warn('[risk] 风险结果保存失败', saveErr);
+        this.toast('金额核对未保存', saveErr.message || '本地已标记，可稍后重试。');
+        return;
+      }
+      const label = RISK_META[result.level]?.label || '已完成';
+      this.toast(
+        '附件金额核对完成',
+        `${label}${result.amount != null ? ` · 识别合计 ¥${money(result.amount)}` : ''}`,
+        result.level === 'risk' ? 'error' : 'ok'
+      );
+    } catch (err) {
+      console.warn('[risk] 附件金额识别失败', err);
+      this.toast('附件金额识别失败', err.message || '可稍后人工核对。');
+    } finally {
+      this.riskRunning.delete(taskId);
     }
   }
 
@@ -2265,6 +2399,63 @@ export class ReimburseBoard {
         await this.cloud.reassignTask(id, username);
       }
       this.toast('已更新', '云端状态已同步', 'ok');
+    } catch (e) {
+      this.toast('操作失败', e.message || '请稍后重试', 'error');
+    }
+  }
+
+  async confirmRisk(id) {
+    const task = this.tasks.find((t) => t.id === id);
+    if (!task) return;
+    if (!this.cloud?.reviewRisk) {
+      this.toast('需要登录', '风险核对需要云端连接。');
+      return;
+    }
+    if (!confirm(`确认 ${task.applicant} 的附件金额已核对无误？`)) return;
+    try {
+      await this.cloud.reviewRisk(id, 'confirm');
+      this.toast('已确认', '金额核对已标记为确认。', 'ok');
+    } catch (e) {
+      this.toast('操作失败', e.message || '请稍后重试', 'error');
+    }
+  }
+
+  async ignoreRisk(id) {
+    const task = this.tasks.find((t) => t.id === id);
+    if (!task) return;
+    if (!this.cloud?.reviewRisk) {
+      this.toast('需要登录', '风险核对需要云端连接。');
+      return;
+    }
+    if (!confirm(`忽略 ${task.applicant} 的金额核对风险？`)) return;
+    try {
+      await this.cloud.reviewRisk(id, 'ignore');
+      this.toast('已忽略', '该笔的金额风险不再提示。', 'ok');
+    } catch (e) {
+      this.toast('操作失败', e.message || '请稍后重试', 'error');
+    }
+  }
+
+  async manualRisk(id) {
+    const task = this.tasks.find((t) => t.id === id);
+    if (!task) return;
+    if (!this.cloud?.reviewRisk) {
+      this.toast('需要登录', '风险核对需要云端连接。');
+      return;
+    }
+    const input = prompt(
+      `请输入附件凭证的实际金额合计（元）\n申报金额：¥${money(task.amount)}`,
+      task.riskAmount != null ? String(task.riskAmount) : ''
+    );
+    if (input == null) return;
+    const amount = Number(String(input).replace(/[¥￥,\s]/g, ''));
+    if (!Number.isFinite(amount) || amount < 0 || amount > 100000) {
+      this.toast('金额无效', '请输入 0 到 100000 之间的数字。');
+      return;
+    }
+    try {
+      await this.cloud.reviewRisk(id, 'manual', { manualAmount: amount });
+      this.toast('已补录', `凭证金额 ¥${money(amount)} 已保存并重新比对。`, 'ok');
     } catch (e) {
       this.toast('操作失败', e.message || '请稍后重试', 'error');
     }
@@ -4867,9 +5058,9 @@ export class ReimburseBoard {
     const links = { detail: [], files: [] };
 
     const detail = wb.addWorksheet('报销明细', { views: [{ state: 'frozen', ySplit: 1 }] });
-    setWidths(detail, [12, 16, 18, 12, 42, 14, 14, 11, 34, 32]);
-    detail.addRow(['部门', '报销分类', '时间', '申请人员', '内容', '报销状态', '报销金额', '是否有发票', '高额配件成本属性', '附件']);
-    headerRow(detail, 10);
+    setWidths(detail, [12, 16, 18, 12, 42, 14, 14, 11, 34, 32, 34]);
+    detail.addRow(['部门', '报销分类', '时间', '申请人员', '内容', '报销状态', '报销金额', '是否有发票', '高额配件成本属性', '附件', '金额核对']);
+    headerRow(detail, 11);
     stats.tasks.forEach((t) => {
       const section = attachmentData.byTask.get(t.id);
       const row = detail.addRow([
@@ -4883,9 +5074,10 @@ export class ReimburseBoard {
         t.hasInvoice ? '是' : '否',
         highValueText(t),
         '',
+        riskText(t),
       ]);
       row.height = section ? 88 : 26;
-      bodyStyle(row, 10, { center: [6, 8] });
+      bodyStyle(row, 11, { center: [6, 8] });
       row.getCell(7).numFmt = moneyFmt;
       row.getCell(7).alignment = { vertical: 'middle', horizontal: 'right' };
       row.getCell(5).alignment = { vertical: 'top', horizontal: 'left', wrapText: true };
@@ -4917,7 +5109,7 @@ export class ReimburseBoard {
         row.getCell(10).alignment = { vertical: 'middle', horizontal: 'center' };
       }
     });
-    detail.autoFilter = 'A1:J1';
+    detail.autoFilter = 'A1:K1';
 
     const dept = wb.addWorksheet('部门分类统计');
     setWidths(dept, [14, 18, 8, 14, 14, 14, 16, 12, 14]);
@@ -5123,18 +5315,19 @@ export class ReimburseBoard {
     const statusLabel = (s) => STATUS_LABEL[s] || s;
     const attachmentsText = (t) => t.attachments?.map((a) => a.name).join('；') || '—';
     const detail = [
-      ['部门', '报销分类', '时间', '申请人员', '内容', '报销状态', '报销金额', '是否有发票', '高额配件成本属性', '附件'],
+      ['部门', '报销分类', '时间', '申请人员', '内容', '报销状态', '报销金额', '是否有发票', '高额配件成本属性', '附件', '金额核对'],
       ...stats.tasks.map((t) => [
         t.department, t.category, formatDateTime(t.appliedAt), t.applicant, t.content,
         statusLabel(t.status), t.amount, t.hasInvoice ? '是' : '否', highValueText(t), attachmentsText(t),
+        riskText(t),
       ]),
     ];
     const wsDetail = XLSX.utils.aoa_to_sheet(detail);
     wsDetail['!cols'] = [
       { wch: 12 }, { wch: 16 }, { wch: 18 }, { wch: 12 }, { wch: 42 },
-      { wch: 14 }, { wch: 14 }, { wch: 11 }, { wch: 36 }, { wch: 32 },
+      { wch: 14 }, { wch: 14 }, { wch: 11 }, { wch: 36 }, { wch: 32 }, { wch: 34 },
     ];
-    wsDetail['!autofilter'] = { ref: `A1:J${detail.length}` };
+    wsDetail['!autofilter'] = { ref: `A1:K${detail.length}` };
     for (let r = 2; r <= detail.length; r++) {
       const cell = wsDetail[`G${r}`];
       if (cell) cell.z = '#,##0.00';

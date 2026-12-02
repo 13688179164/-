@@ -171,7 +171,7 @@ export class AuthCloudSync {
     this._pollTimer = null;
   }
 
-  mapTask(t, atts) {
+  mapTask(t, atts, ocrs) {
     const s = t.status;
     const uiStatus = s === 'reimbursed' ? 'reimbursed' : (s === 'supplemented' ? 'supplemented' : 'pending');
     return {
@@ -200,6 +200,22 @@ export class AuthCloudSync {
         type: a.mime_type || '',
         cloudFileId: a.cloud_file_id || '',
       })),
+      riskFlag: !!t.risk_flag,
+      riskLevel: t.risk_level || '',
+      riskAmount: t.risk_amount == null ? null : Number(t.risk_amount),
+      riskReason: t.risk_reason || '',
+      riskSource: t.risk_source || '',
+      riskReview: t.risk_review || '',
+      riskCheckedAt: t.risk_checked_at || null,
+      ocrItems: (ocrs || []).map((o) => ({
+        id: o.id,
+        attachmentId: o.attachment_id || '',
+        name: o.attachment_name || '',
+        amount: o.recognized_amount == null ? null : Number(o.recognized_amount),
+        status: o.status || '',
+        reason: o.reason || '',
+        confidence: Number(o.confidence) || 0,
+      })),
       createdAt: t.applied_at,
       updatedAt: t.updated_at,
       order: Date.parse(t.applied_at) || Date.now(),
@@ -214,6 +230,11 @@ export class AuthCloudSync {
       if (!byTask.has(a.task_id)) byTask.set(a.task_id, []);
       byTask.get(a.task_id).push(a);
     }
+    const ocrByTask = new Map();
+    for (const o of out.ocr || []) {
+      if (!ocrByTask.has(o.task_id)) ocrByTask.set(o.task_id, []);
+      ocrByTask.get(o.task_id).push(o);
+    }
     const serverTasks = out.tasks || [];
     const serverIds = new Set(serverTasks.map((t) => t.id));
     // 云端已出现该 ID = 创建已被确认，移出“待创建”集合
@@ -227,7 +248,7 @@ export class AuthCloudSync {
     );
     const tasks = [
       ...localOnly,
-      ...serverTasks.map((t) => this.mapTask(t, byTask.get(t.id))),
+      ...serverTasks.map((t) => this.mapTask(t, byTask.get(t.id), ocrByTask.get(t.id))),
     ].sort((a, b) => (Number(b.order) || 0) - (Number(a.order) || 0));
     this._remote = new Map(serverTasks.map((t) => [t.id, t]));
     this.applying = true;
@@ -436,6 +457,15 @@ export class AuthCloudSync {
 
   async reassignTask(taskId, username) {
     await this.api('reassign', { taskId, username });
+    await this.pullNow({ silent: false });
+  }
+
+  async saveRiskCheck(taskId, items) {
+    return this.api('risk-save', { taskId, items: items || [] });
+  }
+
+  async reviewRisk(taskId, decision, extra = {}) {
+    await this.api('risk-review', { taskId, decision, ...extra });
     await this.pullNow({ silent: false });
   }
 
