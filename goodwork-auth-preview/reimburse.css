@@ -2054,3 +2054,107 @@ body.is-reimburse-drag .rb-card { cursor: grabbing; }
     -webkit-backdrop-filter: none;
   }
 }
+
+/* =========================================================
+   手机端精简顶栏 + 更多操作面板
+   ========================================================= */
+.rb-more-btn { display: none; }
+.rb-more-dot {
+  position: absolute;
+  top: 7px;
+  right: 8px;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--rb-gold);
+}
+
+.rb-more-sheet {
+  position: fixed;
+  inset: 0;
+  z-index: 45;
+  display: none;
+  align-items: flex-end;
+  justify-content: center;
+  background: rgba(2, 4, 8, 0.66);
+}
+.rb-more-sheet.is-open { display: flex; }
+.rb-more-panel {
+  width: 100%;
+  max-width: 560px;
+  padding: 16px 16px calc(18px + env(safe-area-inset-bottom));
+  border-radius: 16px 16px 0 0;
+  background: #0c1018;
+  border-top: 1px solid var(--rb-line-strong);
+  box-shadow: 0 -18px 50px rgba(0, 0, 0, 0.5);
+}
+.rb-more-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 2px 4px 10px;
+  color: var(--rb-text);
+  font-size: 12px;
+  letter-spacing: 0.12em;
+}
+.rb-more-close {
+  width: 30px;
+  height: 30px;
+  border: 0;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.06);
+  color: var(--rb-muted);
+  font-size: 18px;
+  line-height: 1;
+  cursor: pointer;
+}
+.rb-more-item {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 13px 10px;
+  border: 0;
+  border-top: 1px solid var(--rb-line);
+  background: transparent;
+  color: var(--rb-text);
+  font-family: var(--rb-sans);
+  font-size: 13px;
+  text-align: left;
+  cursor: pointer;
+}
+.rb-more-item svg { width: 18px; height: 18px; color: var(--rb-gold-2); flex: 0 0 auto; }
+.rb-more-item span { flex: 1; }
+.rb-more-item em { font-style: normal; font-size: 10px; color: var(--rb-muted); letter-spacing: 0.06em; }
+
+@media (max-width: 700px) {
+  /* 品牌只留圆形 G，避免 GOODWORK 被拆成竖排 */
+  .rb-brand-copy { display: none; }
+  .rb-brand { gap: 0; }
+  .rb-top { grid-template-columns: auto 1fr; gap: 8px 10px; }
+  .rb-top-actions { flex-wrap: nowrap; gap: 6px; min-width: 0; }
+
+  /* 次要操作收进“更多”，顶栏只保留：新增报销 / 更多 / 头像 */
+  .rb-cloud-btn,
+  .rb-invoice-btn,
+  .rb-selfcheck-btn,
+  .rb-back-btn { display: none !important; }
+
+  .rb-more-btn {
+    display: inline-flex;
+    position: relative;
+    width: 34px;
+    height: 34px;
+    align-items: center;
+    justify-content: center;
+    border: 1px solid var(--rb-line);
+    border-radius: 50%;
+    background: rgba(8, 13, 22, 0.7);
+    color: var(--rb-muted);
+    cursor: pointer;
+    flex: 0 0 auto;
+  }
+  .rb-more-btn svg { width: 18px; height: 18px; }
+  .rb-new-btn { height: 34px; padding: 0 11px; font-size: 9px; letter-spacing: 0.06em; }
+  .rb-new-btn span { white-space: nowrap; }
+}

@@ -1,5 +1,2 @@
-# APK 交付物与签名证书不入库
+# 安卓安装包不入库（签名证书 GOODWORK-release.jks 与下载副本需保留在本地）
 GOODWORK-Android-*.apk
-GOODWORK-release.jks
-
-goodwork-auth-preview/download/

@@ -1,6 +1,6 @@
 # GOODWORK 代码状态快照（CODE_STATE）
 
-> 快照日期：2026-11-29 · 系统版本：**v18** · 构建：`BUILD = 'v18'`
+> 快照日期：2026-12-02 · 系统版本：**v18** · 构建：`BUILD = 'v18'`
 > 用途：判断“文档/索引”是否与当前代码一致；发现漂移时先更新本文件，再改业务代码。
 
 ## 1. 当前部署
@@ -8,14 +8,14 @@
 | 项目 | 值 |
 |---|---|
 | 生产站点 | https://37l9gib3n8sziipttw9.traesite.cn |
-| 生产部署 ID | `dep_6b0c48ac831d2f65fa0aa128` |
+| 生产部署 ID | `dep_6b0fcf31b5f9a15828239ef0` |
 | 预览站点 | https://37m3azrfslbooai6pa4.traesite.cn |
 | 预览部署 ID | `dep_6b0b0483a98b2da956ad9321` |
 | 生产环境 | attractive-starfish-d0bp2e865971（上海） |
 | 预览环境 | ready-puma-d4gmuy5yeca0a8f3c |
 | 云函数 | `api` · Node.js 18.15 · 256MB · 20s |
 | 存储桶 | `tasks` |
-| 安卓安装包 | `/workspace/GOODWORK-Android-v1.0.1.apk`（包名 cn.goodwork.finance · versionCode 2 · 资源内置，非薄壳） |
+| 安卓安装包 | `/workspace/GOODWORK-Android-v1.0.2.apk`（包名 cn.goodwork.finance · versionCode 3 · 资源内置，非薄壳） |
 | 安卓下载地址 | https://37l9gib3n8sziipttw9.traesite.cn/download/GOODWORK.apk |
 | 安卓构建工程 | `/workspace/goodwork-apk`（Capacitor 7；`build-apk.sh` 一键出包） |
 | 安卓签名证书 | `/workspace/GOODWORK-release.jks`（alias `goodwork`，密码由管理员单独保管） |
@@ -24,17 +24,17 @@
 
 | 文件 | 行数 | SHA-256（前 16 位） |
 |---|---|---|
-| index.html | 215 | `0eb9c260019aa1ad` |
-| src/auth/boot.js | 149 | `1e2b5f4259a02f6f` |
-| src/main.js | 741 | `f2a9cc246cd9f82b` |
-| src/ui/reimburse.js | 5256 | `387345db75be88b1` |
+| index.html | 215 | `5850f535667392ff` |
+| src/auth/boot.js | 149 | `7232b1fbf7fb957d` |
+| src/main.js | 741 | `68b02fc2f590f12a` |
+| src/ui/reimburse.js | 5300 | `a1a83a2cb79b5d83` |
 | src/core/authCloudSync.js | 502 | `d8abf4775d861f45` |
 | src/core/selfcheck.js | 234 | `28bfbb9946a70706` |
 | src/core/env.js | 23 | `5c294d19cd801d2c` |
 | src/core/reimburseConfig.js | 179 | `4030c7a10fada6ae` |
 | src/core/pwa.js | 341 | `00706f1fb7992e37` |
 | src/core/env.js | 23 | `5c294d19cd801d2c` |
-| sw.js | 114 | `bbb05d14767c2062` |
+| sw.js | 114 | `2c687c6016d8da40` |
 | manifest.json | 37 | `0e2798bb73693395` |
 | cloudbase-staging/functions/api/index.js | 299 | `84335a3f9df36991` |
 | cloudbase-staging/schema.sql | 42 | `de542e987782a83b` |

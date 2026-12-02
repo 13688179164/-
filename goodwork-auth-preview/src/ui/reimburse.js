@@ -604,8 +604,31 @@ export class ReimburseBoard {
             </button>
             <button type="button" class="rb-new-btn" data-rb="new">${ICON.plus}<span>新增报销</span></button>
             <button type="button" class="rb-back-btn" data-rb="close">${ICON.back}<span>返回场景</span></button>
+            <button type="button" class="rb-more-btn" data-rb="more" aria-label="更多操作" title="更多操作">
+              <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="5" cy="12" r="1.5" fill="currentColor"/><circle cx="12" cy="12" r="1.5" fill="currentColor"/><circle cx="19" cy="12" r="1.5" fill="currentColor"/></svg>
+              <i class="rb-more-dot" id="rbMoreDot" hidden></i>
+            </button>
           </div>
         </header>
+
+        <div class="rb-more-sheet" id="rbMoreSheet" data-rb="more-close" aria-hidden="true">
+          <div class="rb-more-panel" role="dialog" aria-label="更多操作">
+            <div class="rb-more-head"><span>更多操作</span><button type="button" class="rb-more-close" data-rb="more-close" aria-label="关闭">×</button></div>
+            <button type="button" class="rb-more-item" data-rb="cloud">
+              ${ICON.cloud}<span>云同步</span><em id="rbMoreCloud">云同步</em>
+            </button>
+            <button type="button" class="rb-more-item" data-rb="invoice">
+              ${ICON.invoice}<span>发票追踪</span><em id="rbMoreInvoice">0</em>
+            </button>
+            ${window.__AUTH_USER__ && window.__AUTH_USER__.role === 'admin' ? `
+            <button type="button" class="rb-more-item" data-rb="selfcheck">
+              ${ICON.shield}<span>系统自检</span><em>管理员</em>
+            </button>` : ''}
+            <button type="button" class="rb-more-item" data-rb="close">
+              ${ICON.back}<span>返回场景</span>
+            </button>
+          </div>
+        </div>
 
         <section class="rb-processed" id="rbProcessed">
           <div class="rb-processed-main">
@@ -998,6 +1021,10 @@ export class ReimburseBoard {
       processedList: $('#rbProcessedList', shell),
       processedExport: $('#rbProcessedExport', shell),
       invoiceBadge: $('#rbInvoiceBadge', shell),
+      moreSheet: $('#rbMoreSheet', shell),
+      moreDot: $('#rbMoreDot', shell),
+      moreCloud: $('#rbMoreCloud', shell),
+      moreInvoice: $('#rbMoreInvoice', shell),
       filterBar: $('#rbFilterBar', shell),
       filterApplicantEl: $('#rbFilterApplicant', shell),
       filterInvoiceEl: $('#rbFilterInvoice', shell),
@@ -1273,9 +1300,23 @@ export class ReimburseBoard {
 
   isOpen() { return this.openFlag; }
 
+  openMore() {
+    if (!this.el.moreSheet) return;
+    this.el.moreSheet.classList.add('is-open');
+    this.el.moreSheet.setAttribute('aria-hidden', 'false');
+  }
+
+  closeMore() {
+    if (!this.el.moreSheet) return;
+    this.el.moreSheet.classList.remove('is-open');
+    this.el.moreSheet.setAttribute('aria-hidden', 'true');
+  }
+
   handleAction(action, el) {
     switch (action) {
-      case 'close': this.close(); break;
+      case 'close': this.closeMore(); this.close(); break;
+      case 'more': this.openMore(); break;
+      case 'more-close': this.closeMore(); break;
       case 'new': this.openDrawer(); break;
       case 'prev-day':
         this.viewDate = addDays(this.viewDate, -1);
@@ -1329,8 +1370,8 @@ export class ReimburseBoard {
       case 'statement': this.openStatement(); break;
       case 'statement-close': this.closeStatement(); break;
       case 'statement-export': this.exportStatement(); break;
-      case 'cloud': this.openCloudModal(); break;
-      case 'selfcheck': this.openSelfCheck(); break;
+      case 'cloud': this.closeMore(); this.openCloudModal(); break;
+      case 'selfcheck': this.closeMore(); this.openSelfCheck(); break;
       case 'selfcheck-close':
         this.el.selfCheckModal?.classList.remove('is-open');
         this.el.selfCheckModal?.setAttribute('aria-hidden', 'true');
@@ -1344,7 +1385,7 @@ export class ReimburseBoard {
       case 'cloud-download': this.cloudDownload(); break;
       case 'cloud-attachments': this.cloudSyncAttachments(); break;
       case 'processed-export': this.exportProcessed(); break;
-      case 'invoice': this.openInvoice(); break;
+      case 'invoice': this.closeMore(); this.openInvoice(); break;
       case 'invoice-close': this.closeInvoice(); break;
       case 'invoice-tab':
         this.invoiceTab = el.dataset.tab === 'received' ? 'received' : 'pending';
@@ -1491,6 +1532,8 @@ export class ReimburseBoard {
     const pending = this.invoicePendingTasks().length;
     this.el.invoiceBadge.textContent = String(pending);
     this.el.invoiceBadge.classList.toggle('is-zero', pending === 0);
+    if (this.el.moreInvoice) this.el.moreInvoice.textContent = pending === 0 ? '暂无待办' : `${pending} 笔待处理`;
+    if (this.el.moreDot) this.el.moreDot.hidden = pending === 0;
     if (this.invoiceOpen) this.renderInvoice();
   }
 
@@ -3114,6 +3157,7 @@ export class ReimburseBoard {
     this.el.cloudBtn.title = detail.message
       ? `云同步：${detail.message}`
       : `腾讯云开发 · ${label}`;
+    if (this.el.moreCloud) this.el.moreCloud.textContent = label;
     if (this.cloudOpen) this.renderCloudSettings();
   }
 

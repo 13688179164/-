@@ -76,7 +76,7 @@ async function boot() {
   const enter = async () => {
     gate.remove();
     window.__GW_BUILD__ = BUILD;
-    await import('../main.js?v=20261129v2');
+    await import('../main.js?v=20261202v1');
     const who = window.__AUTH_USER__ || {};
     const chip = document.createElement('div');
     chip.className = 'gw-user-chip';
