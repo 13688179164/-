@@ -23,7 +23,7 @@ import { InteractionSystem } from './systems/interaction.js?v=20261123v93';
 import { QuestSystem } from './systems/quest.js?v=20261123v93';
 import { AudioEngine } from './audio.js?v=20261123v93';
 import { UI } from './ui/ui.js?v=20261123v93';
-import { ReimburseBoard } from './ui/reimburse.js?v=20261205v1';
+import { ReimburseBoard } from './ui/reimburse.js?v=20261205v2';
 import { CloudSync } from './core/cloudSync.js?v=20261125v935';
 import { AuthCloudSync } from './core/authCloudSync.js?v=20261205v1';
 
@@ -325,7 +325,11 @@ class GoodworkApp {
     ui.setLoading(100, '进入 GOODWORK 悬浮生态');
     await nextPaint();
     ui.setReady();
+    // 非管理员：跳过开场运镜，直接进入二级报销工作台（仍保留“返回场景”）
+    const staffDirect = !!(window.__AUTH_USER__ && window.__AUTH_USER__.role !== 'admin');
+    if (staffDirect) this.noIntro = true;
     this.startIntro();
+    if (staffDirect) this.enterGarageFlow();
     this.exposeDebug();
   }
 
@@ -463,12 +467,13 @@ class GoodworkApp {
     if (this.props.pedestrians?.group) this.props.pedestrians.group.visible = false;
 
     this.focus.timers.forEach((t) => clearTimeout(t));
+    const staffDirect = !!(window.__AUTH_USER__ && window.__AUTH_USER__.role !== 'admin');
     this.focus.timers = [
-      setTimeout(() => document.body.classList.add('is-focus'), 460),
+      setTimeout(() => document.body.classList.add('is-focus'), staffDirect ? 0 : 460),
       setTimeout(() => {
         if (!this.focus.active) return;
         this.reimburse?.open();
-      }, 1650),
+      }, staffDirect ? 0 : 1650),
     ];
 
     this.tweens.clear();

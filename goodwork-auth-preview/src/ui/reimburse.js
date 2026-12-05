@@ -640,7 +640,7 @@ export class ReimburseBoard {
               ${ICON.invoice}<span>发票追踪</span><b class="rb-inv-badge" id="rbInvoiceBadge">0</b>
             </button>
             <button type="button" class="rb-new-btn" data-rb="new">${ICON.plus}<span>新增报销</span></button>
-            ${window.__STAFF_DIRECT__ ? '' : `<button type="button" class="rb-back-btn" data-rb="close" title="返回场景">${ICON.back}<span>返回场景</span></button>`}
+            <button type="button" class="rb-back-btn" data-rb="close" title="返回场景">${ICON.back}<span>返回场景</span></button>
             <button type="button" class="rb-more-btn" data-rb="more" aria-label="更多操作" title="更多操作">
               <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="5" cy="12" r="1.5" fill="currentColor"/><circle cx="12" cy="12" r="1.5" fill="currentColor"/><circle cx="19" cy="12" r="1.5" fill="currentColor"/></svg>
               <i class="rb-more-dot" id="rbMoreDot" hidden></i>
@@ -661,9 +661,9 @@ export class ReimburseBoard {
             <button type="button" class="rb-more-item" data-rb="selfcheck">
               ${ICON.shield}<span>系统自检</span><em>管理员</em>
             </button>` : ''}
-            ${window.__STAFF_DIRECT__ ? '' : `<button type="button" class="rb-more-item" data-rb="close">
+            <button type="button" class="rb-more-item" data-rb="close">
               ${ICON.back}<span>返回场景</span>
-            </button>`}
+            </button>
           </div>
         </div>
 
@@ -1362,8 +1362,6 @@ export class ReimburseBoard {
   }
 
   close() {
-    // 员工直达模式下没有 3D 场景可返回，禁止关闭工作台
-    if (window.__STAFF_DIRECT__) return;
     if (!this.openFlag || this.closing) return;
     this.closing = true;
     this.closeDrawer(true);

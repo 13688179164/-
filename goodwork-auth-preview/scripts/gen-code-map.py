@@ -19,7 +19,7 @@ SCHEMA = str(Path(ROOT).parent / 'cloudbase-staging/schema.sql')
 BASE_SCHEMA = str(Path(ROOT).parent / 'cloudbase-staging/base-schema.sql')
 
 # 发布后手动更新这两个部署 ID
-PROD_DEP = 'dep_6b142884c6e0283fae5f3694'
+PROD_DEP = 'dep_6b142b87de8207963c8fcdc7'
 PREVIEW_DEP = 'dep_6b0b0483a98b2da956ad9321'
 
 # 从 boot.js 读取 BUILD，避免版本号写死
@@ -95,8 +95,7 @@ def table(headers, rows):
 file_roles = {
     'index.html': '页面入口：样式、canvas、加载层、boot.js',
     'src/auth/boot.js': '登录门、会话检查、profile、动态加载 main.js、账号入口',
-    'src/main.js': 'GoodworkApp：3D 场景、系统装配、工作台实例化、降级模式',
-    'src/staff.js': '员工直达入口：非管理员登录后跳过 3D，直接打开报销工作台',
+    'src/main.js': 'GoodworkApp：3D 场景、系统装配、工作台实例化、员工直达与返回场景',
     'src/ui/reimburse.js': '业务核心 ReimburseBoard：看板/表单/审批/附件/统计/导出/自检',
     'src/core/pwa.js': 'PWA 外壳：注册 SW、安装入口、新版本提示、离线只读横幅',
     'sw.js': 'Service Worker：外壳预缓存、导航回退、静态资源 SWR、旧缓存清理',
@@ -127,7 +126,7 @@ file_roles = {
     'cloudbase-staging/functions/api/index.js': '云函数：14 个 action、鉴权、SQL、审计、金额风险',
 }
 
-js_files = ['src/auth/boot.js', 'src/main.js', 'src/staff.js', 'src/ui/reimburse.js', 'src/ui/ui.js', 'src/audio.js',
+js_files = ['src/auth/boot.js', 'src/main.js', 'src/ui/reimburse.js', 'src/ui/ui.js', 'src/audio.js',
             'src/core/env.js', 'src/core/authCloudSync.js', 'src/core/cloudSync.js', 'src/core/selfcheck.js',
             'src/core/reimburseConfig.js', 'src/core/receiptOcr.js', 'src/core/config.js', 'src/core/utils.js', 'src/core/archive.js',
             'src/core/textures.js', 'src/core/pwa.js', 'sw.js', 'src/world/island.js', 'src/world/buildings.js', 'src/world/props.js',
@@ -178,7 +177,7 @@ func_table = table(['行号', 'action'], func_rows)
 code_map = f'''# GOODWORK 代码地图（CODE_MAP）
 
 > 版本：**{VERSION}** · 生成日期：{GEN_DATE} · 对应构建：`BUILD = '{BUILD}'`
-> 配套快照：[CODE_STATE.md](./CODE_STATE.md) · 配套文档：《GOODWORK 报销工作台 v21 代码全面解析》
+> 配套快照：[CODE_STATE.md](./CODE_STATE.md) · 配套文档：《GOODWORK 报销工作台 v22 代码全面解析》
 > 重新生成：`python3 scripts/gen-code-map.py`（会同时刷新 CODE_STATE 的文件指纹）
 
 ## 0. 先读这一页
@@ -378,11 +377,12 @@ code_map = f'''# GOODWORK 代码地图（CODE_MAP）
 
 ## 6.8 员工直达与申请范围（v21 起）
 
-### 非管理员直达
+### 非管理员直达（保留返回场景）
 
-- `boot.js` 登录后按角色分流：管理员动态加载 `main.js`（3D 场景）；非管理员动态加载 `staff.js`。
-- `staff.js` 创建 `AuthCloudSync` 单例与 `ReimburseBoard`，直接 `open()`，不加载 Three.js、不播放运镜。
-- 员工模式下隐藏“返回场景”按钮/菜单项，`ReimburseBoard.close()` 直接返回，避免关到空白场景。
+- `boot.js` 统一加载 `main.js`（3D 场景）；`main.js` 的 `boot()` 检测到非管理员时设置 `noIntro` 并立即调用 `enterGarageFlow()`，跳过开场运镜直接打开报销台。
+- `enterGarageFlow()` 对非管理员使用 0ms 打开计时，工作台立即出现；3D 场景在后台暂停，不再影响操作。
+- 员工保留“返回场景”按钮与“更多 → 返回场景”，点击后正常回到 3D 场景；再次进入也立即打开报销台。
+- 管理员保持原有开场运镜与手动进入。
 - 账号入口只保留一个：`boot.js` 挂载 `gw-user-chip` 前会移除同页已有 chip，并去重 `.rb-top-actions` 内的旧 chip。
 
 ### 员工申请范围
@@ -440,11 +440,11 @@ code_map = f'''# GOODWORK 代码地图（CODE_MAP）
 | 已知坑 | 第 12 章 |
 | 附件金额识别与风险标记（v19） | 第 15 章、本文件 6.6 |
 | 批量审批与批量标记已报销（v20） | 第 16 章、本文件 6.7 |
-| 员工直达 / 申请范围 / 桌面顶栏（v21） | 第 17 章、本文件 6.8 |
+| 员工直达 / 申请范围 / 桌面顶栏（v21—v22） | 第 17 章、本文件 6.8 |
 '''
 
 # ---------------- CODE_STATE ----------------
-hash_files = ['index.html', 'src/auth/boot.js', 'src/main.js', 'src/staff.js', 'src/ui/reimburse.js',
+hash_files = ['index.html', 'src/auth/boot.js', 'src/main.js', 'src/ui/reimburse.js',
               'src/core/authCloudSync.js', 'src/core/receiptOcr.js', 'src/core/selfcheck.js', 'src/core/env.js',
               'src/core/reimburseConfig.js', 'src/core/pwa.js', 'src/core/env.js', 'sw.js', 'manifest.json',
               'cloudbase-staging/functions/api/index.js',
@@ -472,7 +472,7 @@ state = f'''# GOODWORK 代码状态快照（CODE_STATE）
 | 预览环境 | ready-puma-d4gmuy5yeca0a8f3c |
 | 云函数 | `api` · Node.js 18.15 · 256MB · 20s |
 | 存储桶 | `tasks` |
-| 安卓安装包 | `/workspace/GOODWORK-Android-v1.0.6.apk`（包名 cn.goodwork.finance · versionCode 7 · 资源内置，非薄壳，含 OCR 模型） |
+| 安卓安装包 | `/workspace/GOODWORK-Android-v1.0.7.apk`（包名 cn.goodwork.finance · versionCode 8 · 资源内置，非薄壳，含 OCR 模型） |
 | 安卓下载地址 | https://37l9gib3n8sziipttw9.traesite.cn/download/GOODWORK.apk |
 | 安卓构建工程 | `/workspace/goodwork-apk`（Capacitor 7；`build-apk.sh` 一键出包） |
 | 安卓签名证书 | `/workspace/GOODWORK-release.jks`（alias `goodwork`，密码由管理员单独保管） |
@@ -531,7 +531,7 @@ state = f'''# GOODWORK 代码状态快照（CODE_STATE）
 
 ## 4.7 员工直达与申请范围（v21 起）
 
-- 非管理员登录：`boot.js` 加载 `staff.js`，跳过 3D 场景，直接打开二级报销工作台；关闭按钮/返回场景在员工模式隐藏。
+- 非管理员登录：仍加载 `main.js`，但跳过开场运镜并立即打开二级报销工作台；保留“返回场景”，可正常回到 3D 场景。
 - 员工范围：刘长江、龚宇、陈俊杰、林福承（兼“林承福”）、罗阳只能申请 打车费/停车费/货运物流（运费）/福利费/客户退款/门店运维（仅工具、耗材）；橘子只能申请洗美部门。
 - 前端规则：`reimburseConfig.js` 的 `EMPLOYEE_APPLY_LIMITS / applyLimitFor / allowedDepartmentsFor / allowedCategoriesFor / applyLimitHint`。
 - 服务端规则：云函数 `checkApplyLimit()`，在 create/update 校验；历史单据部门+分类不变时放行。

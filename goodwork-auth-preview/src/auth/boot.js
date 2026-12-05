@@ -2,7 +2,7 @@ import cloudbase from '../../vendor/cloudbase-v3.esm.js';
 import { resolveEnv } from '../core/env.js?v=20261129v2';
 
 const ENV = resolveEnv();
-const BUILD = 'v21';
+const BUILD = 'v22';
 window.__GW_BUILD__ = BUILD;
 const app = cloudbase.init({ env: ENV });
 const auth = app.auth();
@@ -79,10 +79,8 @@ async function boot() {
     entered = true;
     gate.remove();
     window.__GW_BUILD__ = BUILD;
-    const role = window.__AUTH_USER__ && window.__AUTH_USER__.role;
     try {
-      if (role === 'admin') await import('../main.js?v=20261205v1');
-      else await import('../staff.js?v=20261205v1');
+      await import('../main.js?v=20261205v2');
     } catch (err) {
       entered = false;
       throw err;

@@ -1,6 +1,6 @@
 # GOODWORK 代码状态快照（CODE_STATE）
 
-> 快照日期：2026-12-05 · 系统版本：**v21** · 构建：`BUILD = 'v21'`
+> 快照日期：2026-12-05 · 系统版本：**v22** · 构建：`BUILD = 'v22'`
 > 用途：判断“文档/索引”是否与当前代码一致；发现漂移时先更新本文件，再改业务代码。
 
 ## 1. 当前部署
@@ -8,14 +8,14 @@
 | 项目 | 值 |
 |---|---|
 | 生产站点 | https://37l9gib3n8sziipttw9.traesite.cn |
-| 生产部署 ID | `dep_6b142884c6e0283fae5f3694` |
+| 生产部署 ID | `dep_6b142b87de8207963c8fcdc7` |
 | 预览站点 | https://37m3azrfslbooai6pa4.traesite.cn |
 | 预览部署 ID | `dep_6b0b0483a98b2da956ad9321` |
 | 生产环境 | attractive-starfish-d0bp2e865971（上海） |
 | 预览环境 | ready-puma-d4gmuy5yeca0a8f3c |
 | 云函数 | `api` · Node.js 18.15 · 256MB · 20s |
 | 存储桶 | `tasks` |
-| 安卓安装包 | `/workspace/GOODWORK-Android-v1.0.6.apk`（包名 cn.goodwork.finance · versionCode 7 · 资源内置，非薄壳，含 OCR 模型） |
+| 安卓安装包 | `/workspace/GOODWORK-Android-v1.0.7.apk`（包名 cn.goodwork.finance · versionCode 8 · 资源内置，非薄壳，含 OCR 模型） |
 | 安卓下载地址 | https://37l9gib3n8sziipttw9.traesite.cn/download/GOODWORK.apk |
 | 安卓构建工程 | `/workspace/goodwork-apk`（Capacitor 7；`build-apk.sh` 一键出包） |
 | 安卓签名证书 | `/workspace/GOODWORK-release.jks`（alias `goodwork`，密码由管理员单独保管） |
@@ -24,11 +24,10 @@
 
 | 文件 | 行数 | SHA-256（前 16 位） |
 |---|---|---|
-| index.html | 215 | `4f355e3b518dbe32` |
-| src/auth/boot.js | 164 | `2ce1e3dd7656fb38` |
-| src/main.js | 741 | `4543d0c5fe775a7b` |
-| src/staff.js | 49 | `94f76f99b206161c` |
-| src/ui/reimburse.js | 5693 | `d36a24e612012400` |
+| index.html | 215 | `7dc208dc11df5ee1` |
+| src/auth/boot.js | 162 | `bdfab7ec10e829e5` |
+| src/main.js | 746 | `cacef98d38117141` |
+| src/ui/reimburse.js | 5691 | `649d726aa5df73a8` |
 | src/core/authCloudSync.js | 563 | `d79be6abdd3c4695` |
 | src/core/receiptOcr.js | 406 | `d9d270fb89447f24` |
 | src/core/selfcheck.js | 234 | `28bfbb9946a70706` |
@@ -36,7 +35,7 @@
 | src/core/reimburseConfig.js | 243 | `1ce0bf0fbad691c9` |
 | src/core/pwa.js | 341 | `00706f1fb7992e37` |
 | src/core/env.js | 23 | `5c294d19cd801d2c` |
-| sw.js | 114 | `356851504550dcff` |
+| sw.js | 114 | `14877fa53a35729d` |
 | manifest.json | 37 | `0e2798bb73693395` |
 | cloudbase-staging/functions/api/index.js | 524 | `e80df6db45421d36` |
 | cloudbase-staging/schema.sql | 65 | `29e4a8aea9a77660` |
@@ -49,13 +48,13 @@
 
 | 位置 | 当前值 |
 |---|---|
-| `index.html` → `boot.js` | `?v=20261205v1` |
-| `boot.js` → `main.js` | `?v=20261205v1` |
-| `main.js` → `reimburse.js` | `?v=20261205v1` |
+| `index.html` → `boot.js` | `?v=20261205v2` |
+| `boot.js` → `main.js` | `?v=20261205v2` |
+| `main.js` → `reimburse.js` | `?v=20261205v2` |
 | `reimburse.js` → `receiptOcr.js` | `?v=20261205v1` |
-| `boot.js` 的 `BUILD` | `v21` |
+| `boot.js` 的 `BUILD` | `v22` |
 | `index.html` → `pwa.js` | `?v=20261129v4` |
-| `sw.js` 的 `CACHE` | `gw-shell-v18-20261205a` |
+| `sw.js` 的 `CACHE` | `gw-shell-v18-20261205b` |
 
 发布新版本时，这五处必须一起改，否则浏览器会混合加载新旧模块。
 
@@ -91,7 +90,7 @@
 
 ## 4.7 员工直达与申请范围（v21 起）
 
-- 非管理员登录：`boot.js` 加载 `staff.js`，跳过 3D 场景，直接打开二级报销工作台；关闭按钮/返回场景在员工模式隐藏。
+- 非管理员登录：仍加载 `main.js`，但跳过开场运镜并立即打开二级报销工作台；保留“返回场景”，可正常回到 3D 场景。
 - 员工范围：刘长江、龚宇、陈俊杰、林福承（兼“林承福”）、罗阳只能申请 打车费/停车费/货运物流（运费）/福利费/客户退款/门店运维（仅工具、耗材）；橘子只能申请洗美部门。
 - 前端规则：`reimburseConfig.js` 的 `EMPLOYEE_APPLY_LIMITS / applyLimitFor / allowedDepartmentsFor / allowedCategoriesFor / applyLimitHint`。
 - 服务端规则：云函数 `checkApplyLimit()`，在 create/update 校验；历史单据部门+分类不变时放行。
