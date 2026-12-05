@@ -55,6 +55,52 @@ function round2(n) {
 
 // 与前端 receiptOcr.assessRisk 保持同一套阈值：
 // ≤0.01 一致；>2 且 >5% 风险；其余待核对；全部未识别 → 未识别
+// 员工申请范围限制：与前端 src/core/reimburseConfig.js 的 EMPLOYEE_APPLY_LIMITS 保持一致。
+// 打车费/停车费/福利费/客户退款/货运物流（运费）按部门限制；
+// 门店运维只开放“工具、耗材”两个分类；橘子只开放洗美部门。
+const STORE_OPS_LIMIT = {
+  departments: ['打车费', '停车费', '货运物流', '福利费', '客户退款', '门店运维'],
+  categories: {
+    打车费: ['打车费'],
+    停车费: ['停车费'],
+    货运物流: ['货运物流'],
+    客户退款: ['客户退款'],
+    门店运维: ['工具', '耗材'],
+  },
+};
+const WASH_LIMIT = { departments: ['洗美'] };
+const EMPLOYEE_APPLY_LIMITS = {
+  刘长江: STORE_OPS_LIMIT,
+  liuchangjiang0005: STORE_OPS_LIMIT,
+  龚宇: STORE_OPS_LIMIT,
+  gongyu0008: STORE_OPS_LIMIT,
+  陈俊杰: STORE_OPS_LIMIT,
+  chenjunjie0004: STORE_OPS_LIMIT,
+  林福承: STORE_OPS_LIMIT,
+  林承福: STORE_OPS_LIMIT,
+  linfuchen0007: STORE_OPS_LIMIT,
+  罗阳: STORE_OPS_LIMIT,
+  luoyang0006: STORE_OPS_LIMIT,
+  橘子: WASH_LIMIT,
+  juzichejian0009: WASH_LIMIT,
+};
+
+function applyLimitOf(user) {
+  if (!user || user.role === 'admin') return null;
+  return EMPLOYEE_APPLY_LIMITS[user.name] || EMPLOYEE_APPLY_LIMITS[user.username] || null;
+}
+
+function checkApplyLimit(user, department, category, previous) {
+  const rule = applyLimitOf(user);
+  if (!rule) return null;
+  // 历史记录保持原部门/分类不变时允许保存
+  if (previous && previous.department === department && previous.category === category) return null;
+  if (!rule.departments.includes(department)) return '当前账号不能申请该部门';
+  const allowedCats = rule.categories && rule.categories[department];
+  if (allowedCats && !allowedCats.includes(category)) return '当前账号不能申请该分类';
+  return null;
+}
+
 function computeRisk(declared, total, recognizedCount, unrecognizedCount, hasTransfer) {
   const diff = round2(Math.abs(declared - total));
   let level = 'unrecognized';
@@ -176,6 +222,8 @@ exports.main = async (event) => {
       const category = text(event.category, 40);
       const content = text(event.content, 1000);
       if (!department || !category) return fail('VALIDATION', '部门与分类不能为空');
+      const limitError = checkApplyLimit(user, department, category);
+      if (limitError) return fail('FORBIDDEN', limitError);
       const clientId = text(event.clientId, 40);
       const id = /^GW-RB-[a-z0-9]{6,20}$/i.test(clientId)
         ? clientId
@@ -201,13 +249,25 @@ exports.main = async (event) => {
       if (!id || !(amount > 0)) return fail('VALIDATION', '参数不正确');
       const appliedAt = event.appliedAt ? appliedAtIso(event.appliedAt) : new Date().toISOString();
       if (!appliedAt) return fail('VALIDATION', '日期格式不正确');
+      const department = text(event.department, 40);
+      const category = text(event.category, 40);
+      if (applyLimitOf(user)) {
+        const current = await q(
+          `select department, category from goodwork_tasks
+           where id=$1 and applicant_uid=$2 and status in ('draft','submitted')`,
+          [id, user.auth_uid]
+        );
+        if (!current.length) return fail('INVALID_STATE', '当前状态不允许修改');
+        const limitError = checkApplyLimit(user, department, category, current[0]);
+        if (limitError) return fail('FORBIDDEN', limitError);
+      }
       const rows = await q(
         `update goodwork_tasks
          set amount=$1, department=$2, category=$3, content=$4, has_invoice=$5,
              applied_at=$6, updated_at=now(), version=version+1
          where id=$7 and applicant_uid=$8 and status in ('draft','submitted')
          returning id, status`,
-        [amount, text(event.department, 40), text(event.category, 40), text(event.content, 1000),
+        [amount, department, category, text(event.content, 1000),
           !!event.hasInvoice, appliedAt,
           id, user.auth_uid]
       );

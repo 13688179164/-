@@ -6,10 +6,11 @@ import {
   DEPARTMENTS, DEPT_CATEGORIES, STATUS_LIST, STATUS_MAP,
   EMPLOYEE_NAMES, categoriesFor, isHighValuePart, highValueText,
   BUSINESS_UNITS, MONTHLY_COST_ROWS, mapCostToStatement,
-} from '../core/reimburseConfig.js?v=20261124v923';
+  applyLimitFor, allowedDepartmentsFor, allowedCategoriesFor, applyLimitHint,
+} from '../core/reimburseConfig.js?v=20261205v1';
 import { CloudSync } from '../core/cloudSync.js?v=20261125v935';
 import { runChecks, loadLogs, saveLog, downloadLog, todayKey } from '../core/selfcheck.js?v=20261128v1';
-import { checkTaskAttachments, isImageAttachment } from '../core/receiptOcr.js?v=20261203v1';
+import { checkTaskAttachments, isImageAttachment } from '../core/receiptOcr.js?v=20261205v1';
 
 // 历史遗留的内置示例任务（GW-RB-SAMPLE-*），一律过滤不再展示/同步
 function isSampleTask(t) {
@@ -639,7 +640,7 @@ export class ReimburseBoard {
               ${ICON.invoice}<span>发票追踪</span><b class="rb-inv-badge" id="rbInvoiceBadge">0</b>
             </button>
             <button type="button" class="rb-new-btn" data-rb="new">${ICON.plus}<span>新增报销</span></button>
-            <button type="button" class="rb-back-btn" data-rb="close">${ICON.back}<span>返回场景</span></button>
+            ${window.__STAFF_DIRECT__ ? '' : `<button type="button" class="rb-back-btn" data-rb="close" title="返回场景">${ICON.back}<span>返回场景</span></button>`}
             <button type="button" class="rb-more-btn" data-rb="more" aria-label="更多操作" title="更多操作">
               <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="5" cy="12" r="1.5" fill="currentColor"/><circle cx="12" cy="12" r="1.5" fill="currentColor"/><circle cx="19" cy="12" r="1.5" fill="currentColor"/></svg>
               <i class="rb-more-dot" id="rbMoreDot" hidden></i>
@@ -660,9 +661,9 @@ export class ReimburseBoard {
             <button type="button" class="rb-more-item" data-rb="selfcheck">
               ${ICON.shield}<span>系统自检</span><em>管理员</em>
             </button>` : ''}
-            <button type="button" class="rb-more-item" data-rb="close">
+            ${window.__STAFF_DIRECT__ ? '' : `<button type="button" class="rb-more-item" data-rb="close">
               ${ICON.back}<span>返回场景</span>
-            </button>
+            </button>`}
           </div>
         </div>
 
@@ -1361,6 +1362,8 @@ export class ReimburseBoard {
   }
 
   close() {
+    // 员工直达模式下没有 3D 场景可返回，禁止关闭工作台
+    if (window.__STAFF_DIRECT__) return;
     if (!this.openFlag || this.closing) return;
     this.closing = true;
     this.closeDrawer(true);
@@ -1918,12 +1921,15 @@ export class ReimburseBoard {
       const now = new Date();
       const time = nowTimeValue();
       const authUser = window.__AUTH_USER__;
+      const allowedDepts = allowedDepartmentsFor(authUser);
+      const department = allowedDepts[0] || DEPARTMENTS[0];
+      const allowedCats = allowedCategoriesFor(authUser, department);
       this.draft = {
         id: uid('GW-RB'),
         applicant: (authUser && authUser.role !== 'admin' && authUser.name) ? authUser.name : '',
         amount: '',
-        department: DEPARTMENTS[0],
-        category: DEPT_CATEGORIES[DEPARTMENTS[0]][0],
+        department,
+        category: allowedCats[0] || categoriesFor(department)[0],
         appliedAt: `${this.viewDate}T${time}`,
         hasInvoice: true,
         content: '',
@@ -1962,17 +1968,30 @@ export class ReimburseBoard {
 
   drawerHtml() {
     const d = this.draft;
-    const deptOptions = DEPARTMENTS.map((x) => `<option value="${esc(x)}" ${d.department === x ? 'selected' : ''}>${esc(x)}</option>`).join('');
-    const cats = categoriesFor(d.department);
-    if (!cats.includes(d.category)) d.category = cats[0];
+    const authUser = window.__AUTH_USER__;
+    const authLocked = !!authUser;
+    const allowedDepts = allowedDepartmentsFor(authUser);
+    const restricted = !!applyLimitFor(authUser);
+    const editingHistorical = !!(this.editingId && !allowedDepts.includes(d.department));
+    const deptList = allowedDepts.includes(d.department) ? allowedDepts : [d.department, ...allowedDepts];
+    const deptOptions = deptList.map((x) => `<option value="${esc(x)}" ${d.department === x ? 'selected' : ''}>${esc(x)}</option>`).join('');
+    let cats;
+    if (editingHistorical) {
+      cats = [d.category];
+    } else {
+      cats = allowedCategoriesFor(authUser, d.department);
+      if (!cats.length) cats = categoriesFor(d.department);
+      if (!cats.includes(d.category)) d.category = cats[0];
+    }
     const catOptions = cats.map((x) => `<option value="${esc(x)}" ${d.category === x ? 'selected' : ''}>${esc(x)}</option>`).join('');
     const statusOptions = STATUS_LIST.map((s) => `<option value="${s.id}" ${d.status === s.id ? 'selected' : ''}>${s.label}</option>`).join('');
-    const authLocked = !!window.__AUTH_USER__;
-    const authUser = window.__AUTH_USER__;
     const memberLocked = !!(authUser && authUser.role !== 'admin');
     const applicantValue = memberLocked ? (authUser.name || '') : d.applicant;
     const employeeList = [...new Set([...EMPLOYEE_NAMES, ...this.tasks.map((t) => t.applicant)])].filter(Boolean);
+    const deptLocked = restricted && deptList.length <= 1;
+    const limitHint = restricted ? applyLimitHint(authUser) + (editingHistorical ? ' 当前记录为历史分类，仅可保持原值。' : '') : '';
     return `
+      ${limitHint ? `<div class="rb-limit-note">${esc(limitHint)}</div>` : ''}
       <div class="rb-form-grid">
         <label class="rb-field">
           <span>报销人员 <em>APPLICANT</em></span>
@@ -1985,7 +2004,7 @@ export class ReimburseBoard {
         </label>
         <label class="rb-field">
           <span>部门 <em>DEPARTMENT</em></span>
-          <select id="rbDepartment" name="department">${deptOptions}</select>
+          <select id="rbDepartment" name="department" ${deptLocked ? 'disabled title="当前账号只可申请该部门"' : ''}>${deptOptions}</select>
         </label>
         <label class="rb-field">
           <span>报销分类 <em>CATEGORY</em></span>
@@ -2064,7 +2083,12 @@ export class ReimburseBoard {
     const t = e.target;
     if (t.id === 'rbDepartment') {
       this.draft.department = t.value;
-      const cats = categoriesFor(t.value);
+      const authUser = window.__AUTH_USER__;
+      const allowedDepts = allowedDepartmentsFor(authUser);
+      const original = this.editingId ? this.tasks.find((x) => x.id === this.editingId) : null;
+      const historical = !!(original && t.value === original.department && !allowedDepts.includes(t.value));
+      let cats = historical ? [original.category] : allowedCategoriesFor(authUser, t.value);
+      if (!cats.length) cats = categoriesFor(t.value);
       this.draft.category = cats[0];
       const cat = $('#rbCategory', this.el.form);
       if (cat) cat.innerHTML = cats.map((x) => `<option value="${esc(x)}">${esc(x)}</option>`).join('');
@@ -2224,6 +2248,18 @@ export class ReimburseBoard {
     if (!applicant) return fail('请填写报销人员。');
     if (!Number.isFinite(amount) || amount <= 0) return fail('请输入大于 0 的报销金额。');
     if (!d.department || !d.category) return fail('请选择部门和报销分类。');
+    const authUser = window.__AUTH_USER__;
+    if (applyLimitFor(authUser)) {
+      const originalTask = this.editingId ? this.tasks.find((x) => x.id === this.editingId) : null;
+      const unchangedHistorical = !!(originalTask
+        && originalTask.department === d.department
+        && originalTask.category === d.category);
+      if (!unchangedHistorical) {
+        const okDept = allowedDepartmentsFor(authUser).includes(d.department);
+        const okCat = allowedCategoriesFor(authUser, d.department).includes(d.category);
+        if (!okDept || !okCat) return fail(applyLimitHint(authUser));
+      }
+    }
     if (!d.appliedAt) return fail('请选择申请时间。');
     if (content.length < 2) return fail('请填写报销内容。');
     if (this.isDraftHighValue() && (d.crossMonth === null || d.stockingCost === null)) {

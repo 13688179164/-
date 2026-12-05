@@ -1,7 +1,7 @@
 # GOODWORK 代码地图（CODE_MAP）
 
-> 版本：**v20** · 生成日期：2026-12-03 · 对应构建：`BUILD = 'v20'`
-> 配套快照：[CODE_STATE.md](./CODE_STATE.md) · 配套文档：《GOODWORK 报销工作台 v20 代码全面解析》
+> 版本：**v21** · 生成日期：2026-12-05 · 对应构建：`BUILD = 'v21'`
+> 配套快照：[CODE_STATE.md](./CODE_STATE.md) · 配套文档：《GOODWORK 报销工作台 v21 代码全面解析》
 > 重新生成：`python3 scripts/gen-code-map.py`（会同时刷新 CODE_STATE 的文件指纹）
 
 ## 0. 先读这一页
@@ -13,7 +13,7 @@
 2. 读本文件第 1、2 节：知道每个文件负责什么、业务链路怎么走。
 3. 改代码前，用 `grep`/搜索定位真实函数，**不要凭本文记忆直接改**。
 4. 改完按第 7 节“改动协议”执行：改版本号 → 预览验证 → 生产发布 → 更新文档。
-5. 行号是 2026-12-03 快照，代码一变就会漂移；函数名比行号可靠。
+5. 行号是 2026-12-05 快照，代码一变就会漂移；函数名比行号可靠。
 
 ## 1. 一句话架构
 
@@ -26,16 +26,17 @@
 |---|---|---|---|
 | index.html | 215 | 页面入口：样式、canvas、加载层、boot.js | — |
 | manifest.json | 37 | PWA 清单：名称 GOODWORK、standalone、图标、start_url | — |
-| src/auth/boot.js | 149 | 登录门、会话检查、profile、动态加载 main.js、账号入口 | — |
+| src/auth/boot.js | 164 | 登录门、会话检查、profile、动态加载 main.js、账号入口 | — |
 | src/main.js | 741 | GoodworkApp：3D 场景、系统装配、工作台实例化、降级模式 | — |
-| src/ui/reimburse.js | 5657 | 业务核心 ReimburseBoard：看板/表单/审批/附件/统计/导出/自检 | ReimburseBoard |
+| src/staff.js | 49 | 员工直达入口：非管理员登录后跳过 3D，直接打开报销工作台 | — |
+| src/ui/reimburse.js | 5693 | 业务核心 ReimburseBoard：看板/表单/审批/附件/统计/导出/自检 | ReimburseBoard |
 | src/ui/ui.js | 850 | 场景 HUD、面板、Toast、加载层 | UI |
 | src/audio.js | 219 | 环境音与交互音效 | AudioEngine |
 | src/core/env.js | 23 | 生产/预览环境选择 | PROD_ENV、STAGING_ENV、resolveEnv |
 | src/core/authCloudSync.js | 563 | 认证模式同步：轮询、推送、附件、删除、状态操作、风险结果保存/复核 | AuthCloudSync |
 | src/core/cloudSync.js | 1812 | 匿名旧模式同步（保留，不用于生产） | CloudSync |
 | src/core/selfcheck.js | 234 | 系统自检十项检查与日志 | todayKey、runChecks、loadLogs、saveLog… |
-| src/core/reimburseConfig.js | 179 | 部门、分类、三列状态、员工名单、高额配件规则 | DEPARTMENTS、DEPT_CATEGORIES、STATUS_LIST、STATUS_MAP… |
+| src/core/reimburseConfig.js | 243 | 部门、分类、三列状态、员工名单、高额配件规则 | DEPARTMENTS、DEPT_CATEGORIES、STATUS_LIST、STATUS_MAP… |
 | src/core/receiptOcr.js | 406 | 附件金额识别：Tesseract.js 本地 OCR、金额规则、风险分级 | isImageAttachment、parseTsv、extractAmount、assessRisk… |
 | src/core/config.js | 242 | 季节、相机、动画参数 | CAMERA、SEASONS、SEASON_MAP、EMPLOYEES… |
 | src/core/utils.js | 162 | 补间、事件总线等工具 | clamp、lerp、invLerp、smoothstep… |
@@ -54,7 +55,7 @@
 | src/systems/npc.js | 567 | NPC 与动画 | NPCSystem |
 | src/systems/interaction.js | 360 | 射线拾取与交互 | InteractionSystem |
 | src/systems/quest.js | 199 | 开场任务与引导 | QuestSystem |
-| ../cloudbase-staging/functions/api/index.js | 464 | 云函数：14 个 action、鉴权、SQL、审计、金额风险 | exports.main |
+| ../cloudbase-staging/functions/api/index.js | 524 | 云函数：14 个 action、鉴权、SQL、审计、金额风险 | exports.main |
 
 > `cloudbase-staging` 不在前端站点目录内，部署静态站时不需要上传；它只用于云函数。
 
@@ -76,154 +77,154 @@
 
 | 行号 | 方法 | 分组 |
 |---|---|---|
-| 282 | `constructor` | — |
-| 380 | `loadTasks` | 存储 |
-| 400 | `loadProcessedEvents` | 存储 |
-| 413 | `makeProcessedEvent` | 存储 |
-| 429 | `persistProcessed` | 存储 |
-| 438 | `recordProcessed` | 存储 |
-| 456 | `removeProcessed` | 存储 |
-| 463 | `syncProcessed` | 存储 |
-| 474 | `withProcessedBackfill` | 存储 |
-| 492 | `normalizeTask` | 存储 |
-| 544 | `loadSettings` | 存储 |
-| 551 | `persistTasks` | 存储 |
-| 568 | `persistSettings` | 存储 |
-| 576 | `toast` | 存储 |
-| 582 | `_buildShell` | DOM |
-| 1134 | `_bind` | DOM |
-| 1341 | `open` | 打开 / 关闭 |
-| 1363 | `close` | 打开 / 关闭 |
-| 1385 | `isOpen` | 打开 / 关闭 |
-| 1387 | `openMore` | 打开 / 关闭 |
-| 1393 | `closeMore` | 打开 / 关闭 |
-| 1399 | `handleAction` | 打开 / 关闭 |
-| 1504 | `filtersActive` | 渲染：整体 |
-| 1512 | `scopeLabel` | 渲染：整体 |
-| 1521 | `dayTasks` | 渲染：整体 |
-| 1536 | `tasksByStatus` | 渲染：整体 |
-| 1542 | `captureCardRects` | 渲染：整体 |
-| 1550 | `renderAll` | 渲染：整体 |
-| 1568 | `renderFilters` | 渲染：整体 |
-| 1591 | `renderProcessed` | 渲染：整体 |
-| 1618 | `invoicePendingTasks` | 渲染：整体 |
-| 1622 | `invoiceReceivedTasks` | 渲染：整体 |
-| 1626 | `renderInvoiceBadge` | 渲染：整体 |
-| 1636 | `toggleCardById` | 渲染：整体 |
-| 1654 | `renderCards` | 渲染：整体 |
-| 1694 | `renderStats` | 渲染：整体 |
-| 1737 | `animatePercentage` | 渲染：整体 |
-| 1755 | `animateNewCards` | 渲染：整体 |
-| 1767 | `cardHtml` | 渲染：整体 |
-| 1847 | `renderExportMeta` | 导出时间范围 |
-| 1864 | `applyPreset` | 导出时间范围 |
-| 1884 | `ensureValidRange` | 导出时间范围 |
-| 1896 | `rangeTasks` | 导出时间范围 |
-| 1904 | `openDrawer` | 新增 / 编辑表单 |
-| 1951 | `closeDrawer` | 新增 / 编辑表单 |
-| 1963 | `drawerHtml` | 新增 / 编辑表单 |
-| 2063 | `onFormChange` | 新增 / 编辑表单 |
-| 2080 | `onFormInput` | 新增 / 编辑表单 |
-| 2090 | `setDraftToggle` | 新增 / 编辑表单 |
-| 2101 | `isDraftHighValue` | 新增 / 编辑表单 |
-| 2105 | `updateHighValueSection` | 新增 / 编辑表单 |
-| 2121 | `onFilePickStart` | 新增 / 编辑表单 |
-| 2133 | `addFiles` | 新增 / 编辑表单 |
-| 2160 | `renderDrawerAttachments` | 新增 / 编辑表单 |
-| 2190 | `removeDraftAttachment` | 新增 / 编辑表单 |
-| 2204 | `revokeDraftPreviews` | 新增 / 编辑表单 |
-| 2208 | `saveDrawer` | 新增 / 编辑表单 |
-| 2363 | `runRiskCheck` | 新增 / 编辑表单 |
-| 2417 | `nextOrder` | 新增 / 编辑表单 |
-| 2425 | `eligibleBatchTasks` | 批量审批 / 批量报销 |
-| 2432 | `renderBatchBar` | 批量审批 / 批量报销 |
-| 2462 | `selectAllEligible` | 批量审批 / 批量报销 |
-| 2469 | `clearSelection` | 批量审批 / 批量报销 |
-| 2474 | `batchApproveSelected` | 批量审批 / 批量报销 |
-| 2509 | `batchReimburseSelected` | 批量审批 / 批量报销 |
-| 2547 | `authAction` | 删除 |
-| 2571 | `confirmRisk` | 删除 |
-| 2587 | `ignoreRisk` | 删除 |
-| 2603 | `manualRisk` | 删除 |
-| 2628 | `openDeleteConfirm` | 删除 |
-| 2640 | `closeConfirm` | 删除 |
-| 2646 | `confirmDelete` | 删除 |
-| 2697 | `onCardPointerDown` | 拖拽 |
-| 2737 | `onCardPointerMove` | 拖拽 |
-| 2780 | `startGhost` | 拖拽 |
-| 2794 | `columnAtPoint` | 拖拽 |
-| 2812 | `clearDropMarks` | 拖拽 |
-| 2817 | `onCardPointerUp` | 拖拽 |
-| 2854 | `cleanupDrag` | 拖拽 |
-| 2870 | `cancelDrag` | 拖拽 |
-| 2877 | `downloadAttachment` | 附件下载 |
-| 2893 | `initFolder` | D 盘凭证文件夹 |
-| 2916 | `queryPermission` | D 盘凭证文件夹 |
-| 2921 | `ensureFolderPermission` | D 盘凭证文件夹 |
-| 2933 | `folderAction` | D 盘凭证文件夹 |
-| 2956 | `bindVoucherFolder` | D 盘凭证文件夹 |
-| 2994 | `syncAllAttachments` | D 盘凭证文件夹 |
-| 3036 | `voucherFileName` | D 盘凭证文件夹 |
-| 3046 | `writeVoucherFile` | D 盘凭证文件夹 |
-| 3056 | `renderFolderStatus` | D 盘凭证文件夹 |
-| 3087 | `computeStats` | 统计 |
-| 3161 | `reportHtml` | 统计 |
-| 3262 | `openReport` | 统计 |
-| 3273 | `closeReport` | 统计 |
-| 3280 | `syncModalBodyClass` | 统计 |
-| 3290 | `openInvoice` | 发票追踪 |
-| 3298 | `closeInvoice` | 发票追踪 |
-| 3305 | `invoiceFilteredTasks` | 发票追踪 |
-| 3318 | `renderInvoice` | 发票追踪 |
-| 3384 | `markInvoiceReceived` | 发票追踪 |
-| 3398 | `openStatement` | 月度财务报表 |
-| 3408 | `closeStatement` | 月度财务报表 |
-| 3417 | `getCloudState` | 腾讯云开发同步 |
-| 3426 | `applyCloudState` | 腾讯云开发同步 |
-| 3494 | `onCloudStatus` | 腾讯云开发同步 |
-| 3520 | `scheduleDailyCheck` | 系统自检 |
-| 3538 | `runSelfCheck` | 系统自检 |
-| 3553 | `updateSelfCheckDot` | 系统自检 |
-| 3564 | `openSelfCheck` | 系统自检 |
-| 3577 | `renderSelfCheck` | 系统自检 |
-| 3615 | `openCloudModal` | 系统自检 |
-| 3623 | `closeCloudModal` | 系统自检 |
-| 3630 | `renderCloudSettings` | 系统自检 |
-| 3663 | `setCloudBusy` | 系统自检 |
-| 3668 | `showCloudError` | 系统自检 |
-| 3677 | `clearCloudError` | 系统自检 |
-| 3685 | `cloudConnect` | 系统自检 |
-| 3704 | `cloudDisconnect` | 系统自检 |
-| 3716 | `cloudUpload` | 系统自检 |
-| 3725 | `cloudDownload` | 系统自检 |
-| 3738 | `cloudSyncAttachments` | 系统自检 |
-| 3747 | `findAttachmentMeta` | 系统自检 |
-| 3756 | `ensureAttachmentBlob` | 系统自检 |
-| 3781 | `statementTasks` | 系统自检 |
-| 3789 | `buildStatement` | 系统自检 |
-| 3823 | `statementHtml` | 系统自检 |
-| 3894 | `renderStatement` | 系统自检 |
-| 3903 | `buildStatementWorkbookExcelJS` | 系统自检 |
-| 4273 | `buildStatementDetailSheet` | 系统自检 |
-| 4408 | `buildStatementWorkbook` | 系统自检 |
-| 4545 | `exportStatement` | 系统自检 |
-| 4629 | `exportProcessed` | 当日已处理待报销 |
-| 4722 | `loadXLSX` | Excel |
-| 4743 | `loadExcelJS` | Excel |
-| 4764 | `loadFFlate` | Excel |
-| 4785 | `injectInternalHyperlinks` | Excel |
-| 4843 | `loadImageFromUrl` | Excel |
-| 4852 | `blobToPreviewPng` | Excel |
-| 4878 | `blobToBase64String` | Excel |
-| 4887 | `imageSourceForExcel` | Excel |
-| 4910 | `makeDocumentPreviewPng` | Excel |
-| 4981 | `documentTileImage` | Excel |
-| 4985 | `makeAttachmentStrip` | Excel |
-| 5061 | `prepareExcelAttachments` | Excel |
-| 5181 | `buildStatsWorkbookExcelJS` | Excel |
-| 5477 | `buildWorkbook` | Excel |
-| 5569 | `exportExcel` | Excel |
-| 5650 | `closePreview` | 预览 / 收尾 |
+| 283 | `constructor` | — |
+| 381 | `loadTasks` | 存储 |
+| 401 | `loadProcessedEvents` | 存储 |
+| 414 | `makeProcessedEvent` | 存储 |
+| 430 | `persistProcessed` | 存储 |
+| 439 | `recordProcessed` | 存储 |
+| 457 | `removeProcessed` | 存储 |
+| 464 | `syncProcessed` | 存储 |
+| 475 | `withProcessedBackfill` | 存储 |
+| 493 | `normalizeTask` | 存储 |
+| 545 | `loadSettings` | 存储 |
+| 552 | `persistTasks` | 存储 |
+| 569 | `persistSettings` | 存储 |
+| 577 | `toast` | 存储 |
+| 583 | `_buildShell` | DOM |
+| 1135 | `_bind` | DOM |
+| 1342 | `open` | 打开 / 关闭 |
+| 1364 | `close` | 打开 / 关闭 |
+| 1388 | `isOpen` | 打开 / 关闭 |
+| 1390 | `openMore` | 打开 / 关闭 |
+| 1396 | `closeMore` | 打开 / 关闭 |
+| 1402 | `handleAction` | 打开 / 关闭 |
+| 1507 | `filtersActive` | 渲染：整体 |
+| 1515 | `scopeLabel` | 渲染：整体 |
+| 1524 | `dayTasks` | 渲染：整体 |
+| 1539 | `tasksByStatus` | 渲染：整体 |
+| 1545 | `captureCardRects` | 渲染：整体 |
+| 1553 | `renderAll` | 渲染：整体 |
+| 1571 | `renderFilters` | 渲染：整体 |
+| 1594 | `renderProcessed` | 渲染：整体 |
+| 1621 | `invoicePendingTasks` | 渲染：整体 |
+| 1625 | `invoiceReceivedTasks` | 渲染：整体 |
+| 1629 | `renderInvoiceBadge` | 渲染：整体 |
+| 1639 | `toggleCardById` | 渲染：整体 |
+| 1657 | `renderCards` | 渲染：整体 |
+| 1697 | `renderStats` | 渲染：整体 |
+| 1740 | `animatePercentage` | 渲染：整体 |
+| 1758 | `animateNewCards` | 渲染：整体 |
+| 1770 | `cardHtml` | 渲染：整体 |
+| 1850 | `renderExportMeta` | 导出时间范围 |
+| 1867 | `applyPreset` | 导出时间范围 |
+| 1887 | `ensureValidRange` | 导出时间范围 |
+| 1899 | `rangeTasks` | 导出时间范围 |
+| 1907 | `openDrawer` | 新增 / 编辑表单 |
+| 1957 | `closeDrawer` | 新增 / 编辑表单 |
+| 1969 | `drawerHtml` | 新增 / 编辑表单 |
+| 2082 | `onFormChange` | 新增 / 编辑表单 |
+| 2104 | `onFormInput` | 新增 / 编辑表单 |
+| 2114 | `setDraftToggle` | 新增 / 编辑表单 |
+| 2125 | `isDraftHighValue` | 新增 / 编辑表单 |
+| 2129 | `updateHighValueSection` | 新增 / 编辑表单 |
+| 2145 | `onFilePickStart` | 新增 / 编辑表单 |
+| 2157 | `addFiles` | 新增 / 编辑表单 |
+| 2184 | `renderDrawerAttachments` | 新增 / 编辑表单 |
+| 2214 | `removeDraftAttachment` | 新增 / 编辑表单 |
+| 2228 | `revokeDraftPreviews` | 新增 / 编辑表单 |
+| 2232 | `saveDrawer` | 新增 / 编辑表单 |
+| 2399 | `runRiskCheck` | 新增 / 编辑表单 |
+| 2453 | `nextOrder` | 新增 / 编辑表单 |
+| 2461 | `eligibleBatchTasks` | 批量审批 / 批量报销 |
+| 2468 | `renderBatchBar` | 批量审批 / 批量报销 |
+| 2498 | `selectAllEligible` | 批量审批 / 批量报销 |
+| 2505 | `clearSelection` | 批量审批 / 批量报销 |
+| 2510 | `batchApproveSelected` | 批量审批 / 批量报销 |
+| 2545 | `batchReimburseSelected` | 批量审批 / 批量报销 |
+| 2583 | `authAction` | 删除 |
+| 2607 | `confirmRisk` | 删除 |
+| 2623 | `ignoreRisk` | 删除 |
+| 2639 | `manualRisk` | 删除 |
+| 2664 | `openDeleteConfirm` | 删除 |
+| 2676 | `closeConfirm` | 删除 |
+| 2682 | `confirmDelete` | 删除 |
+| 2733 | `onCardPointerDown` | 拖拽 |
+| 2773 | `onCardPointerMove` | 拖拽 |
+| 2816 | `startGhost` | 拖拽 |
+| 2830 | `columnAtPoint` | 拖拽 |
+| 2848 | `clearDropMarks` | 拖拽 |
+| 2853 | `onCardPointerUp` | 拖拽 |
+| 2890 | `cleanupDrag` | 拖拽 |
+| 2906 | `cancelDrag` | 拖拽 |
+| 2913 | `downloadAttachment` | 附件下载 |
+| 2929 | `initFolder` | D 盘凭证文件夹 |
+| 2952 | `queryPermission` | D 盘凭证文件夹 |
+| 2957 | `ensureFolderPermission` | D 盘凭证文件夹 |
+| 2969 | `folderAction` | D 盘凭证文件夹 |
+| 2992 | `bindVoucherFolder` | D 盘凭证文件夹 |
+| 3030 | `syncAllAttachments` | D 盘凭证文件夹 |
+| 3072 | `voucherFileName` | D 盘凭证文件夹 |
+| 3082 | `writeVoucherFile` | D 盘凭证文件夹 |
+| 3092 | `renderFolderStatus` | D 盘凭证文件夹 |
+| 3123 | `computeStats` | 统计 |
+| 3197 | `reportHtml` | 统计 |
+| 3298 | `openReport` | 统计 |
+| 3309 | `closeReport` | 统计 |
+| 3316 | `syncModalBodyClass` | 统计 |
+| 3326 | `openInvoice` | 发票追踪 |
+| 3334 | `closeInvoice` | 发票追踪 |
+| 3341 | `invoiceFilteredTasks` | 发票追踪 |
+| 3354 | `renderInvoice` | 发票追踪 |
+| 3420 | `markInvoiceReceived` | 发票追踪 |
+| 3434 | `openStatement` | 月度财务报表 |
+| 3444 | `closeStatement` | 月度财务报表 |
+| 3453 | `getCloudState` | 腾讯云开发同步 |
+| 3462 | `applyCloudState` | 腾讯云开发同步 |
+| 3530 | `onCloudStatus` | 腾讯云开发同步 |
+| 3556 | `scheduleDailyCheck` | 系统自检 |
+| 3574 | `runSelfCheck` | 系统自检 |
+| 3589 | `updateSelfCheckDot` | 系统自检 |
+| 3600 | `openSelfCheck` | 系统自检 |
+| 3613 | `renderSelfCheck` | 系统自检 |
+| 3651 | `openCloudModal` | 系统自检 |
+| 3659 | `closeCloudModal` | 系统自检 |
+| 3666 | `renderCloudSettings` | 系统自检 |
+| 3699 | `setCloudBusy` | 系统自检 |
+| 3704 | `showCloudError` | 系统自检 |
+| 3713 | `clearCloudError` | 系统自检 |
+| 3721 | `cloudConnect` | 系统自检 |
+| 3740 | `cloudDisconnect` | 系统自检 |
+| 3752 | `cloudUpload` | 系统自检 |
+| 3761 | `cloudDownload` | 系统自检 |
+| 3774 | `cloudSyncAttachments` | 系统自检 |
+| 3783 | `findAttachmentMeta` | 系统自检 |
+| 3792 | `ensureAttachmentBlob` | 系统自检 |
+| 3817 | `statementTasks` | 系统自检 |
+| 3825 | `buildStatement` | 系统自检 |
+| 3859 | `statementHtml` | 系统自检 |
+| 3930 | `renderStatement` | 系统自检 |
+| 3939 | `buildStatementWorkbookExcelJS` | 系统自检 |
+| 4309 | `buildStatementDetailSheet` | 系统自检 |
+| 4444 | `buildStatementWorkbook` | 系统自检 |
+| 4581 | `exportStatement` | 系统自检 |
+| 4665 | `exportProcessed` | 当日已处理待报销 |
+| 4758 | `loadXLSX` | Excel |
+| 4779 | `loadExcelJS` | Excel |
+| 4800 | `loadFFlate` | Excel |
+| 4821 | `injectInternalHyperlinks` | Excel |
+| 4879 | `loadImageFromUrl` | Excel |
+| 4888 | `blobToPreviewPng` | Excel |
+| 4914 | `blobToBase64String` | Excel |
+| 4923 | `imageSourceForExcel` | Excel |
+| 4946 | `makeDocumentPreviewPng` | Excel |
+| 5017 | `documentTileImage` | Excel |
+| 5021 | `makeAttachmentStrip` | Excel |
+| 5097 | `prepareExcelAttachments` | Excel |
+| 5217 | `buildStatsWorkbookExcelJS` | Excel |
+| 5513 | `buildWorkbook` | Excel |
+| 5605 | `exportExcel` | Excel |
+| 5686 | `closePreview` | 预览 / 收尾 |
 
 
 ### AuthCloudSync（src/core/authCloudSync.js）
@@ -413,21 +414,21 @@
 
 | 行号 | action |
 |---|---|
-| 163 | profile |
-| 168 | list |
-| 172 | create |
-| 198 | update |
-| 219 | remove |
-| 243 | attach |
-| 262 | submit |
-| 265 | submit |
-| 266 | submit |
-| 279 | review |
-| 299 | reimburse |
-| 314 | reassign |
-| 332 | risk-save |
-| 399 | risk-review |
-| 450 | audit |
+| 209 | profile |
+| 214 | list |
+| 218 | create |
+| 246 | update |
+| 279 | remove |
+| 303 | attach |
+| 322 | submit |
+| 325 | submit |
+| 326 | submit |
+| 339 | review |
+| 359 | reimburse |
+| 374 | reassign |
+| 392 | risk-save |
+| 459 | risk-review |
+| 510 | audit |
 
 全部 action 都在 `cloudbase-staging/functions/api/index.js` 的 `exports.main` 内，先 `currentUser()` 鉴权，再分支。
 
@@ -570,6 +571,36 @@
 - 当日已处理金额：批量报销后的 `pullNow()` 会走 `withProcessedBackfill()`，多笔报销都会回填为“当日已处理”。
 - 没有新增云函数 action；批量是前端编排，服务端仍使用 `review` / `reimburse`，因此不需要改数据库或重新部署云函数。
 
+## 6.8 员工直达与申请范围（v21 起）
+
+### 非管理员直达
+
+- `boot.js` 登录后按角色分流：管理员动态加载 `main.js`（3D 场景）；非管理员动态加载 `staff.js`。
+- `staff.js` 创建 `AuthCloudSync` 单例与 `ReimburseBoard`，直接 `open()`，不加载 Three.js、不播放运镜。
+- 员工模式下隐藏“返回场景”按钮/菜单项，`ReimburseBoard.close()` 直接返回，避免关到空白场景。
+- 账号入口只保留一个：`boot.js` 挂载 `gw-user-chip` 前会移除同页已有 chip，并去重 `.rb-top-actions` 内的旧 chip。
+
+### 员工申请范围
+
+规则同时存在于 `src/core/reimburseConfig.js` 与云函数 `api`（两处必须同步）：
+
+| 账号 | 可申请范围 |
+|---|---|
+| 刘长江 / 龚宇 / 陈俊杰 / 林福承（含“林承福”别名）/ 罗阳 | 部门：打车费、停车费、货运物流（运费）、福利费、客户退款、门店运维；其中门店运维只允许分类“工具、耗材” |
+| 橘子 | 只允许洗美部门 |
+
+- 前端：新建表单只展示允许的部门/分类；橘子部门下拉锁定；编辑历史单据时保留原部门/分类并提示“仅可保持原值”。
+- 服务端：`create`/`update` 用 `checkApplyLimit()` 校验；历史记录“部门+分类都不变”时放行，防止旧单据无法编辑。
+- 管理员不受限制。
+- 服务端校验已于 2026-12-05 随 `api` 云函数部署；前端限制 + 服务端校验双重生效。
+
+### 桌面顶栏修复
+
+- `body.is-reimburse` 时隐藏全局 `.topbar / .quest-rail / .bottom-bar / .loading / .tooltip`，避免 3D 顶栏与工作台顶栏重叠。
+- 1440px 以下收起云同步/自检/发票/返回场景的文字，账号只显示头像，减少右侧拥挤。
+- 日期字段加宽到 176px、输入框 100% 居中，避免中文日期溢出。
+- 账号 chip 去重，解决右上角出现两个账号。
+
 ## 7. 改动协议（每次必须执行）
 
 1. **确认版本**：账号菜单 `BUILD`、`CODE_STATE.md`、当前部署 ID 三者一致。
@@ -604,3 +635,4 @@
 | 已知坑 | 第 12 章 |
 | 附件金额识别与风险标记（v19） | 第 15 章、本文件 6.6 |
 | 批量审批与批量标记已报销（v20） | 第 16 章、本文件 6.7 |
+| 员工直达 / 申请范围 / 桌面顶栏（v21） | 第 17 章、本文件 6.8 |

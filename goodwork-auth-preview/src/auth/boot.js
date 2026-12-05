@@ -2,7 +2,7 @@ import cloudbase from '../../vendor/cloudbase-v3.esm.js';
 import { resolveEnv } from '../core/env.js?v=20261129v2';
 
 const ENV = resolveEnv();
-const BUILD = 'v20';
+const BUILD = 'v21';
 window.__GW_BUILD__ = BUILD;
 const app = cloudbase.init({ env: ENV });
 const auth = app.auth();
@@ -73,11 +73,22 @@ async function boot() {
   const btn = gate.querySelector('#gw-login');
   const pass = gate.querySelector('#gw-pass');
 
+  let entered = false;
   const enter = async () => {
+    if (entered) return;
+    entered = true;
     gate.remove();
     window.__GW_BUILD__ = BUILD;
-    await import('../main.js?v=20261203v1');
+    const role = window.__AUTH_USER__ && window.__AUTH_USER__.role;
+    try {
+      if (role === 'admin') await import('../main.js?v=20261205v1');
+      else await import('../staff.js?v=20261205v1');
+    } catch (err) {
+      entered = false;
+      throw err;
+    }
     const who = window.__AUTH_USER__ || {};
+    document.querySelectorAll('.gw-user-chip').forEach((el) => el.remove());
     const chip = document.createElement('div');
     chip.className = 'gw-user-chip';
     chip.innerHTML = `
@@ -97,7 +108,11 @@ async function boot() {
     // 账号入口挂到工作台顶栏，随布局排布，不再悬浮遮挡“新增报销”
     const mountChip = () => {
       const actions = document.querySelector('.rb-top-actions');
-      if (actions) { actions.appendChild(chip); return; }
+      if (actions) {
+        actions.querySelectorAll('.gw-user-chip').forEach((el) => el.remove());
+        actions.appendChild(chip);
+        return;
+      }
       setTimeout(mountChip, 400);
     };
     mountChip();

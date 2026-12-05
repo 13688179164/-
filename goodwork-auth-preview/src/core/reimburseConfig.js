@@ -50,6 +50,70 @@ export const STATUS_MAP = Object.fromEntries(STATUS_LIST.map((s) => [s.id, s]));
 
 export const EMPLOYEE_NAMES = ['甘文康', '李古月', '刘阳', '刘长江', '陈俊杰', '罗阳', '橘子'];
 
+// 员工申请范围限制（按姓名或登录名匹配；管理员不受限制）
+// 说明：打车费/停车费/福利费/客户退款/货运物流（运费）都是“部门”，
+// 门店运维只开放“工具、耗材”两个分类；橘子只开放洗美部门。
+const STORE_OPS_LIMIT = {
+  departments: ['打车费', '停车费', '货运物流', '福利费', '客户退款', '门店运维'],
+  categories: {
+    打车费: ['打车费'],
+    停车费: ['停车费'],
+    货运物流: ['货运物流'],
+    客户退款: ['客户退款'],
+    门店运维: ['工具', '耗材'],
+  },
+};
+const WASH_LIMIT = { departments: ['洗美'] };
+
+export const EMPLOYEE_APPLY_LIMITS = {
+  刘长江: STORE_OPS_LIMIT,
+  liuchangjiang0005: STORE_OPS_LIMIT,
+  龚宇: STORE_OPS_LIMIT,
+  gongyu0008: STORE_OPS_LIMIT,
+  陈俊杰: STORE_OPS_LIMIT,
+  chenjunjie0004: STORE_OPS_LIMIT,
+  林福承: STORE_OPS_LIMIT,
+  林承福: STORE_OPS_LIMIT,
+  linfuchen0007: STORE_OPS_LIMIT,
+  罗阳: STORE_OPS_LIMIT,
+  luoyang0006: STORE_OPS_LIMIT,
+  橘子: WASH_LIMIT,
+  juzichejian0009: WASH_LIMIT,
+};
+
+export function applyLimitFor(user) {
+  if (!user || user.role === 'admin') return null;
+  const key = typeof user === 'string' ? user : (user.name || user.username || '');
+  const alt = typeof user === 'string' ? '' : (user.username || user.name || '');
+  return EMPLOYEE_APPLY_LIMITS[key] || EMPLOYEE_APPLY_LIMITS[alt] || null;
+}
+
+export function allowedDepartmentsFor(user) {
+  const rule = applyLimitFor(user);
+  if (!rule) return DEPARTMENTS;
+  return DEPARTMENTS.filter((d) => rule.departments.includes(d));
+}
+
+export function allowedCategoriesFor(user, department) {
+  const all = categoriesFor(department);
+  const rule = applyLimitFor(user);
+  if (!rule) return all;
+  if (!rule.departments.includes(department)) return [];
+  const limited = rule.categories?.[department];
+  return limited ? all.filter((c) => limited.includes(c)) : all;
+}
+
+export function applyLimitHint(user) {
+  const rule = applyLimitFor(user);
+  if (!rule) return '';
+  return `当前账号可申请：${rule.departments.map((d) => {
+    const label = d === '货运物流' ? '货运物流（运费）' : d;
+    const cats = rule.categories?.[d];
+    if (!cats || (cats.length === 1 && cats[0] === d)) return label;
+    return `${label}（${cats.join('、')}）`;
+  }).join('、')}`;
+}
+
 export const ATTACHMENT_ACCEPT = '.png,.jpg,.jpeg,.webp,.gif,.bmp,.svg,.pdf,.doc,.docx,.xls,.xlsx,.txt,.csv';
 
 export function categoriesFor(department) {

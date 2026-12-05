@@ -87,7 +87,12 @@
 .rboard.is-visible .rb-shell { transform: none; opacity: 1; }
 
 body.is-reimburse .cursor-glow,
-body.is-reimburse .labels { display: none; }
+body.is-reimburse .labels,
+body.is-reimburse .topbar,
+body.is-reimburse .quest-rail,
+body.is-reimburse .bottom-bar,
+body.is-reimburse .tooltip,
+body.is-reimburse .loading { display: none !important; }
 
 /* ---------------- topbar ---------------- */
 
@@ -134,17 +139,19 @@ body.is-reimburse .labels { display: none; }
   border: 1px solid var(--rb-line);
   border-radius: 8px;
   background: rgba(8, 13, 22, 0.55);
-  min-width: 154px;
+  min-width: 176px;
 }
 
 .rb-day-field span { font-size: 7px; letter-spacing: 0.22em; color: var(--rb-gold); }
 .rb-day-field input {
+  width: 100%;
   border: 0;
   background: transparent;
   color: var(--rb-text);
   font-family: var(--rb-sans);
-  font-size: 11px;
-  letter-spacing: 0.06em;
+  font-size: 10.5px;
+  letter-spacing: 0.04em;
+  text-align: center;
   outline: none;
   color-scheme: dark;
   cursor: pointer;
@@ -921,7 +928,19 @@ body.is-reimburse-drag .rb-card { cursor: grabbing; }
 .rb-drawer-body::-webkit-scrollbar { width: 4px; }
 .rb-drawer-body::-webkit-scrollbar-thumb { background: rgba(160, 190, 230, 0.16); border-radius: 4px; }
 
+.rb-limit-note {
+  margin-bottom: 12px;
+  padding: 8px 10px;
+  border: 1px solid rgba(216, 180, 119, 0.26);
+  border-radius: 7px;
+  background: rgba(216, 180, 119, 0.06);
+  color: #e3c98f;
+  font-size: 9px;
+  line-height: 1.6;
+  letter-spacing: 0.03em;
+}
 .rb-form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 13px; }
+.rb-field select:disabled { opacity: 0.72; cursor: not-allowed; }
 .rb-field { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
 .rb-field > span { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; font-size: 8px; letter-spacing: 0.1em; color: #9daec2; }
 .rb-field > span em { font-style: normal; font-size: 6.5px; letter-spacing: 0.12em; color: var(--rb-muted-2); }
@@ -1246,6 +1265,22 @@ body.is-reimburse-drag .rb-card { cursor: grabbing; }
 
 
 /* ---------------- responsive ---------------- */
+
+/* 桌面中等宽度：收起次要按钮文字，避免顶栏与账号入口互相挤压 */
+@media (max-width: 1440px) {
+  .rb-top { gap: 16px; }
+  .rb-top-actions { gap: 6px; }
+  .rb-cloud-btn > span,
+  .rb-selfcheck-btn > span,
+  .rb-invoice-btn > span,
+  .rb-back-btn > span { display: none; }
+  .rb-cloud-btn,
+  .rb-selfcheck-btn,
+  .rb-invoice-btn,
+  .rb-back-btn { width: 36px; padding: 0; justify-content: center; }
+  .gw-user-btn span { display: none; }
+  .gw-user-btn { width: 34px; padding: 0; }
+}
 
 @media (max-width: 1240px) {
   .rb-hero { grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr) minmax(260px, 0.9fr); gap: 18px; }
