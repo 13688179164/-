@@ -1,0 +1,408 @@
+{
+  "env": "attractive-starfish-d0bp2e865971",
+  "bucket": "tasks",
+  "total": 80,
+  "ok": [
+    {
+      "name": "attachments/1258046614/GW-RB-39a1b40d/att-cdcba6c9-1796206782397.png",
+      "size": 78080,
+      "sha256": "01369b21c5e093f5468c9263719069c2a00aa01ea78a55f56344394d0147f30d"
+    },
+    {
+      "name": "attachments/1258046614/GW-RB-39a1b40d/att-cdcba6c9-1796206784165.png",
+      "size": 78080,
+      "sha256": "01369b21c5e093f5468c9263719069c2a00aa01ea78a55f56344394d0147f30d"
+    },
+    {
+      "name": "attachments/1258046614/GW-RB-4b88af17/att-3e93376e-1796222705273.png",
+      "size": 102202,
+      "sha256": "d9302c0b4aaeac83f316e6a8145253ae476e539e8de0eea97529449abc318173"
+    },
+    {
+      "name": "attachments/1258046614/GW-RB-4b88af17/att-3e93376e-1796222707316.png",
+      "size": 102202,
+      "sha256": "d9302c0b4aaeac83f316e6a8145253ae476e539e8de0eea97529449abc318173"
+    },
+    {
+      "name": "attachments/1258046614/GW-RB-7ffb76f4/att-55cbb27d-1796268617950.jpg",
+      "size": 72717,
+      "sha256": "6d8189dc7b5864470ed4e44f8aba35fa60a044b13fff9acb4d6999a5519853a7"
+    },
+    {
+      "name": "attachments/1258046614/GW-RB-7ffb76f4/att-55cbb27d-1796268622285.jpg",
+      "size": 72717,
+      "sha256": "6d8189dc7b5864470ed4e44f8aba35fa60a044b13fff9acb4d6999a5519853a7"
+    },
+    {
+      "name": "attachments/1258046614/GW-RB-bb9e1861/att-d8346f78-1795964838130.jpg",
+      "size": 278511,
+      "sha256": "0c8b5be4860493885d7d57d61e9fe7485aa64dc326fa4b19b5999a4127945949"
+    },
+    {
+      "name": "attachments/1258046614/GW-RB-bb9e1861/att-d8346f78-1795964841529.jpg",
+      "size": 278511,
+      "sha256": "0c8b5be4860493885d7d57d61e9fe7485aa64dc326fa4b19b5999a4127945949"
+    },
+    {
+      "name": "attachments/1258046614/GW-RB-c5603578/att-2e454c39-1796205545040.png",
+      "size": 18763,
+      "sha256": "12b56fcec03ee2d88995c457f3166ab7c6e5978c76a71f8f19b0d15e8e906970"
+    },
+    {
+      "name": "attachments/1258046614/GW-RB-c5603578/att-2e454c39-1796205548145.png",
+      "size": 18763,
+      "sha256": "12b56fcec03ee2d88995c457f3166ab7c6e5978c76a71f8f19b0d15e8e906970"
+    },
+    {
+      "name": "attachments/1258046614/GW-RB-ed65971c/att-1ba07b75-1796206732646.png",
+      "size": 35267,
+      "sha256": "af656ed155e7e98a58f8432a7a8ea2168e65d26869c7723f81bed80dbeea7c3c"
+    },
+    {
+      "name": "attachments/1258046614/GW-RB-ed65971c/att-1ba07b75-1796206734430.png",
+      "size": 35267,
+      "sha256": "af656ed155e7e98a58f8432a7a8ea2168e65d26869c7723f81bed80dbeea7c3c"
+    },
+    {
+      "name": "attachments/att-2e95cd2c-v7vhqb.jpg",
+      "size": 632361,
+      "sha256": "9bc46fbda5b9003986d386d3fe70e9f789f0fc0f8fc41406e490473bb5b581a0"
+    },
+    {
+      "name": "attachments/att-a7568d6b-y7jk1e.jpg",
+      "size": 211648,
+      "sha256": "87b7206bee85d326a570159469b7a428d5c5c15f5e8858cc5336b09fd948cef0"
+    },
+    {
+      "name": "attachments/att-f6646b14-x1xajm.jpeg",
+      "size": 198633,
+      "sha256": "7ea93fa0dc36d8f0f4b571b12aaab4269c5fb5d792d724a38b843f1c6334befa"
+    },
+    {
+      "name": "attachments/att-fd7d3762-0wfkwf.jpg",
+      "size": 183501,
+      "sha256": "38182c8d3ca1960e539253d83acf9e9d7a2cb2f6ef61a1c38f66c2fed057a523"
+    },
+    {
+      "name": "attachments/chenjunjie0004/GW-RB-2dcc9b57/att-1c1d1f1a-1796627565743.jpg",
+      "size": 82810,
+      "sha256": "d845c368414d2b7ea23cf11ec60cad76db81255eaf14f62005f9feba14022898"
+    },
+    {
+      "name": "attachments/chenjunjie0004/GW-RB-2dcc9b57/att-1c1d1f1a-1796627567823.jpg",
+      "size": 82810,
+      "sha256": "d845c368414d2b7ea23cf11ec60cad76db81255eaf14f62005f9feba14022898"
+    },
+    {
+      "name": "attachments/chenjunjie0004/GW-RB-56d02824/att-4adf8243-1796627683727.jpg",
+      "size": 36827,
+      "sha256": "19faf617df1a00c4ef6930a5ac0791fe572f9306e6100e28b6770bf259b787f5"
+    },
+    {
+      "name": "attachments/chenjunjie0004/GW-RB-56d02824/att-4adf8243-1796627685596.jpg",
+      "size": 36827,
+      "sha256": "19faf617df1a00c4ef6930a5ac0791fe572f9306e6100e28b6770bf259b787f5"
+    },
+    {
+      "name": "attachments/chenjunjie0004/GW-RB-af1b9596/att-0ffb30c9-1796628833436.jpg",
+      "size": 82810,
+      "sha256": "d845c368414d2b7ea23cf11ec60cad76db81255eaf14f62005f9feba14022898"
+    },
+    {
+      "name": "attachments/chenjunjie0004/GW-RB-af1b9596/att-0ffb30c9-1796628835457.jpg",
+      "size": 82810,
+      "sha256": "d845c368414d2b7ea23cf11ec60cad76db81255eaf14f62005f9feba14022898"
+    },
+    {
+      "name": "attachments/chenjunjie0004/GW-RB-b589baeb/att-d38cecd1-1796629541656.jpg",
+      "size": 82810,
+      "sha256": "d845c368414d2b7ea23cf11ec60cad76db81255eaf14f62005f9feba14022898"
+    },
+    {
+      "name": "attachments/ganwenkang0001/GW-RB-0423684b/att-ad4156b0-1796629669560.jpg",
+      "size": 36827,
+      "sha256": "19faf617df1a00c4ef6930a5ac0791fe572f9306e6100e28b6770bf259b787f5"
+    },
+    {
+      "name": "attachments/ganwenkang0001/GW-RB-0a3f5030/att-da4477dd-1796625862388.jpg",
+      "size": 334938,
+      "sha256": "44ae534cdf281b9d088e220d8519262a2d4409d46a759142e1eca991675a6034"
+    },
+    {
+      "name": "attachments/ganwenkang0001/GW-RB-0a3f5030/att-da4477dd-1796625864403.jpg",
+      "size": 334938,
+      "sha256": "44ae534cdf281b9d088e220d8519262a2d4409d46a759142e1eca991675a6034"
+    },
+    {
+      "name": "attachments/ganwenkang0001/GW-RB-4a3d94bf/att-60257f6e-1796630734244.jpg",
+      "size": 36827,
+      "sha256": "19faf617df1a00c4ef6930a5ac0791fe572f9306e6100e28b6770bf259b787f5"
+    },
+    {
+      "name": "attachments/ganwenkang0001/GW-RB-76893a6f/att-9d6c8c04-1796625946626.jpg",
+      "size": 334938,
+      "sha256": "44ae534cdf281b9d088e220d8519262a2d4409d46a759142e1eca991675a6034"
+    },
+    {
+      "name": "attachments/ganwenkang0001/GW-RB-76893a6f/att-9d6c8c04-1796625948799.jpg",
+      "size": 334938,
+      "sha256": "44ae534cdf281b9d088e220d8519262a2d4409d46a759142e1eca991675a6034"
+    },
+    {
+      "name": "attachments/ganwenkang0001/GW-RB-b2d57cc7/att-9db9b5e4-1796625781817.jpg",
+      "size": 334938,
+      "sha256": "44ae534cdf281b9d088e220d8519262a2d4409d46a759142e1eca991675a6034"
+    },
+    {
+      "name": "attachments/ganwenkang0001/GW-RB-b2d57cc7/att-9db9b5e4-1796625786094.jpg",
+      "size": 334938,
+      "sha256": "44ae534cdf281b9d088e220d8519262a2d4409d46a759142e1eca991675a6034"
+    },
+    {
+      "name": "attachments/ganwenkang0001/GW-RB-e8ad68b7/att-df4311d6-1796627290524.jpg",
+      "size": 334938,
+      "sha256": "44ae534cdf281b9d088e220d8519262a2d4409d46a759142e1eca991675a6034"
+    },
+    {
+      "name": "attachments/ganwenkang0001/GW-RB-e8ad68b7/att-df4311d6-1796627292515.jpg",
+      "size": 334938,
+      "sha256": "44ae534cdf281b9d088e220d8519262a2d4409d46a759142e1eca991675a6034"
+    },
+    {
+      "name": "attachments/ganwenkang0001/GW-RB-ea82b648/att-6a20b72f-1795951785663.jpg",
+      "size": 227623,
+      "sha256": "f80b66cda317e6f8baba606a5627c48fdd05177671dc09804c2a415c212a6ab2"
+    },
+    {
+      "name": "attachments/ganwenkang0001/GW-RB-ea82b648/att-6a20b72f-1795951787993.jpg",
+      "size": 227623,
+      "sha256": "f80b66cda317e6f8baba606a5627c48fdd05177671dc09804c2a415c212a6ab2"
+    },
+    {
+      "name": "attachments/liuyang0002/GW-RB-083740f6/att-babef415-1796630677957.jpg",
+      "size": 82810,
+      "sha256": "d845c368414d2b7ea23cf11ec60cad76db81255eaf14f62005f9feba14022898"
+    },
+    {
+      "name": "attachments/liuyang0002/GW-RB-16694380/att-ba5e347b-1796629808510.jpg",
+      "size": 126525,
+      "sha256": "1e8442cda6bea6953327280235045110428e843e35a16b62d1f8620fe16b9a76"
+    },
+    {
+      "name": "attachments/liuyang0002/GW-RB-2a8e2b2b/att-2be32997-1796627437156.jpg",
+      "size": 126525,
+      "sha256": "1e8442cda6bea6953327280235045110428e843e35a16b62d1f8620fe16b9a76"
+    },
+    {
+      "name": "attachments/liuyang0002/GW-RB-2a8e2b2b/att-2be32997-1796627438844.jpg",
+      "size": 126525,
+      "sha256": "1e8442cda6bea6953327280235045110428e843e35a16b62d1f8620fe16b9a76"
+    },
+    {
+      "name": "attachments/liuyang0002/GW-RB-416e9230/att-4dfd380f-1796182833110.png",
+      "size": 35267,
+      "sha256": "af656ed155e7e98a58f8432a7a8ea2168e65d26869c7723f81bed80dbeea7c3c"
+    },
+    {
+      "name": "attachments/liuyang0002/GW-RB-416e9230/att-4dfd380f-1796182834799.png",
+      "size": 35267,
+      "sha256": "af656ed155e7e98a58f8432a7a8ea2168e65d26869c7723f81bed80dbeea7c3c"
+    },
+    {
+      "name": "selfcheck/2026-11-28-1795877381823.png",
+      "size": 70,
+      "sha256": "c414cd0e204de974f73753c7e28d7638e7b3691bb8b1a2bab6b25bb7fed7ce77"
+    },
+    {
+      "name": "selfcheck/2026-11-28-1795877538852.png",
+      "size": 70,
+      "sha256": "c414cd0e204de974f73753c7e28d7638e7b3691bb8b1a2bab6b25bb7fed7ce77"
+    },
+    {
+      "name": "selfcheck/2026-11-28.png",
+      "size": 70,
+      "sha256": "c414cd0e204de974f73753c7e28d7638e7b3691bb8b1a2bab6b25bb7fed7ce77"
+    },
+    {
+      "name": "selfcheck/2026-11-29-1795951129417.png",
+      "size": 70,
+      "sha256": "c414cd0e204de974f73753c7e28d7638e7b3691bb8b1a2bab6b25bb7fed7ce77"
+    },
+    {
+      "name": "selfcheck/2026-11-29-1795951746815.png",
+      "size": 70,
+      "sha256": "c414cd0e204de974f73753c7e28d7638e7b3691bb8b1a2bab6b25bb7fed7ce77"
+    },
+    {
+      "name": "selfcheck/2026-11-29-1795954328681.png",
+      "size": 70,
+      "sha256": "c414cd0e204de974f73753c7e28d7638e7b3691bb8b1a2bab6b25bb7fed7ce77"
+    },
+    {
+      "name": "selfcheck/2026-11-29-1795954347079.png",
+      "size": 70,
+      "sha256": "c414cd0e204de974f73753c7e28d7638e7b3691bb8b1a2bab6b25bb7fed7ce77"
+    },
+    {
+      "name": "selfcheck/2026-11-29-1795960389609.png",
+      "size": 70,
+      "sha256": "c414cd0e204de974f73753c7e28d7638e7b3691bb8b1a2bab6b25bb7fed7ce77"
+    },
+    {
+      "name": "selfcheck/2026-11-29-1795962277713.png",
+      "size": 70,
+      "sha256": "c414cd0e204de974f73753c7e28d7638e7b3691bb8b1a2bab6b25bb7fed7ce77"
+    },
+    {
+      "name": "selfcheck/2026-11-29-1795964724657.png",
+      "size": 70,
+      "sha256": "c414cd0e204de974f73753c7e28d7638e7b3691bb8b1a2bab6b25bb7fed7ce77"
+    },
+    {
+      "name": "selfcheck/2026-11-29-1795964740892.png",
+      "size": 70,
+      "sha256": "c414cd0e204de974f73753c7e28d7638e7b3691bb8b1a2bab6b25bb7fed7ce77"
+    },
+    {
+      "name": "selfcheck/2026-11-29-1795964882891.png",
+      "size": 70,
+      "sha256": "c414cd0e204de974f73753c7e28d7638e7b3691bb8b1a2bab6b25bb7fed7ce77"
+    },
+    {
+      "name": "selfcheck/2026-11-29-1795965027179.png",
+      "size": 70,
+      "sha256": "c414cd0e204de974f73753c7e28d7638e7b3691bb8b1a2bab6b25bb7fed7ce77"
+    },
+    {
+      "name": "selfcheck/2026-11-29-1795965068980.png",
+      "size": 70,
+      "sha256": "c414cd0e204de974f73753c7e28d7638e7b3691bb8b1a2bab6b25bb7fed7ce77"
+    },
+    {
+      "name": "selfcheck/2026-11-29-1795966862041.png",
+      "size": 70,
+      "sha256": "c414cd0e204de974f73753c7e28d7638e7b3691bb8b1a2bab6b25bb7fed7ce77"
+    },
+    {
+      "name": "selfcheck/2026-11-29-1795967310268.png",
+      "size": 70,
+      "sha256": "c414cd0e204de974f73753c7e28d7638e7b3691bb8b1a2bab6b25bb7fed7ce77"
+    },
+    {
+      "name": "selfcheck/2026-11-29.png",
+      "size": 70,
+      "sha256": "c414cd0e204de974f73753c7e28d7638e7b3691bb8b1a2bab6b25bb7fed7ce77"
+    },
+    {
+      "name": "selfcheck/2026-11-30-1796001825990.png",
+      "size": 70,
+      "sha256": "c414cd0e204de974f73753c7e28d7638e7b3691bb8b1a2bab6b25bb7fed7ce77"
+    },
+    {
+      "name": "selfcheck/2026-11-30-1796007924716.png",
+      "size": 70,
+      "sha256": "c414cd0e204de974f73753c7e28d7638e7b3691bb8b1a2bab6b25bb7fed7ce77"
+    },
+    {
+      "name": "selfcheck/2026-11-30-1796053756583.png",
+      "size": 70,
+      "sha256": "c414cd0e204de974f73753c7e28d7638e7b3691bb8b1a2bab6b25bb7fed7ce77"
+    },
+    {
+      "name": "selfcheck/2026-11-30.png",
+      "size": 70,
+      "sha256": "c414cd0e204de974f73753c7e28d7638e7b3691bb8b1a2bab6b25bb7fed7ce77"
+    },
+    {
+      "name": "selfcheck/2026-12-01-1796119893492.png",
+      "size": 70,
+      "sha256": "c414cd0e204de974f73753c7e28d7638e7b3691bb8b1a2bab6b25bb7fed7ce77"
+    },
+    {
+      "name": "selfcheck/2026-12-01.png",
+      "size": 70,
+      "sha256": "c414cd0e204de974f73753c7e28d7638e7b3691bb8b1a2bab6b25bb7fed7ce77"
+    },
+    {
+      "name": "selfcheck/2026-12-02-1796182861376.png",
+      "size": 70,
+      "sha256": "c414cd0e204de974f73753c7e28d7638e7b3691bb8b1a2bab6b25bb7fed7ce77"
+    },
+    {
+      "name": "selfcheck/2026-12-02-1796198579413.png",
+      "size": 70,
+      "sha256": "c414cd0e204de974f73753c7e28d7638e7b3691bb8b1a2bab6b25bb7fed7ce77"
+    },
+    {
+      "name": "selfcheck/2026-12-02-1796198948889.png",
+      "size": 70,
+      "sha256": "c414cd0e204de974f73753c7e28d7638e7b3691bb8b1a2bab6b25bb7fed7ce77"
+    },
+    {
+      "name": "selfcheck/2026-12-02-1796198971289.png",
+      "size": 70,
+      "sha256": "c414cd0e204de974f73753c7e28d7638e7b3691bb8b1a2bab6b25bb7fed7ce77"
+    },
+    {
+      "name": "selfcheck/2026-12-02-1796222577158.png",
+      "size": 70,
+      "sha256": "c414cd0e204de974f73753c7e28d7638e7b3691bb8b1a2bab6b25bb7fed7ce77"
+    },
+    {
+      "name": "selfcheck/2026-12-02-1796222667947.png",
+      "size": 70,
+      "sha256": "c414cd0e204de974f73753c7e28d7638e7b3691bb8b1a2bab6b25bb7fed7ce77"
+    },
+    {
+      "name": "selfcheck/2026-12-02.png",
+      "size": 70,
+      "sha256": "c414cd0e204de974f73753c7e28d7638e7b3691bb8b1a2bab6b25bb7fed7ce77"
+    },
+    {
+      "name": "selfcheck/2026-12-03-1796261057813.png",
+      "size": 70,
+      "sha256": "c414cd0e204de974f73753c7e28d7638e7b3691bb8b1a2bab6b25bb7fed7ce77"
+    },
+    {
+      "name": "selfcheck/2026-12-03-1796268460151.png",
+      "size": 70,
+      "sha256": "c414cd0e204de974f73753c7e28d7638e7b3691bb8b1a2bab6b25bb7fed7ce77"
+    },
+    {
+      "name": "selfcheck/2026-12-03.png",
+      "size": 70,
+      "sha256": "c414cd0e204de974f73753c7e28d7638e7b3691bb8b1a2bab6b25bb7fed7ce77"
+    },
+    {
+      "name": "selfcheck/2026-12-05-1796483658088.png",
+      "size": 70,
+      "sha256": "c414cd0e204de974f73753c7e28d7638e7b3691bb8b1a2bab6b25bb7fed7ce77"
+    },
+    {
+      "name": "selfcheck/2026-12-05.png",
+      "size": 70,
+      "sha256": "c414cd0e204de974f73753c7e28d7638e7b3691bb8b1a2bab6b25bb7fed7ce77"
+    },
+    {
+      "name": "selfcheck/2026-12-07-1796625648595.png",
+      "size": 70,
+      "sha256": "c414cd0e204de974f73753c7e28d7638e7b3691bb8b1a2bab6b25bb7fed7ce77"
+    },
+    {
+      "name": "selfcheck/2026-12-07.png",
+      "size": 70,
+      "sha256": "c414cd0e204de974f73753c7e28d7638e7b3691bb8b1a2bab6b25bb7fed7ce77"
+    },
+    {
+      "name": "selfcheck/last-check.png",
+      "size": 70,
+      "sha256": "c414cd0e204de974f73753c7e28d7638e7b3691bb8b1a2bab6b25bb7fed7ce77"
+    },
+    {
+      "name": "凭证/.emptyFolderPlaceholder",
+      "size": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  ],
+  "failed": []
+}

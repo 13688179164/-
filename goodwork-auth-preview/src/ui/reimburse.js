@@ -25,6 +25,9 @@ function isSampleTask(t) {
 const TASKS_KEY = 'goodwork.reimburse.tasks.v3';
 const PROCESSED_KEY = 'goodwork.reimburse.processed.v1';
 const SETTINGS_KEY = 'goodwork.reimburse.settings.v3';
+const PENDING_CREATE_KEY = 'goodwork.reimburse.pendingCreate.v1';
+const LOCAL_RESET_KEY = 'goodwork.reimburse.resetEpoch';
+const LOCAL_RESET_EPOCH = '20261207-official-start';
 const DB_NAME = 'goodwork-reimburse';
 const DB_VERSION = 1;
 const VOUCHER_FOLDER = '车房凭证';
@@ -275,6 +278,15 @@ async function readAttachmentBlob(id) {
 async function deleteAttachmentBlob(id) {
   try { await dbDelete('attachments', id); } catch { /* noop */ }
 }
+async function clearAttachmentBlobs() {
+  const db = await openDb();
+  return new Promise((resolve, reject) => {
+    const tx = db.transaction('attachments', 'readwrite');
+    tx.objectStore('attachments').clear();
+    tx.oncomplete = () => resolve();
+    tx.onerror = () => reject(tx.error);
+  });
+}
 
 /* ------------------------------------------------------------------ */
 /* 主类                                                                */
@@ -286,6 +298,7 @@ export class ReimburseBoard {
     try {
       this.onClose = onClose || (() => {});
       this.onToast = onToast || (() => {});
+      this.applyLocalReset();
       this.tasks = this.loadTasks();
       this.processedEvents = this.loadProcessedEvents();
       this.settings = this.loadSettings();
@@ -384,6 +397,25 @@ export class ReimburseBoard {
   }
 
   /* ---------------- 存储 ---------------- */
+
+  applyLocalReset() {
+    try {
+      if (localStorage.getItem(LOCAL_RESET_KEY) === LOCAL_RESET_EPOCH) return;
+      localStorage.removeItem(TASKS_KEY);
+      localStorage.removeItem(PROCESSED_KEY);
+      localStorage.removeItem(PENDING_CREATE_KEY);
+      localStorage.setItem(LOCAL_RESET_KEY, LOCAL_RESET_EPOCH);
+      try {
+        const sync = window.__cloudSync;
+        if (sync?._pendingCreates?.clear) sync._pendingCreates.clear();
+        if (sync?._persistPendingCreates) sync._persistPendingCreates();
+      } catch { /* noop */ }
+      clearAttachmentBlobs().catch((err) => console.warn('[reimburse] 清空本机附件缓存失败', err));
+      console.log('[reimburse] 本地缓存已重置', LOCAL_RESET_EPOCH);
+    } catch (err) {
+      console.warn('[reimburse] 本地缓存重置失败', err);
+    }
+  }
 
   loadTasks() {
     try {

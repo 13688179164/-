@@ -1,6 +1,6 @@
 # GOODWORK 代码状态快照（CODE_STATE）
 
-> 快照日期：2026-12-07 · 系统版本：**v22.5** · 构建：`BUILD = 'v22.5'`
+> 快照日期：2026-12-07 · 系统版本：**v22.6** · 构建：`BUILD = 'v22.6'`
 > 用途：判断“文档/索引”是否与当前代码一致；发现漂移时先更新本文件，再改业务代码。
 
 ## 1. 当前部署
@@ -8,14 +8,14 @@
 | 项目 | 值 |
 |---|---|
 | 生产站点 | https://37l9gib3n8sziipttw9.traesite.cn |
-| 生产部署 ID | `dep_6b1666db17724472696682bb` |
+| 生产部署 ID | `dep_6b1673b40d2b7c24b03b9bfb` |
 | 预览站点 | https://37m3azrfslbooai6pa4.traesite.cn |
 | 预览部署 ID | `dep_6b0b0483a98b2da956ad9321` |
 | 生产环境 | attractive-starfish-d0bp2e865971（上海） |
 | 预览环境 | ready-puma-d4gmuy5yeca0a8f3c |
 | 云函数 | `api` · Node.js 18.15 · 256MB · 20s |
 | 存储桶 | `tasks` |
-| 安卓安装包 | `/workspace/GOODWORK-Android-v1.0.12.apk`（包名 cn.goodwork.finance · versionCode 13 · 资源内置，非薄壳，含 OCR 模型） |
+| 安卓安装包 | `/workspace/GOODWORK-Android-v1.0.13.apk`（包名 cn.goodwork.finance · versionCode 14 · 资源内置，非薄壳，含 OCR 模型） |
 | 安卓下载地址 | https://37l9gib3n8sziipttw9.traesite.cn/download/GOODWORK.apk |
 | 安卓构建工程 | `/workspace/goodwork-apk`（Capacitor 7；`build-apk.sh` 一键出包） |
 | 安卓签名证书 | `/workspace/GOODWORK-release.jks`（alias `goodwork`，密码由管理员单独保管） |
@@ -24,10 +24,10 @@
 
 | 文件 | 行数 | SHA-256（前 16 位） |
 |---|---|---|
-| index.html | 215 | `8a3c6b3a6098077d` |
-| src/auth/boot.js | 162 | `77e3d884aeab1397` |
-| src/main.js | 746 | `b74a24bff894984a` |
-| src/ui/reimburse.js | 5799 | `22e40c46a14bae25` |
+| index.html | 215 | `de6be89447721f73` |
+| src/auth/boot.js | 162 | `c3ba7f619dc2c3c4` |
+| src/main.js | 746 | `919ae0251d447205` |
+| src/ui/reimburse.js | 5831 | `95b93166764385f1` |
 | src/core/authCloudSync.js | 576 | `53753da8bb02b6d1` |
 | src/core/receiptOcr.js | 446 | `4e51996ca1868ca1` |
 | src/core/selfcheck.js | 234 | `28bfbb9946a70706` |
@@ -35,7 +35,7 @@
 | src/core/reimburseConfig.js | 243 | `1ce0bf0fbad691c9` |
 | src/core/pwa.js | 341 | `00706f1fb7992e37` |
 | src/core/env.js | 23 | `5c294d19cd801d2c` |
-| sw.js | 114 | `207225ff0a764177` |
+| sw.js | 114 | `f86f336ee311c35b` |
 | manifest.json | 37 | `0e2798bb73693395` |
 | cloudbase-staging/functions/api/index.js | 524 | `e80df6db45421d36` |
 | cloudbase-staging/schema.sql | 65 | `29e4a8aea9a77660` |
@@ -48,13 +48,13 @@
 
 | 位置 | 当前值 |
 |---|---|
-| `index.html` → `boot.js` | `?v=20261207v5` |
-| `boot.js` → `main.js` | `?v=20261207v5` |
-| `main.js` → `reimburse.js` | `?v=20261207v5` |
+| `index.html` → `boot.js` | `?v=20261207v6` |
+| `boot.js` → `main.js` | `?v=20261207v6` |
+| `main.js` → `reimburse.js` | `?v=20261207v6` |
 | `reimburse.js` → `receiptOcr.js` | `?v=20261207v5` |
-| `boot.js` 的 `BUILD` | `v22.5` |
+| `boot.js` 的 `BUILD` | `v22.6` |
 | `index.html` → `pwa.js` | `?v=20261129v4` |
-| `sw.js` 的 `CACHE` | `gw-shell-v22-5-20261207e` |
+| `sw.js` 的 `CACHE` | `gw-shell-v22-6-20261207f` |
 
 发布新版本时，这五处必须一起改，否则浏览器会混合加载新旧模块。
 
@@ -62,7 +62,8 @@
 
 ## 4. 当前数据与配置事实
 
-- 生产数据库当前记录数：以线上为准（自检或 `select count(*)` 查看）。
+- 生产数据库当前记录数：**2026-12-07 正式启用前已清理**，任务/附件/OCR/审计/已处理记录为 0；保留 10 个账号与表结构。
+- 数据清理备份：库内备份表 `*_bak_official_20261207`；本机备份 `/workspace/rollback/cloud-data-20261207/`（db JSON + 80 个存储对象 + manifest）。
 - 生产匿名登录：已关闭；所有访问必须登录。
 - API Key：云函数环境变量 `TCB_API_KEY`，永不过期。
 - 云存储策略：控制台配置，代码库无策略 SQL；改策略需在控制台操作并记录在此。
@@ -142,6 +143,21 @@
   - 支付成功/转账场景优先选择“独立大号金额行”，其次才是带标签的高分行；低于可信阈值的 fallback 不返回金额。
   - `recognizeBlob()` 对 PSM6 / PSM11 两次结果按 `quality` 择优，避免一次分页把卡号尾号当金额。
 - 验证：用户提供的货拉拉截图识别为 ¥16.91；规则单测中“仅 7999 卡号行”返回未识别、“-16.91 独立行”返回 16.91；生产 v22.5 / APK v1.0.12。
+
+## 4.13 正式启用前数据清理与本地重置（v22.6 起）
+
+- 2026-12-07 清理云端历史测试数据：
+  - 清空 `goodwork_tasks / goodwork_attachments / goodwork_attachment_ocr / goodwork_audit / goodwork_processed`；
+  - `goodwork_meta` 仅保留 `schema_version`；
+  - 清空存储桶 `tasks` 全部 80 个对象（attachments/selfcheck/凭证）；
+  - 保留 `goodwork_users` 的 10 个账号与全部表结构。
+- 清理前已备份：库内 `*_bak_official_20261207` 表；本机 `/workspace/rollback/cloud-data-20261207/`（db JSON、对象文件、manifest）。
+- 前端一次性本地重置（`reimburse.js`）：
+  - 常量 `LOCAL_RESET_EPOCH = '20261207-official-start'`，存于 `localStorage` key `goodwork.reimburse.resetEpoch`；
+  - 首次加载 v22.6 时清除 `goodwork.reimburse.tasks.v3`、`goodwork.reimburse.processed.v1`、`goodwork.reimburse.pendingCreate.v1`，并清空 IndexedDB `attachments` store；
+  - 同时清空 `window.__cloudSync._pendingCreates`，避免旧测试任务被重新推回云端；
+  - 之后正常使用不再重复清理。
+- 验证：本地注入旧任务、旧已处理事件、待创建 ID 和附件 blob，加载后全部归零，重置标记写入成功。
 
 ## 5. 已知代码限制
 

@@ -2,7 +2,7 @@ import cloudbase from '../../vendor/cloudbase-v3.esm.js';
 import { resolveEnv } from '../core/env.js?v=20261129v2';
 
 const ENV = resolveEnv();
-const BUILD = 'v22.5';
+const BUILD = 'v22.6';
 window.__GW_BUILD__ = BUILD;
 const app = cloudbase.init({ env: ENV });
 const auth = app.auth();
@@ -80,7 +80,7 @@ async function boot() {
     gate.remove();
     window.__GW_BUILD__ = BUILD;
     try {
-      await import('../main.js?v=20261207v5');
+      await import('../main.js?v=20261207v6');
     } catch (err) {
       entered = false;
       throw err;

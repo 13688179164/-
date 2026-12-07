@@ -19,7 +19,7 @@ SCHEMA = str(Path(ROOT).parent / 'cloudbase-staging/schema.sql')
 BASE_SCHEMA = str(Path(ROOT).parent / 'cloudbase-staging/base-schema.sql')
 
 # 发布后手动更新这两个部署 ID
-PROD_DEP = 'dep_6b1666db17724472696682bb'
+PROD_DEP = 'dep_6b1673b40d2b7c24b03b9bfb'
 PREVIEW_DEP = 'dep_6b0b0483a98b2da956ad9321'
 
 # 从 boot.js 读取 BUILD，避免版本号写死
@@ -469,6 +469,22 @@ code_map = f'''# GOODWORK 代码地图（CODE_MAP）
   - `extractAmount()`：支付成功/转账优先取独立大号金额行；`hero` 需达到最低分；所有返回值带 `quality`，收据/实付/独立金额优先级更高。
   - `recognizeBlob()`：PSM6 与 PSM11 都有结果时按 `quality` 取更高者，不再只判断 `amount == null`。
 - 验收：样本图片输出 16.91；合成“仅卡号行”用例输出未识别；收据合计/电商实付款用例保持正确。
+
+## 6.14 正式启用前数据清理与本地重置（v22.6 起）
+
+- 云端清理（2026-12-07）：
+  - `goodwork_attachment_ocr`、`goodwork_attachments`、`goodwork_processed`、`goodwork_tasks`、`goodwork_audit` 全部 `delete`；
+  - `goodwork_meta` 仅保留 `schema_version`，附件 meta/workspace/deleted_ids 清除；
+  - `goodwork_audit` 序列重置；
+  - 存储桶 `tasks` 80 个对象全部删除（先下载到本机备份）；
+  - `goodwork_users` 保留 10 个账号。
+- 备份：库内 `goodwork_*_bak_official_20261207`；本机 `/workspace/rollback/cloud-data-20261207/`。
+- 前端本地重置：
+  - `reimburse.js` 顶部新增 `PENDING_CREATE_KEY / LOCAL_RESET_KEY / LOCAL_RESET_EPOCH`；
+  - `ReimburseBoard` 构造器最先调用 `applyLocalReset()`；
+  - 首次加载清空任务/已处理/待创建 localStorage，清空 IndexedDB `attachments` store，并重置云同步实例的 `_pendingCreates`；
+  - 测试页注入旧数据后验证：tasks=0、lsTasks=null、lsProcessed=null、pending=[]、attachmentCount=0、epoch=`20261207-official-start`。
+- 发布：v22.6、部署 `dep_6b1673b40d2b7c24b03b9bfb`、APK v1.0.13（versionCode 14）。
 - 日期字段加宽到 176px、输入框 100% 居中，避免中文日期溢出。
 - 账号 chip 去重，解决右上角出现两个账号。
 
@@ -512,6 +528,7 @@ code_map = f'''# GOODWORK 代码地图（CODE_MAP）
 | 报销卡片附件可预览（v22.3） | 本文件 6.11、CODE_STATE 4.10 |
 | 提交后附件金额核对修复（v22.4） | 本文件 6.12、CODE_STATE 4.11 |
 | 支付截图金额识别优化（v22.5） | 本文件 6.13、CODE_STATE 4.12 |
+| 正式启用前数据清理与本地重置（v22.6） | 本文件 6.14、CODE_STATE 4.13 |
 '''
 
 # ---------------- CODE_STATE ----------------
@@ -543,7 +560,7 @@ state = f'''# GOODWORK 代码状态快照（CODE_STATE）
 | 预览环境 | ready-puma-d4gmuy5yeca0a8f3c |
 | 云函数 | `api` · Node.js 18.15 · 256MB · 20s |
 | 存储桶 | `tasks` |
-| 安卓安装包 | `/workspace/GOODWORK-Android-v1.0.12.apk`（包名 cn.goodwork.finance · versionCode 13 · 资源内置，非薄壳，含 OCR 模型） |
+| 安卓安装包 | `/workspace/GOODWORK-Android-v1.0.13.apk`（包名 cn.goodwork.finance · versionCode 14 · 资源内置，非薄壳，含 OCR 模型） |
 | 安卓下载地址 | https://37l9gib3n8sziipttw9.traesite.cn/download/GOODWORK.apk |
 | 安卓构建工程 | `/workspace/goodwork-apk`（Capacitor 7；`build-apk.sh` 一键出包） |
 | 安卓签名证书 | `/workspace/GOODWORK-release.jks`（alias `goodwork`，密码由管理员单独保管） |
@@ -574,7 +591,8 @@ state = f'''# GOODWORK 代码状态快照（CODE_STATE）
 
 ## 4. 当前数据与配置事实
 
-- 生产数据库当前记录数：以线上为准（自检或 `select count(*)` 查看）。
+- 生产数据库当前记录数：**2026-12-07 正式启用前已清理**，任务/附件/OCR/审计/已处理记录为 0；保留 10 个账号与表结构。
+- 数据清理备份：库内备份表 `*_bak_official_20261207`；本机备份 `/workspace/rollback/cloud-data-20261207/`（db JSON + 80 个存储对象 + manifest）。
 - 生产匿名登录：已关闭；所有访问必须登录。
 - API Key：云函数环境变量 `TCB_API_KEY`，永不过期。
 - 云存储策略：控制台配置，代码库无策略 SQL；改策略需在控制台操作并记录在此。
@@ -654,6 +672,21 @@ state = f'''# GOODWORK 代码状态快照（CODE_STATE）
   - 支付成功/转账场景优先选择“独立大号金额行”，其次才是带标签的高分行；低于可信阈值的 fallback 不返回金额。
   - `recognizeBlob()` 对 PSM6 / PSM11 两次结果按 `quality` 择优，避免一次分页把卡号尾号当金额。
 - 验证：用户提供的货拉拉截图识别为 ¥16.91；规则单测中“仅 7999 卡号行”返回未识别、“-16.91 独立行”返回 16.91；生产 v22.5 / APK v1.0.12。
+
+## 4.13 正式启用前数据清理与本地重置（v22.6 起）
+
+- 2026-12-07 清理云端历史测试数据：
+  - 清空 `goodwork_tasks / goodwork_attachments / goodwork_attachment_ocr / goodwork_audit / goodwork_processed`；
+  - `goodwork_meta` 仅保留 `schema_version`；
+  - 清空存储桶 `tasks` 全部 80 个对象（attachments/selfcheck/凭证）；
+  - 保留 `goodwork_users` 的 10 个账号与全部表结构。
+- 清理前已备份：库内 `*_bak_official_20261207` 表；本机 `/workspace/rollback/cloud-data-20261207/`（db JSON、对象文件、manifest）。
+- 前端一次性本地重置（`reimburse.js`）：
+  - 常量 `LOCAL_RESET_EPOCH = '20261207-official-start'`，存于 `localStorage` key `goodwork.reimburse.resetEpoch`；
+  - 首次加载 v22.6 时清除 `goodwork.reimburse.tasks.v3`、`goodwork.reimburse.processed.v1`、`goodwork.reimburse.pendingCreate.v1`，并清空 IndexedDB `attachments` store；
+  - 同时清空 `window.__cloudSync._pendingCreates`，避免旧测试任务被重新推回云端；
+  - 之后正常使用不再重复清理。
+- 验证：本地注入旧任务、旧已处理事件、待创建 ID 和附件 blob，加载后全部归零，重置标记写入成功。
 
 ## 5. 已知代码限制
 

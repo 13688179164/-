@@ -1,0 +1,2024 @@
+[
+  {
+    "id": 4,
+    "actor_uid": "1258046614",
+    "actor_name": "李嘉航",
+    "action": "create",
+    "target_type": "task",
+    "target_id": "GW-RB-5e8ebc83",
+    "from_status": null,
+    "to_status": "draft",
+    "detail": {
+      "amount": 0.02,
+      "category": "配件"
+    },
+    "created_at": "2026-11-27T02:18:22.641479+08:00"
+  },
+  {
+    "id": 5,
+    "actor_uid": "1258046614",
+    "actor_name": "李嘉航",
+    "action": "submit",
+    "target_type": "task",
+    "target_id": "GW-RB-5e8ebc83",
+    "from_status": "draft",
+    "to_status": "submitted",
+    "detail": {},
+    "created_at": "2026-11-27T02:18:22.862267+08:00"
+  },
+  {
+    "id": 6,
+    "actor_uid": "1258046614",
+    "actor_name": "李嘉航",
+    "action": "remove",
+    "target_type": "task",
+    "target_id": "GW-RB-5e8ebc83",
+    "from_status": "submitted",
+    "to_status": null,
+    "detail": {
+      "byAdmin": true
+    },
+    "created_at": "2026-11-27T02:18:36.223341+08:00"
+  },
+  {
+    "id": 7,
+    "actor_uid": "1258046614",
+    "actor_name": "李嘉航",
+    "action": "remove",
+    "target_type": "task",
+    "target_id": "GW-RB-573a0a62",
+    "from_status": "approved",
+    "to_status": null,
+    "detail": {
+      "byAdmin": true
+    },
+    "created_at": "2026-11-27T02:29:33.971106+08:00"
+  },
+  {
+    "id": 8,
+    "actor_uid": "1258046614",
+    "actor_name": "李嘉航",
+    "action": "remove",
+    "target_type": "task",
+    "target_id": "GW-RB-ed38e416",
+    "from_status": "approved",
+    "to_status": null,
+    "detail": {
+      "byAdmin": true
+    },
+    "created_at": "2026-11-27T02:29:37.565789+08:00"
+  },
+  {
+    "id": 9,
+    "actor_uid": "1258046614",
+    "actor_name": "李嘉航",
+    "action": "remove",
+    "target_type": "task",
+    "target_id": "GW-RB-34cbf4de",
+    "from_status": "approved",
+    "to_status": null,
+    "detail": {
+      "byAdmin": true
+    },
+    "created_at": "2026-11-27T02:29:41.089625+08:00"
+  },
+  {
+    "id": 10,
+    "actor_uid": "1258046614",
+    "actor_name": "李嘉航",
+    "action": "remove",
+    "target_type": "task",
+    "target_id": "GW-RB-480ecea8",
+    "from_status": "reimbursed",
+    "to_status": null,
+    "detail": {
+      "byAdmin": true
+    },
+    "created_at": "2026-11-27T02:29:44.976225+08:00"
+  },
+  {
+    "id": 11,
+    "actor_uid": "ganwenkang0001",
+    "actor_name": "甘文康",
+    "action": "create",
+    "target_type": "task",
+    "target_id": "GW-RB-f932372c",
+    "from_status": null,
+    "to_status": "draft",
+    "detail": {
+      "amount": 0.03,
+      "category": "配件"
+    },
+    "created_at": "2026-11-27T13:46:54.405917+08:00"
+  },
+  {
+    "id": 12,
+    "actor_uid": "ganwenkang0001",
+    "actor_name": "甘文康",
+    "action": "submit",
+    "target_type": "task",
+    "target_id": "GW-RB-f932372c",
+    "from_status": "draft",
+    "to_status": "submitted",
+    "detail": {},
+    "created_at": "2026-11-27T13:46:54.659998+08:00"
+  },
+  {
+    "id": 13,
+    "actor_uid": "1258046614",
+    "actor_name": "李嘉航",
+    "action": "remove",
+    "target_type": "task",
+    "target_id": "GW-RB-f932372c",
+    "from_status": "submitted",
+    "to_status": null,
+    "detail": {
+      "byAdmin": true
+    },
+    "created_at": "2026-11-27T13:47:24.698726+08:00"
+  },
+  {
+    "id": 14,
+    "actor_uid": "1258046614",
+    "actor_name": "李嘉航",
+    "action": "create",
+    "target_type": "task",
+    "target_id": "GW-RB-8ac86dff",
+    "from_status": null,
+    "to_status": "draft",
+    "detail": {
+      "amount": 111,
+      "category": "配件"
+    },
+    "created_at": "2026-11-29T00:35:16.05886+08:00"
+  },
+  {
+    "id": 15,
+    "actor_uid": "1258046614",
+    "actor_name": "李嘉航",
+    "action": "submit",
+    "target_type": "task",
+    "target_id": "GW-RB-8ac86dff",
+    "from_status": "draft",
+    "to_status": "submitted",
+    "detail": {},
+    "created_at": "2026-11-29T00:35:16.309595+08:00"
+  },
+  {
+    "id": 16,
+    "actor_uid": "1258046614",
+    "actor_name": "李嘉航",
+    "action": "review",
+    "target_type": "task",
+    "target_id": "GW-RB-8ac86dff",
+    "from_status": "submitted",
+    "to_status": "approved",
+    "detail": {
+      "note": ""
+    },
+    "created_at": "2026-11-29T00:35:24.103074+08:00"
+  },
+  {
+    "id": 17,
+    "actor_uid": "1258046614",
+    "actor_name": "李嘉航",
+    "action": "reimburse",
+    "target_type": "task",
+    "target_id": "GW-RB-8ac86dff",
+    "from_status": "approved",
+    "to_status": "reimbursed",
+    "detail": {},
+    "created_at": "2026-11-29T00:35:27.604099+08:00"
+  },
+  {
+    "id": 18,
+    "actor_uid": "1258046614",
+    "actor_name": "李嘉航",
+    "action": "remove",
+    "target_type": "task",
+    "target_id": "GW-RB-8ac86dff",
+    "from_status": "reimbursed",
+    "to_status": null,
+    "detail": {
+      "byAdmin": true
+    },
+    "created_at": "2026-11-29T19:19:25.010133+08:00"
+  },
+  {
+    "id": 19,
+    "actor_uid": "ganwenkang0001",
+    "actor_name": "甘文康",
+    "action": "create",
+    "target_type": "task",
+    "target_id": "GW-RB-ea82b648",
+    "from_status": null,
+    "to_status": "draft",
+    "detail": {
+      "amount": 1200,
+      "category": "配件"
+    },
+    "created_at": "2026-11-29T19:29:45.456882+08:00"
+  },
+  {
+    "id": 20,
+    "actor_uid": "ganwenkang0001",
+    "actor_name": "甘文康",
+    "action": "attach",
+    "target_type": "task",
+    "target_id": "GW-RB-ea82b648",
+    "from_status": "draft",
+    "to_status": "draft",
+    "detail": {
+      "name": "IMG_20261127_105834.jpg"
+    },
+    "created_at": "2026-11-29T19:29:46.783801+08:00"
+  },
+  {
+    "id": 21,
+    "actor_uid": "ganwenkang0001",
+    "actor_name": "甘文康",
+    "action": "submit",
+    "target_type": "task",
+    "target_id": "GW-RB-ea82b648",
+    "from_status": "draft",
+    "to_status": "submitted",
+    "detail": {},
+    "created_at": "2026-11-29T19:29:47.234716+08:00"
+  },
+  {
+    "id": 22,
+    "actor_uid": "1258046614",
+    "actor_name": "李嘉航",
+    "action": "review",
+    "target_type": "task",
+    "target_id": "GW-RB-ea82b648",
+    "from_status": "submitted",
+    "to_status": "approved",
+    "detail": {
+      "note": ""
+    },
+    "created_at": "2026-11-29T19:30:18.660645+08:00"
+  },
+  {
+    "id": 23,
+    "actor_uid": "1258046614",
+    "actor_name": "李嘉航",
+    "action": "reimburse",
+    "target_type": "task",
+    "target_id": "GW-RB-ea82b648",
+    "from_status": "approved",
+    "to_status": "reimbursed",
+    "detail": {},
+    "created_at": "2026-11-29T19:30:32.252143+08:00"
+  },
+  {
+    "id": 24,
+    "actor_uid": "1258046614",
+    "actor_name": "李嘉航",
+    "action": "remove",
+    "target_type": "task",
+    "target_id": "GW-RB-ea82b648",
+    "from_status": "reimbursed",
+    "to_status": null,
+    "detail": {
+      "byAdmin": true
+    },
+    "created_at": "2026-11-29T22:27:02.893376+08:00"
+  },
+  {
+    "id": 25,
+    "actor_uid": "1258046614",
+    "actor_name": "李嘉航",
+    "action": "create",
+    "target_type": "task",
+    "target_id": "GW-RB-bb9e1861",
+    "from_status": null,
+    "to_status": "draft",
+    "detail": {
+      "amount": 1111,
+      "category": "配件"
+    },
+    "created_at": "2026-11-29T23:07:17.438702+08:00"
+  },
+  {
+    "id": 26,
+    "actor_uid": "1258046614",
+    "actor_name": "李嘉航",
+    "action": "attach",
+    "target_type": "task",
+    "target_id": "GW-RB-bb9e1861",
+    "from_status": "draft",
+    "to_status": "draft",
+    "detail": {
+      "name": "IMG_20261129_210140.jpg"
+    },
+    "created_at": "2026-11-29T23:07:19.407121+08:00"
+  },
+  {
+    "id": 27,
+    "actor_uid": "1258046614",
+    "actor_name": "李嘉航",
+    "action": "submit",
+    "target_type": "task",
+    "target_id": "GW-RB-bb9e1861",
+    "from_status": "draft",
+    "to_status": "submitted",
+    "detail": {},
+    "created_at": "2026-11-29T23:07:19.793331+08:00"
+  },
+  {
+    "id": 28,
+    "actor_uid": "1258046614",
+    "actor_name": "李嘉航",
+    "action": "review",
+    "target_type": "task",
+    "target_id": "GW-RB-bb9e1861",
+    "from_status": "submitted",
+    "to_status": "approved",
+    "detail": {
+      "note": ""
+    },
+    "created_at": "2026-11-29T23:07:25.366414+08:00"
+  },
+  {
+    "id": 29,
+    "actor_uid": "1258046614",
+    "actor_name": "李嘉航",
+    "action": "reimburse",
+    "target_type": "task",
+    "target_id": "GW-RB-bb9e1861",
+    "from_status": "approved",
+    "to_status": "reimbursed",
+    "detail": {},
+    "created_at": "2026-11-29T23:07:29.656829+08:00"
+  },
+  {
+    "id": 30,
+    "actor_uid": "1258046614",
+    "actor_name": "李嘉航",
+    "action": "create",
+    "target_type": "task",
+    "target_id": "GW-RB-5f3f4508",
+    "from_status": null,
+    "to_status": "draft",
+    "detail": {
+      "amount": 66,
+      "category": "配件"
+    },
+    "created_at": "2026-11-29T23:40:44.581866+08:00"
+  },
+  {
+    "id": 31,
+    "actor_uid": "1258046614",
+    "actor_name": "李嘉航",
+    "action": "submit",
+    "target_type": "task",
+    "target_id": "GW-RB-5f3f4508",
+    "from_status": "draft",
+    "to_status": "submitted",
+    "detail": {},
+    "created_at": "2026-11-29T23:40:44.83849+08:00"
+  },
+  {
+    "id": 32,
+    "actor_uid": "1258046614",
+    "actor_name": "李嘉航",
+    "action": "review",
+    "target_type": "task",
+    "target_id": "GW-RB-5f3f4508",
+    "from_status": "submitted",
+    "to_status": "approved",
+    "detail": {
+      "note": ""
+    },
+    "created_at": "2026-11-29T23:40:47.490044+08:00"
+  },
+  {
+    "id": 33,
+    "actor_uid": "1258046614",
+    "actor_name": "李嘉航",
+    "action": "reimburse",
+    "target_type": "task",
+    "target_id": "GW-RB-5f3f4508",
+    "from_status": "approved",
+    "to_status": "reimbursed",
+    "detail": {},
+    "created_at": "2026-11-29T23:40:50.230757+08:00"
+  },
+  {
+    "id": 34,
+    "actor_uid": "2127044894258188290",
+    "actor_name": "刘阳",
+    "action": "create",
+    "target_type": "task",
+    "target_id": "GW-RB-416e9230",
+    "from_status": null,
+    "to_status": "draft",
+    "detail": {
+      "amount": 55,
+      "category": "配件"
+    },
+    "created_at": "2026-12-02T11:40:29.327208+08:00"
+  },
+  {
+    "id": 35,
+    "actor_uid": "2127044894258188290",
+    "actor_name": "刘阳",
+    "action": "attach",
+    "target_type": "task",
+    "target_id": "GW-RB-416e9230",
+    "from_status": "draft",
+    "to_status": "draft",
+    "detail": {
+      "name": "11.1-19.png"
+    },
+    "created_at": "2026-12-02T11:40:30.378077+08:00"
+  },
+  {
+    "id": 36,
+    "actor_uid": "2127044894258188290",
+    "actor_name": "刘阳",
+    "action": "submit",
+    "target_type": "task",
+    "target_id": "GW-RB-416e9230",
+    "from_status": "draft",
+    "to_status": "submitted",
+    "detail": {},
+    "created_at": "2026-12-02T11:40:30.670639+08:00"
+  },
+  {
+    "id": 37,
+    "actor_uid": "1258046614",
+    "actor_name": "李嘉航",
+    "action": "review",
+    "target_type": "task",
+    "target_id": "GW-RB-416e9230",
+    "from_status": "submitted",
+    "to_status": "approved",
+    "detail": {
+      "note": ""
+    },
+    "created_at": "2026-12-02T11:41:22.478201+08:00"
+  },
+  {
+    "id": 38,
+    "actor_uid": "1258046614",
+    "actor_name": "李嘉航",
+    "action": "reimburse",
+    "target_type": "task",
+    "target_id": "GW-RB-416e9230",
+    "from_status": "approved",
+    "to_status": "reimbursed",
+    "detail": {},
+    "created_at": "2026-12-02T11:41:27.293746+08:00"
+  },
+  {
+    "id": 39,
+    "actor_uid": "2127044955872501761",
+    "actor_name": "李古月",
+    "action": "create",
+    "target_type": "task",
+    "target_id": "GW-RB-bc48f0dd",
+    "from_status": null,
+    "to_status": "draft",
+    "detail": {
+      "amount": 23,
+      "category": "配件"
+    },
+    "created_at": "2026-12-02T11:43:18.911037+08:00"
+  },
+  {
+    "id": 40,
+    "actor_uid": "2127044955872501761",
+    "actor_name": "李古月",
+    "action": "submit",
+    "target_type": "task",
+    "target_id": "GW-RB-bc48f0dd",
+    "from_status": "draft",
+    "to_status": "submitted",
+    "detail": {},
+    "created_at": "2026-12-02T11:43:19.201449+08:00"
+  },
+  {
+    "id": 41,
+    "actor_uid": "1258046614",
+    "actor_name": "李嘉航",
+    "action": "create",
+    "target_type": "task",
+    "target_id": "GW-RB-c5603578",
+    "from_status": null,
+    "to_status": "draft",
+    "detail": {
+      "amount": 11,
+      "category": "配件"
+    },
+    "created_at": "2026-12-02T17:59:01.39454+08:00"
+  },
+  {
+    "id": 42,
+    "actor_uid": "1258046614",
+    "actor_name": "李嘉航",
+    "action": "attach",
+    "target_type": "task",
+    "target_id": "GW-RB-c5603578",
+    "from_status": "draft",
+    "to_status": "draft",
+    "detail": {
+      "name": "11.1-421.99.png"
+    },
+    "created_at": "2026-12-02T17:59:03.348768+08:00"
+  },
+  {
+    "id": 43,
+    "actor_uid": "1258046614",
+    "actor_name": "李嘉航",
+    "action": "submit",
+    "target_type": "task",
+    "target_id": "GW-RB-c5603578",
+    "from_status": "draft",
+    "to_status": "submitted",
+    "detail": {},
+    "created_at": "2026-12-02T17:59:03.74106+08:00"
+  },
+  {
+    "id": 44,
+    "actor_uid": "1258046614",
+    "actor_name": "李嘉航",
+    "action": "create",
+    "target_type": "task",
+    "target_id": "GW-RB-ed65971c",
+    "from_status": null,
+    "to_status": "draft",
+    "detail": {
+      "amount": 78,
+      "category": "配件"
+    },
+    "created_at": "2026-12-02T18:18:48.93328+08:00"
+  },
+  {
+    "id": 45,
+    "actor_uid": "1258046614",
+    "actor_name": "李嘉航",
+    "action": "attach",
+    "target_type": "task",
+    "target_id": "GW-RB-ed65971c",
+    "from_status": "draft",
+    "to_status": "draft",
+    "detail": {
+      "name": "11.1-19.png"
+    },
+    "created_at": "2026-12-02T18:18:50.03605+08:00"
+  },
+  {
+    "id": 46,
+    "actor_uid": "1258046614",
+    "actor_name": "李嘉航",
+    "action": "submit",
+    "target_type": "task",
+    "target_id": "GW-RB-ed65971c",
+    "from_status": "draft",
+    "to_status": "submitted",
+    "detail": {},
+    "created_at": "2026-12-02T18:18:50.320354+08:00"
+  },
+  {
+    "id": 47,
+    "actor_uid": "1258046614",
+    "actor_name": "李嘉航",
+    "action": "review",
+    "target_type": "task",
+    "target_id": "GW-RB-ed65971c",
+    "from_status": "submitted",
+    "to_status": "approved",
+    "detail": {
+      "note": ""
+    },
+    "created_at": "2026-12-02T18:18:58.527211+08:00"
+  },
+  {
+    "id": 48,
+    "actor_uid": "1258046614",
+    "actor_name": "李嘉航",
+    "action": "reimburse",
+    "target_type": "task",
+    "target_id": "GW-RB-ed65971c",
+    "from_status": "approved",
+    "to_status": "reimbursed",
+    "detail": {},
+    "created_at": "2026-12-02T18:19:03.825841+08:00"
+  },
+  {
+    "id": 49,
+    "actor_uid": "1258046614",
+    "actor_name": "李嘉航",
+    "action": "remove",
+    "target_type": "task",
+    "target_id": "GW-RB-ed65971c",
+    "from_status": "reimbursed",
+    "to_status": null,
+    "detail": {
+      "byAdmin": true
+    },
+    "created_at": "2026-12-02T18:19:24.576917+08:00"
+  },
+  {
+    "id": 50,
+    "actor_uid": "1258046614",
+    "actor_name": "李嘉航",
+    "action": "create",
+    "target_type": "task",
+    "target_id": "GW-RB-39a1b40d",
+    "from_status": null,
+    "to_status": "draft",
+    "detail": {
+      "amount": 88,
+      "category": "配件"
+    },
+    "created_at": "2026-12-02T18:19:38.735463+08:00"
+  },
+  {
+    "id": 51,
+    "actor_uid": "1258046614",
+    "actor_name": "李嘉航",
+    "action": "attach",
+    "target_type": "task",
+    "target_id": "GW-RB-39a1b40d",
+    "from_status": "draft",
+    "to_status": "draft",
+    "detail": {
+      "name": "11.02-350.png"
+    },
+    "created_at": "2026-12-02T18:19:39.457455+08:00"
+  },
+  {
+    "id": 52,
+    "actor_uid": "1258046614",
+    "actor_name": "李嘉航",
+    "action": "submit",
+    "target_type": "task",
+    "target_id": "GW-RB-39a1b40d",
+    "from_status": "draft",
+    "to_status": "submitted",
+    "detail": {},
+    "created_at": "2026-12-02T18:19:39.716048+08:00"
+  },
+  {
+    "id": 53,
+    "actor_uid": "1258046614",
+    "actor_name": "李嘉航",
+    "action": "risk-review",
+    "target_type": "task",
+    "target_id": "GW-RB-39a1b40d",
+    "from_status": "submitted",
+    "to_status": "submitted",
+    "detail": {
+      "level": "risk",
+      "decision": "manual",
+      "manualAmount": 350
+    },
+    "created_at": "2026-12-02T18:20:12.094418+08:00"
+  },
+  {
+    "id": 54,
+    "actor_uid": "1258046614",
+    "actor_name": "李嘉航",
+    "action": "risk-review",
+    "target_type": "task",
+    "target_id": "GW-RB-39a1b40d",
+    "from_status": "submitted",
+    "to_status": "submitted",
+    "detail": {
+      "level": "match",
+      "decision": "manual",
+      "manualAmount": 88
+    },
+    "created_at": "2026-12-02T18:20:31.429229+08:00"
+  },
+  {
+    "id": 55,
+    "actor_uid": "1258046614",
+    "actor_name": "李嘉航",
+    "action": "update",
+    "target_type": "task",
+    "target_id": "GW-RB-39a1b40d",
+    "from_status": "submitted",
+    "to_status": "submitted",
+    "detail": {},
+    "created_at": "2026-12-02T18:21:00.41748+08:00"
+  },
+  {
+    "id": 56,
+    "actor_uid": "1258046614",
+    "actor_name": "李嘉航",
+    "action": "review",
+    "target_type": "task",
+    "target_id": "GW-RB-39a1b40d",
+    "from_status": "submitted",
+    "to_status": "approved",
+    "detail": {
+      "note": ""
+    },
+    "created_at": "2026-12-02T18:21:07.9225+08:00"
+  },
+  {
+    "id": 57,
+    "actor_uid": "1258046614",
+    "actor_name": "李嘉航",
+    "action": "reimburse",
+    "target_type": "task",
+    "target_id": "GW-RB-39a1b40d",
+    "from_status": "approved",
+    "to_status": "reimbursed",
+    "detail": {},
+    "created_at": "2026-12-02T18:21:12.117451+08:00"
+  },
+  {
+    "id": 58,
+    "actor_uid": "1258046614",
+    "actor_name": "李嘉航",
+    "action": "create",
+    "target_type": "task",
+    "target_id": "GW-RB-4b88af17",
+    "from_status": null,
+    "to_status": "draft",
+    "detail": {
+      "amount": 159,
+      "category": "配件"
+    },
+    "created_at": "2026-12-02T22:45:04.733831+08:00"
+  },
+  {
+    "id": 59,
+    "actor_uid": "1258046614",
+    "actor_name": "李嘉航",
+    "action": "attach",
+    "target_type": "task",
+    "target_id": "GW-RB-4b88af17",
+    "from_status": "draft",
+    "to_status": "draft",
+    "detail": {
+      "name": "comment_f5c11ac6b12f67fd8bf4c5d6911f1d35.png"
+    },
+    "created_at": "2026-12-02T22:45:05.893131+08:00"
+  },
+  {
+    "id": 60,
+    "actor_uid": "1258046614",
+    "actor_name": "李嘉航",
+    "action": "submit",
+    "target_type": "task",
+    "target_id": "GW-RB-4b88af17",
+    "from_status": "draft",
+    "to_status": "submitted",
+    "detail": {},
+    "created_at": "2026-12-02T22:45:06.318141+08:00"
+  },
+  {
+    "id": 61,
+    "actor_uid": "1258046614",
+    "actor_name": "李嘉航",
+    "action": "risk-review",
+    "target_type": "task",
+    "target_id": "GW-RB-4b88af17",
+    "from_status": "submitted",
+    "to_status": "submitted",
+    "detail": {
+      "level": "match",
+      "decision": "manual",
+      "manualAmount": 159
+    },
+    "created_at": "2026-12-02T22:45:31.718974+08:00"
+  },
+  {
+    "id": 62,
+    "actor_uid": "1258046614",
+    "actor_name": "李嘉航",
+    "action": "remove",
+    "target_type": "task",
+    "target_id": "GW-RB-bc48f0dd",
+    "from_status": "submitted",
+    "to_status": null,
+    "detail": {
+      "byAdmin": true
+    },
+    "created_at": "2026-12-02T22:45:45.088279+08:00"
+  },
+  {
+    "id": 63,
+    "actor_uid": "1258046614",
+    "actor_name": "李嘉航",
+    "action": "remove",
+    "target_type": "task",
+    "target_id": "GW-RB-c5603578",
+    "from_status": "submitted",
+    "to_status": null,
+    "detail": {
+      "byAdmin": true
+    },
+    "created_at": "2026-12-02T22:45:47.152257+08:00"
+  },
+  {
+    "id": 64,
+    "actor_uid": "1258046614",
+    "actor_name": "李嘉航",
+    "action": "remove",
+    "target_type": "task",
+    "target_id": "GW-RB-4b88af17",
+    "from_status": "submitted",
+    "to_status": null,
+    "detail": {
+      "byAdmin": true
+    },
+    "created_at": "2026-12-02T22:45:49.049766+08:00"
+  },
+  {
+    "id": 65,
+    "actor_uid": "1258046614",
+    "actor_name": "李嘉航",
+    "action": "remove",
+    "target_type": "task",
+    "target_id": "GW-RB-416e9230",
+    "from_status": "reimbursed",
+    "to_status": null,
+    "detail": {
+      "byAdmin": true
+    },
+    "created_at": "2026-12-02T22:45:51.455903+08:00"
+  },
+  {
+    "id": 66,
+    "actor_uid": "1258046614",
+    "actor_name": "李嘉航",
+    "action": "remove",
+    "target_type": "task",
+    "target_id": "GW-RB-39a1b40d",
+    "from_status": "reimbursed",
+    "to_status": null,
+    "detail": {
+      "byAdmin": true
+    },
+    "created_at": "2026-12-02T22:45:53.741054+08:00"
+  },
+  {
+    "id": 67,
+    "actor_uid": "1258046614",
+    "actor_name": "李嘉航",
+    "action": "create",
+    "target_type": "task",
+    "target_id": "GW-RB-7ffb76f4",
+    "from_status": null,
+    "to_status": "draft",
+    "detail": {
+      "amount": 100,
+      "category": "配件"
+    },
+    "created_at": "2026-12-03T11:30:21.707166+08:00"
+  },
+  {
+    "id": 68,
+    "actor_uid": "1258046614",
+    "actor_name": "李嘉航",
+    "action": "attach",
+    "target_type": "task",
+    "target_id": "GW-RB-7ffb76f4",
+    "from_status": "draft",
+    "to_status": "draft",
+    "detail": {
+      "name": "4da6a1584f5704a8104f851aae42f654.jpg"
+    },
+    "created_at": "2026-12-03T11:30:24.756344+08:00"
+  },
+  {
+    "id": 69,
+    "actor_uid": "1258046614",
+    "actor_name": "李嘉航",
+    "action": "submit",
+    "target_type": "task",
+    "target_id": "GW-RB-7ffb76f4",
+    "from_status": "draft",
+    "to_status": "submitted",
+    "detail": {},
+    "created_at": "2026-12-03T11:30:25.214565+08:00"
+  },
+  {
+    "id": 70,
+    "actor_uid": "ganwenkang0001",
+    "actor_name": "甘文康",
+    "action": "create",
+    "target_type": "task",
+    "target_id": "GW-RB-b2d57cc7",
+    "from_status": null,
+    "to_status": "draft",
+    "detail": {
+      "amount": 111,
+      "category": "配件"
+    },
+    "created_at": "2026-12-07T14:43:02.228846+08:00"
+  },
+  {
+    "id": 71,
+    "actor_uid": "ganwenkang0001",
+    "actor_name": "甘文康",
+    "action": "attach",
+    "target_type": "task",
+    "target_id": "GW-RB-b2d57cc7",
+    "from_status": "draft",
+    "to_status": "draft",
+    "detail": {
+      "name": "mmexport1796625767920.jpg"
+    },
+    "created_at": "2026-12-07T14:43:05.33902+08:00"
+  },
+  {
+    "id": 72,
+    "actor_uid": "ganwenkang0001",
+    "actor_name": "甘文康",
+    "action": "submit",
+    "target_type": "task",
+    "target_id": "GW-RB-b2d57cc7",
+    "from_status": "draft",
+    "to_status": "submitted",
+    "detail": {},
+    "created_at": "2026-12-07T14:43:05.942486+08:00"
+  },
+  {
+    "id": 73,
+    "actor_uid": "ganwenkang0001",
+    "actor_name": "甘文康",
+    "action": "cancel",
+    "target_type": "task",
+    "target_id": "GW-RB-b2d57cc7",
+    "from_status": "submitted",
+    "to_status": "cancelled",
+    "detail": {},
+    "created_at": "2026-12-07T14:43:44.33295+08:00"
+  },
+  {
+    "id": 74,
+    "actor_uid": "1258046614",
+    "actor_name": "李嘉航",
+    "action": "remove",
+    "target_type": "task",
+    "target_id": "GW-RB-b2d57cc7",
+    "from_status": "cancelled",
+    "to_status": null,
+    "detail": {
+      "byAdmin": true
+    },
+    "created_at": "2026-12-07T14:43:57.10557+08:00"
+  },
+  {
+    "id": 75,
+    "actor_uid": "ganwenkang0001",
+    "actor_name": "甘文康",
+    "action": "create",
+    "target_type": "task",
+    "target_id": "GW-RB-0a3f5030",
+    "from_status": null,
+    "to_status": "draft",
+    "detail": {
+      "amount": 5600,
+      "category": "配件"
+    },
+    "created_at": "2026-12-07T14:44:22.8526+08:00"
+  },
+  {
+    "id": 76,
+    "actor_uid": "ganwenkang0001",
+    "actor_name": "甘文康",
+    "action": "attach",
+    "target_type": "task",
+    "target_id": "GW-RB-0a3f5030",
+    "from_status": "draft",
+    "to_status": "draft",
+    "detail": {
+      "name": "mmexport1796625767920.jpg"
+    },
+    "created_at": "2026-12-07T14:44:24.015201+08:00"
+  },
+  {
+    "id": 77,
+    "actor_uid": "ganwenkang0001",
+    "actor_name": "甘文康",
+    "action": "submit",
+    "target_type": "task",
+    "target_id": "GW-RB-0a3f5030",
+    "from_status": "draft",
+    "to_status": "submitted",
+    "detail": {},
+    "created_at": "2026-12-07T14:44:24.396257+08:00"
+  },
+  {
+    "id": 78,
+    "actor_uid": "1258046614",
+    "actor_name": "李嘉航",
+    "action": "review",
+    "target_type": "task",
+    "target_id": "GW-RB-0a3f5030",
+    "from_status": "submitted",
+    "to_status": "approved",
+    "detail": {
+      "note": ""
+    },
+    "created_at": "2026-12-07T14:44:36.60248+08:00"
+  },
+  {
+    "id": 79,
+    "actor_uid": "1258046614",
+    "actor_name": "李嘉航",
+    "action": "remove",
+    "target_type": "task",
+    "target_id": "GW-RB-0a3f5030",
+    "from_status": "approved",
+    "to_status": null,
+    "detail": {
+      "byAdmin": true
+    },
+    "created_at": "2026-12-07T14:45:25.630276+08:00"
+  },
+  {
+    "id": 80,
+    "actor_uid": "ganwenkang0001",
+    "actor_name": "甘文康",
+    "action": "create",
+    "target_type": "task",
+    "target_id": "GW-RB-76893a6f",
+    "from_status": null,
+    "to_status": "draft",
+    "detail": {
+      "amount": 5600,
+      "category": "配件"
+    },
+    "created_at": "2026-12-07T14:45:47.033686+08:00"
+  },
+  {
+    "id": 81,
+    "actor_uid": "ganwenkang0001",
+    "actor_name": "甘文康",
+    "action": "attach",
+    "target_type": "task",
+    "target_id": "GW-RB-76893a6f",
+    "from_status": "draft",
+    "to_status": "draft",
+    "detail": {
+      "name": "mmexport1796625767920.jpg"
+    },
+    "created_at": "2026-12-07T14:45:48.207606+08:00"
+  },
+  {
+    "id": 82,
+    "actor_uid": "ganwenkang0001",
+    "actor_name": "甘文康",
+    "action": "submit",
+    "target_type": "task",
+    "target_id": "GW-RB-76893a6f",
+    "from_status": "draft",
+    "to_status": "submitted",
+    "detail": {},
+    "created_at": "2026-12-07T14:45:48.655966+08:00"
+  },
+  {
+    "id": 83,
+    "actor_uid": "ganwenkang0001",
+    "actor_name": "甘文康",
+    "action": "cancel",
+    "target_type": "task",
+    "target_id": "GW-RB-76893a6f",
+    "from_status": "submitted",
+    "to_status": "cancelled",
+    "detail": {},
+    "created_at": "2026-12-07T14:50:23.245106+08:00"
+  },
+  {
+    "id": 84,
+    "actor_uid": "1258046614",
+    "actor_name": "李嘉航",
+    "action": "remove",
+    "target_type": "task",
+    "target_id": "GW-RB-76893a6f",
+    "from_status": "cancelled",
+    "to_status": null,
+    "detail": {
+      "byAdmin": true
+    },
+    "created_at": "2026-12-07T14:51:19.79246+08:00"
+  },
+  {
+    "id": 85,
+    "actor_uid": "ganwenkang0001",
+    "actor_name": "甘文康",
+    "action": "create",
+    "target_type": "task",
+    "target_id": "GW-RB-e8ad68b7",
+    "from_status": null,
+    "to_status": "draft",
+    "detail": {
+      "amount": 5600,
+      "category": "配件"
+    },
+    "created_at": "2026-12-07T15:08:10.946201+08:00"
+  },
+  {
+    "id": 86,
+    "actor_uid": "ganwenkang0001",
+    "actor_name": "甘文康",
+    "action": "attach",
+    "target_type": "task",
+    "target_id": "GW-RB-e8ad68b7",
+    "from_status": "draft",
+    "to_status": "draft",
+    "detail": {
+      "name": "mmexport1796625767920.jpg"
+    },
+    "created_at": "2026-12-07T15:08:12.166889+08:00"
+  },
+  {
+    "id": 87,
+    "actor_uid": "ganwenkang0001",
+    "actor_name": "甘文康",
+    "action": "submit",
+    "target_type": "task",
+    "target_id": "GW-RB-e8ad68b7",
+    "from_status": "draft",
+    "to_status": "submitted",
+    "detail": {},
+    "created_at": "2026-12-07T15:08:12.52546+08:00"
+  },
+  {
+    "id": 88,
+    "actor_uid": "1258046614",
+    "actor_name": "李嘉航",
+    "action": "risk-review",
+    "target_type": "task",
+    "target_id": "GW-RB-e8ad68b7",
+    "from_status": "submitted",
+    "to_status": "submitted",
+    "detail": {
+      "level": "match",
+      "decision": "manual",
+      "manualAmount": 5600
+    },
+    "created_at": "2026-12-07T15:08:39.65722+08:00"
+  },
+  {
+    "id": 89,
+    "actor_uid": "1258046614",
+    "actor_name": "李嘉航",
+    "action": "review",
+    "target_type": "task",
+    "target_id": "GW-RB-e8ad68b7",
+    "from_status": "submitted",
+    "to_status": "approved",
+    "detail": {
+      "note": ""
+    },
+    "created_at": "2026-12-07T15:08:44.737281+08:00"
+  },
+  {
+    "id": 90,
+    "actor_uid": "1258046614",
+    "actor_name": "李嘉航",
+    "action": "reimburse",
+    "target_type": "task",
+    "target_id": "GW-RB-e8ad68b7",
+    "from_status": "approved",
+    "to_status": "reimbursed",
+    "detail": {},
+    "created_at": "2026-12-07T15:08:48.621297+08:00"
+  },
+  {
+    "id": 91,
+    "actor_uid": "2127044894258188290",
+    "actor_name": "刘阳",
+    "action": "create",
+    "target_type": "task",
+    "target_id": "GW-RB-2a8e2b2b",
+    "from_status": null,
+    "to_status": "draft",
+    "detail": {
+      "amount": 12.5,
+      "category": "配件"
+    },
+    "created_at": "2026-12-07T15:10:37.5989+08:00"
+  },
+  {
+    "id": 92,
+    "actor_uid": "2127044894258188290",
+    "actor_name": "刘阳",
+    "action": "attach",
+    "target_type": "task",
+    "target_id": "GW-RB-2a8e2b2b",
+    "from_status": "draft",
+    "to_status": "draft",
+    "detail": {
+      "name": "mmexport1796627428660.jpg"
+    },
+    "created_at": "2026-12-07T15:10:38.527273+08:00"
+  },
+  {
+    "id": 93,
+    "actor_uid": "2127044894258188290",
+    "actor_name": "刘阳",
+    "action": "submit",
+    "target_type": "task",
+    "target_id": "GW-RB-2a8e2b2b",
+    "from_status": "draft",
+    "to_status": "submitted",
+    "detail": {},
+    "created_at": "2026-12-07T15:10:38.786129+08:00"
+  },
+  {
+    "id": 94,
+    "actor_uid": "1258046614",
+    "actor_name": "李嘉航",
+    "action": "review",
+    "target_type": "task",
+    "target_id": "GW-RB-2a8e2b2b",
+    "from_status": "submitted",
+    "to_status": "approved",
+    "detail": {
+      "note": ""
+    },
+    "created_at": "2026-12-07T15:11:23.908684+08:00"
+  },
+  {
+    "id": 95,
+    "actor_uid": "1258046614",
+    "actor_name": "李嘉航",
+    "action": "risk-review",
+    "target_type": "task",
+    "target_id": "GW-RB-2a8e2b2b",
+    "from_status": "approved",
+    "to_status": "approved",
+    "detail": {
+      "level": "match",
+      "decision": "manual",
+      "manualAmount": 12.5
+    },
+    "created_at": "2026-12-07T15:11:32.475751+08:00"
+  },
+  {
+    "id": 96,
+    "actor_uid": "1258046614",
+    "actor_name": "李嘉航",
+    "action": "reimburse",
+    "target_type": "task",
+    "target_id": "GW-RB-2a8e2b2b",
+    "from_status": "approved",
+    "to_status": "reimbursed",
+    "detail": {},
+    "created_at": "2026-12-07T15:11:35.400934+08:00"
+  },
+  {
+    "id": 97,
+    "actor_uid": "2127044978106638338",
+    "actor_name": "陈俊杰",
+    "action": "create",
+    "target_type": "task",
+    "target_id": "GW-RB-2dcc9b57",
+    "from_status": null,
+    "to_status": "draft",
+    "detail": {
+      "amount": 16.91,
+      "category": "耗材"
+    },
+    "created_at": "2026-12-07T15:12:46.160769+08:00"
+  },
+  {
+    "id": 98,
+    "actor_uid": "2127044978106638338",
+    "actor_name": "陈俊杰",
+    "action": "attach",
+    "target_type": "task",
+    "target_id": "GW-RB-2dcc9b57",
+    "from_status": "draft",
+    "to_status": "draft",
+    "detail": {
+      "name": "mmexport1796627557575.jpg"
+    },
+    "created_at": "2026-12-07T15:12:47.317678+08:00"
+  },
+  {
+    "id": 99,
+    "actor_uid": "2127044978106638338",
+    "actor_name": "陈俊杰",
+    "action": "submit",
+    "target_type": "task",
+    "target_id": "GW-RB-2dcc9b57",
+    "from_status": "draft",
+    "to_status": "submitted",
+    "detail": {},
+    "created_at": "2026-12-07T15:12:47.700042+08:00"
+  },
+  {
+    "id": 100,
+    "actor_uid": "1258046614",
+    "actor_name": "李嘉航",
+    "action": "review",
+    "target_type": "task",
+    "target_id": "GW-RB-2dcc9b57",
+    "from_status": "submitted",
+    "to_status": "approved",
+    "detail": {
+      "note": ""
+    },
+    "created_at": "2026-12-07T15:12:59.777267+08:00"
+  },
+  {
+    "id": 101,
+    "actor_uid": "1258046614",
+    "actor_name": "李嘉航",
+    "action": "reimburse",
+    "target_type": "task",
+    "target_id": "GW-RB-2dcc9b57",
+    "from_status": "approved",
+    "to_status": "reimbursed",
+    "detail": {},
+    "created_at": "2026-12-07T15:13:03.05419+08:00"
+  },
+  {
+    "id": 102,
+    "actor_uid": "2127044978106638338",
+    "actor_name": "陈俊杰",
+    "action": "create",
+    "target_type": "task",
+    "target_id": "GW-RB-56d02824",
+    "from_status": null,
+    "to_status": "draft",
+    "detail": {
+      "amount": 781,
+      "category": "耗材"
+    },
+    "created_at": "2026-12-07T15:14:44.141236+08:00"
+  },
+  {
+    "id": 103,
+    "actor_uid": "2127044978106638338",
+    "actor_name": "陈俊杰",
+    "action": "attach",
+    "target_type": "task",
+    "target_id": "GW-RB-56d02824",
+    "from_status": "draft",
+    "to_status": "draft",
+    "detail": {
+      "name": "Screenshot_20261207_133059.jpg"
+    },
+    "created_at": "2026-12-07T15:14:45.117801+08:00"
+  },
+  {
+    "id": 104,
+    "actor_uid": "2127044978106638338",
+    "actor_name": "陈俊杰",
+    "action": "submit",
+    "target_type": "task",
+    "target_id": "GW-RB-56d02824",
+    "from_status": "draft",
+    "to_status": "submitted",
+    "detail": {},
+    "created_at": "2026-12-07T15:14:45.431182+08:00"
+  },
+  {
+    "id": 105,
+    "actor_uid": "2127044978106638338",
+    "actor_name": "陈俊杰",
+    "action": "cancel",
+    "target_type": "task",
+    "target_id": "GW-RB-56d02824",
+    "from_status": "submitted",
+    "to_status": "cancelled",
+    "detail": {},
+    "created_at": "2026-12-07T15:14:59.421338+08:00"
+  },
+  {
+    "id": 106,
+    "actor_uid": "2127044978106638338",
+    "actor_name": "陈俊杰",
+    "action": "create",
+    "target_type": "task",
+    "target_id": "GW-RB-8cdca42f",
+    "from_status": null,
+    "to_status": "draft",
+    "detail": {
+      "amount": 55,
+      "category": "耗材"
+    },
+    "created_at": "2026-12-07T15:22:12.435586+08:00"
+  },
+  {
+    "id": 107,
+    "actor_uid": "2127044978106638338",
+    "actor_name": "陈俊杰",
+    "action": "submit",
+    "target_type": "task",
+    "target_id": "GW-RB-8cdca42f",
+    "from_status": "draft",
+    "to_status": "submitted",
+    "detail": {},
+    "created_at": "2026-12-07T15:22:12.689336+08:00"
+  },
+  {
+    "id": 108,
+    "actor_uid": "2127044978106638338",
+    "actor_name": "陈俊杰",
+    "action": "cancel",
+    "target_type": "task",
+    "target_id": "GW-RB-8cdca42f",
+    "from_status": "submitted",
+    "to_status": "cancelled",
+    "detail": {},
+    "created_at": "2026-12-07T15:22:27.246491+08:00"
+  },
+  {
+    "id": 109,
+    "actor_uid": "1258046614",
+    "actor_name": "李嘉航",
+    "action": "remove",
+    "target_type": "task",
+    "target_id": "GW-RB-7ffb76f4",
+    "from_status": "submitted",
+    "to_status": null,
+    "detail": {
+      "byAdmin": true
+    },
+    "created_at": "2026-12-07T15:31:28.279463+08:00"
+  },
+  {
+    "id": 110,
+    "actor_uid": "1258046614",
+    "actor_name": "李嘉航",
+    "action": "remove",
+    "target_type": "task",
+    "target_id": "GW-RB-bb9e1861",
+    "from_status": "reimbursed",
+    "to_status": null,
+    "detail": {
+      "byAdmin": true
+    },
+    "created_at": "2026-12-07T15:32:19.438332+08:00"
+  },
+  {
+    "id": 111,
+    "actor_uid": "1258046614",
+    "actor_name": "李嘉航",
+    "action": "remove",
+    "target_type": "task",
+    "target_id": "GW-RB-5f3f4508",
+    "from_status": "reimbursed",
+    "to_status": null,
+    "detail": {
+      "byAdmin": true
+    },
+    "created_at": "2026-12-07T15:32:24.542375+08:00"
+  },
+  {
+    "id": 112,
+    "actor_uid": "1258046614",
+    "actor_name": "李嘉航",
+    "action": "remove",
+    "target_type": "task",
+    "target_id": "GW-RB-e8ad68b7",
+    "from_status": "reimbursed",
+    "to_status": null,
+    "detail": {
+      "byAdmin": true
+    },
+    "created_at": "2026-12-07T15:32:27.570352+08:00"
+  },
+  {
+    "id": 113,
+    "actor_uid": "1258046614",
+    "actor_name": "李嘉航",
+    "action": "remove",
+    "target_type": "task",
+    "target_id": "GW-RB-2a8e2b2b",
+    "from_status": "reimbursed",
+    "to_status": null,
+    "detail": {
+      "byAdmin": true
+    },
+    "created_at": "2026-12-07T15:32:30.912525+08:00"
+  },
+  {
+    "id": 114,
+    "actor_uid": "1258046614",
+    "actor_name": "李嘉航",
+    "action": "remove",
+    "target_type": "task",
+    "target_id": "GW-RB-2dcc9b57",
+    "from_status": "reimbursed",
+    "to_status": null,
+    "detail": {
+      "byAdmin": true
+    },
+    "created_at": "2026-12-07T15:32:33.809888+08:00"
+  },
+  {
+    "id": 117,
+    "actor_uid": "2127044978106638338",
+    "actor_name": "陈俊杰",
+    "action": "submit",
+    "target_type": "task",
+    "target_id": "GW-RB-af1b9596",
+    "from_status": "draft",
+    "to_status": "submitted",
+    "detail": {},
+    "created_at": "2026-12-07T15:33:55.348576+08:00"
+  },
+  {
+    "id": 115,
+    "actor_uid": "2127044978106638338",
+    "actor_name": "陈俊杰",
+    "action": "create",
+    "target_type": "task",
+    "target_id": "GW-RB-af1b9596",
+    "from_status": null,
+    "to_status": "draft",
+    "detail": {
+      "amount": 16.91,
+      "category": "耗材"
+    },
+    "created_at": "2026-12-07T15:33:53.859582+08:00"
+  },
+  {
+    "id": 118,
+    "actor_uid": "1258046614",
+    "actor_name": "李嘉航",
+    "action": "review",
+    "target_type": "task",
+    "target_id": "GW-RB-af1b9596",
+    "from_status": "submitted",
+    "to_status": "approved",
+    "detail": {
+      "note": ""
+    },
+    "created_at": "2026-12-07T15:34:44.287779+08:00"
+  },
+  {
+    "id": 116,
+    "actor_uid": "2127044978106638338",
+    "actor_name": "陈俊杰",
+    "action": "attach",
+    "target_type": "task",
+    "target_id": "GW-RB-af1b9596",
+    "from_status": "draft",
+    "to_status": "draft",
+    "detail": {
+      "name": "mmexport1796627557575.jpg"
+    },
+    "created_at": "2026-12-07T15:33:54.944081+08:00"
+  },
+  {
+    "id": 119,
+    "actor_uid": "1258046614",
+    "actor_name": "李嘉航",
+    "action": "remove",
+    "target_type": "task",
+    "target_id": "GW-RB-af1b9596",
+    "from_status": "approved",
+    "to_status": null,
+    "detail": {
+      "byAdmin": true
+    },
+    "created_at": "2026-12-07T15:45:18.388492+08:00"
+  },
+  {
+    "id": 120,
+    "actor_uid": "2127044978106638338",
+    "actor_name": "陈俊杰",
+    "action": "create",
+    "target_type": "task",
+    "target_id": "GW-RB-b589baeb",
+    "from_status": null,
+    "to_status": "draft",
+    "detail": {
+      "amount": 16.91,
+      "category": "耗材"
+    },
+    "created_at": "2026-12-07T15:45:42.046858+08:00"
+  },
+  {
+    "id": 121,
+    "actor_uid": "2127044978106638338",
+    "actor_name": "陈俊杰",
+    "action": "attach",
+    "target_type": "task",
+    "target_id": "GW-RB-b589baeb",
+    "from_status": "draft",
+    "to_status": "draft",
+    "detail": {
+      "name": "mmexport1796627557575.jpg"
+    },
+    "created_at": "2026-12-07T15:45:43.248918+08:00"
+  },
+  {
+    "id": 122,
+    "actor_uid": "2127044978106638338",
+    "actor_name": "陈俊杰",
+    "action": "submit",
+    "target_type": "task",
+    "target_id": "GW-RB-b589baeb",
+    "from_status": "draft",
+    "to_status": "submitted",
+    "detail": {},
+    "created_at": "2026-12-07T15:45:43.521523+08:00"
+  },
+  {
+    "id": 123,
+    "actor_uid": "2127044978106638338",
+    "actor_name": "陈俊杰",
+    "action": "risk-check",
+    "target_type": "task",
+    "target_id": "GW-RB-b589baeb",
+    "from_status": "submitted",
+    "to_status": "submitted",
+    "detail": {
+      "diff": 7982.09,
+      "level": "risk",
+      "amount": 7999,
+      "reason": "识别合计 ¥7999.00，与申报相差 ¥7982.09"
+    },
+    "created_at": "2026-12-07T15:46:06.317621+08:00"
+  },
+  {
+    "id": 124,
+    "actor_uid": "ganwenkang0001",
+    "actor_name": "甘文康",
+    "action": "create",
+    "target_type": "task",
+    "target_id": "GW-RB-0423684b",
+    "from_status": null,
+    "to_status": "draft",
+    "detail": {
+      "amount": 781,
+      "category": "配件"
+    },
+    "created_at": "2026-12-07T15:47:49.928949+08:00"
+  },
+  {
+    "id": 125,
+    "actor_uid": "ganwenkang0001",
+    "actor_name": "甘文康",
+    "action": "attach",
+    "target_type": "task",
+    "target_id": "GW-RB-0423684b",
+    "from_status": "draft",
+    "to_status": "draft",
+    "detail": {
+      "name": "Screenshot_20261207_133059.jpg"
+    },
+    "created_at": "2026-12-07T15:47:51.084807+08:00"
+  },
+  {
+    "id": 126,
+    "actor_uid": "ganwenkang0001",
+    "actor_name": "甘文康",
+    "action": "submit",
+    "target_type": "task",
+    "target_id": "GW-RB-0423684b",
+    "from_status": "draft",
+    "to_status": "submitted",
+    "detail": {},
+    "created_at": "2026-12-07T15:47:51.455988+08:00"
+  },
+  {
+    "id": 127,
+    "actor_uid": "ganwenkang0001",
+    "actor_name": "甘文康",
+    "action": "risk-check",
+    "target_type": "task",
+    "target_id": "GW-RB-0423684b",
+    "from_status": "submitted",
+    "to_status": "submitted",
+    "detail": {
+      "diff": 0,
+      "level": "match",
+      "amount": 781,
+      "reason": "附件识别金额与申报一致"
+    },
+    "created_at": "2026-12-07T15:47:54.437286+08:00"
+  },
+  {
+    "id": 128,
+    "actor_uid": "2127044894258188290",
+    "actor_name": "刘阳",
+    "action": "create",
+    "target_type": "task",
+    "target_id": "GW-RB-16694380",
+    "from_status": null,
+    "to_status": "draft",
+    "detail": {
+      "amount": 12.5,
+      "category": "配件"
+    },
+    "created_at": "2026-12-07T15:50:08.929928+08:00"
+  },
+  {
+    "id": 129,
+    "actor_uid": "2127044894258188290",
+    "actor_name": "刘阳",
+    "action": "attach",
+    "target_type": "task",
+    "target_id": "GW-RB-16694380",
+    "from_status": "draft",
+    "to_status": "draft",
+    "detail": {
+      "name": "mmexport1796627428660.jpg"
+    },
+    "created_at": "2026-12-07T15:50:10.213797+08:00"
+  },
+  {
+    "id": 130,
+    "actor_uid": "2127044894258188290",
+    "actor_name": "刘阳",
+    "action": "submit",
+    "target_type": "task",
+    "target_id": "GW-RB-16694380",
+    "from_status": "draft",
+    "to_status": "submitted",
+    "detail": {},
+    "created_at": "2026-12-07T15:50:10.467435+08:00"
+  },
+  {
+    "id": 131,
+    "actor_uid": "2127044894258188290",
+    "actor_name": "刘阳",
+    "action": "risk-check",
+    "target_type": "task",
+    "target_id": "GW-RB-16694380",
+    "from_status": "submitted",
+    "to_status": "submitted",
+    "detail": {
+      "diff": 0,
+      "level": "match",
+      "amount": 12.5,
+      "reason": "附件识别金额与申报一致"
+    },
+    "created_at": "2026-12-07T15:50:18.110903+08:00"
+  },
+  {
+    "id": 132,
+    "actor_uid": "1258046614",
+    "actor_name": "李嘉航",
+    "action": "remove",
+    "target_type": "task",
+    "target_id": "GW-RB-b589baeb",
+    "from_status": "submitted",
+    "to_status": null,
+    "detail": {
+      "byAdmin": true
+    },
+    "created_at": "2026-12-07T16:03:46.86525+08:00"
+  },
+  {
+    "id": 133,
+    "actor_uid": "1258046614",
+    "actor_name": "李嘉航",
+    "action": "remove",
+    "target_type": "task",
+    "target_id": "GW-RB-0423684b",
+    "from_status": "submitted",
+    "to_status": null,
+    "detail": {
+      "byAdmin": true
+    },
+    "created_at": "2026-12-07T16:03:49.018553+08:00"
+  },
+  {
+    "id": 134,
+    "actor_uid": "1258046614",
+    "actor_name": "李嘉航",
+    "action": "remove",
+    "target_type": "task",
+    "target_id": "GW-RB-16694380",
+    "from_status": "submitted",
+    "to_status": null,
+    "detail": {
+      "byAdmin": true
+    },
+    "created_at": "2026-12-07T16:03:51.916951+08:00"
+  },
+  {
+    "id": 135,
+    "actor_uid": "2127044894258188290",
+    "actor_name": "刘阳",
+    "action": "create",
+    "target_type": "task",
+    "target_id": "GW-RB-083740f6",
+    "from_status": null,
+    "to_status": "draft",
+    "detail": {
+      "amount": 16.91,
+      "category": "配件"
+    },
+    "created_at": "2026-12-07T16:04:38.244651+08:00"
+  },
+  {
+    "id": 136,
+    "actor_uid": "2127044894258188290",
+    "actor_name": "刘阳",
+    "action": "attach",
+    "target_type": "task",
+    "target_id": "GW-RB-083740f6",
+    "from_status": "draft",
+    "to_status": "draft",
+    "detail": {
+      "name": "mmexport1796627557575.jpg"
+    },
+    "created_at": "2026-12-07T16:04:39.708776+08:00"
+  },
+  {
+    "id": 137,
+    "actor_uid": "2127044894258188290",
+    "actor_name": "刘阳",
+    "action": "submit",
+    "target_type": "task",
+    "target_id": "GW-RB-083740f6",
+    "from_status": "draft",
+    "to_status": "submitted",
+    "detail": {},
+    "created_at": "2026-12-07T16:04:40.080003+08:00"
+  },
+  {
+    "id": 138,
+    "actor_uid": "2127044894258188290",
+    "actor_name": "刘阳",
+    "action": "risk-check",
+    "target_type": "task",
+    "target_id": "GW-RB-083740f6",
+    "from_status": "submitted",
+    "to_status": "submitted",
+    "detail": {
+      "diff": 0,
+      "level": "match",
+      "amount": 16.91,
+      "reason": "附件识别金额与申报一致"
+    },
+    "created_at": "2026-12-07T16:04:50.408265+08:00"
+  },
+  {
+    "id": 139,
+    "actor_uid": "ganwenkang0001",
+    "actor_name": "甘文康",
+    "action": "create",
+    "target_type": "task",
+    "target_id": "GW-RB-4a3d94bf",
+    "from_status": null,
+    "to_status": "draft",
+    "detail": {
+      "amount": 781,
+      "category": "配件"
+    },
+    "created_at": "2026-12-07T16:05:34.704783+08:00"
+  },
+  {
+    "id": 140,
+    "actor_uid": "ganwenkang0001",
+    "actor_name": "甘文康",
+    "action": "attach",
+    "target_type": "task",
+    "target_id": "GW-RB-4a3d94bf",
+    "from_status": "draft",
+    "to_status": "draft",
+    "detail": {
+      "name": "Screenshot_20261207_133059.jpg"
+    },
+    "created_at": "2026-12-07T16:05:35.681729+08:00"
+  },
+  {
+    "id": 141,
+    "actor_uid": "ganwenkang0001",
+    "actor_name": "甘文康",
+    "action": "submit",
+    "target_type": "task",
+    "target_id": "GW-RB-4a3d94bf",
+    "from_status": "draft",
+    "to_status": "submitted",
+    "detail": {},
+    "created_at": "2026-12-07T16:05:36.216391+08:00"
+  },
+  {
+    "id": 142,
+    "actor_uid": "ganwenkang0001",
+    "actor_name": "甘文康",
+    "action": "risk-check",
+    "target_type": "task",
+    "target_id": "GW-RB-4a3d94bf",
+    "from_status": "submitted",
+    "to_status": "submitted",
+    "detail": {
+      "diff": 0,
+      "level": "match",
+      "amount": 781,
+      "reason": "附件识别金额与申报一致"
+    },
+    "created_at": "2026-12-07T16:05:39.146526+08:00"
+  },
+  {
+    "id": 143,
+    "actor_uid": "1258046614",
+    "actor_name": "李嘉航",
+    "action": "risk-review",
+    "target_type": "task",
+    "target_id": "GW-RB-083740f6",
+    "from_status": "submitted",
+    "to_status": "submitted",
+    "detail": {
+      "decision": "confirm"
+    },
+    "created_at": "2026-12-07T16:06:02.557237+08:00"
+  },
+  {
+    "id": 144,
+    "actor_uid": "1258046614",
+    "actor_name": "李嘉航",
+    "action": "risk-review",
+    "target_type": "task",
+    "target_id": "GW-RB-4a3d94bf",
+    "from_status": "submitted",
+    "to_status": "submitted",
+    "detail": {
+      "decision": "confirm"
+    },
+    "created_at": "2026-12-07T16:06:06.584806+08:00"
+  },
+  {
+    "id": 145,
+    "actor_uid": "1258046614",
+    "actor_name": "李嘉航",
+    "action": "review",
+    "target_type": "task",
+    "target_id": "GW-RB-4a3d94bf",
+    "from_status": "submitted",
+    "to_status": "approved",
+    "detail": {
+      "note": ""
+    },
+    "created_at": "2026-12-07T16:06:17.916652+08:00"
+  },
+  {
+    "id": 146,
+    "actor_uid": "1258046614",
+    "actor_name": "李嘉航",
+    "action": "review",
+    "target_type": "task",
+    "target_id": "GW-RB-083740f6",
+    "from_status": "submitted",
+    "to_status": "approved",
+    "detail": {
+      "note": ""
+    },
+    "created_at": "2026-12-07T16:06:18.153387+08:00"
+  },
+  {
+    "id": 147,
+    "actor_uid": "1258046614",
+    "actor_name": "李嘉航",
+    "action": "reimburse",
+    "target_type": "task",
+    "target_id": "GW-RB-4a3d94bf",
+    "from_status": "approved",
+    "to_status": "reimbursed",
+    "detail": {},
+    "created_at": "2026-12-07T16:06:21.453241+08:00"
+  },
+  {
+    "id": 148,
+    "actor_uid": "1258046614",
+    "actor_name": "李嘉航",
+    "action": "reimburse",
+    "target_type": "task",
+    "target_id": "GW-RB-083740f6",
+    "from_status": "approved",
+    "to_status": "reimbursed",
+    "detail": {},
+    "created_at": "2026-12-07T16:06:21.699933+08:00"
+  },
+  {
+    "id": 149,
+    "actor_uid": "1258046614",
+    "actor_name": "李嘉航",
+    "action": "remove",
+    "target_type": "task",
+    "target_id": "GW-RB-083740f6",
+    "from_status": "reimbursed",
+    "to_status": null,
+    "detail": {
+      "byAdmin": true
+    },
+    "created_at": "2026-12-07T16:07:13.566175+08:00"
+  },
+  {
+    "id": 150,
+    "actor_uid": "1258046614",
+    "actor_name": "李嘉航",
+    "action": "remove",
+    "target_type": "task",
+    "target_id": "GW-RB-4a3d94bf",
+    "from_status": "reimbursed",
+    "to_status": null,
+    "detail": {
+      "byAdmin": true
+    },
+    "created_at": "2026-12-07T16:07:17.801863+08:00"
+  }
+]
