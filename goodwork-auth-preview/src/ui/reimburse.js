@@ -10,7 +10,7 @@ import {
 } from '../core/reimburseConfig.js?v=20261205v1';
 import { CloudSync } from '../core/cloudSync.js?v=20261125v935';
 import { runChecks, loadLogs, saveLog, downloadLog, todayKey } from '../core/selfcheck.js?v=20261128v1';
-import { checkTaskAttachments, isImageAttachment } from '../core/receiptOcr.js?v=20261205v1';
+import { checkTaskAttachments, isImageAttachment } from '../core/receiptOcr.js?v=20261207v5';
 
 // 历史遗留的内置示例任务（GW-RB-SAMPLE-*），一律过滤不再展示/同步
 function isSampleTask(t) {

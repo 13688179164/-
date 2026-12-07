@@ -19,7 +19,7 @@ SCHEMA = str(Path(ROOT).parent / 'cloudbase-staging/schema.sql')
 BASE_SCHEMA = str(Path(ROOT).parent / 'cloudbase-staging/base-schema.sql')
 
 # 发布后手动更新这两个部署 ID
-PROD_DEP = 'dep_6b1662b50fed5bafad6a987e'
+PROD_DEP = 'dep_6b1666db17724472696682bb'
 PREVIEW_DEP = 'dep_6b0b0483a98b2da956ad9321'
 
 # 从 boot.js 读取 BUILD，避免版本号写死
@@ -458,6 +458,17 @@ code_map = f'''# GOODWORK 代码地图（CODE_MAP）
   - `runRiskCheck()` 的 `getBlob` 先读本机 ID，未命中时用附件元数据 `ensureAttachmentBlob()` 走云端下载并缓存。
   - `saveDrawer()` 不再在 `pushNow()` 后重复调用 `syncTaskAttachments()`；附件上传已由 `pushNow()` 内的 `uploadTaskAttachments()` 完成，重复调用会产生重复附件记录。
 - 验收：本地模拟服务端附件 ID 且本机无缓存，OCR 自动下载并识别 ¥5,600.00，风险等级 `match`，`saveRiskCheck` 收到 `recognized` 明细；生产 v22.4 / APK v1.0.11。
+
+## 6.13 支付截图金额识别优化（v22.5 起）
+
+- 样本：货拉拉支付详情截图，页面大号为 `-16.91`，另有 `招商银行信用卡(7999)`、交易单号、商户单号、时间等干扰数字。
+- 旧问题：`7999` 所在行含“支付”被当作好词，且行高评分不低，`hero` 选中 7999；P6/P11 两次分页只按“是否为空”回退，可能永久采用错误结果。
+- 新规则：
+  - `amountsIn()`：拒绝括号内纯整数、卡号/尾号/单号后的数字、日期时间数字、超过 8 位的长数字；只有带货币符号或“合计/实付/支付”等语义时才允许无小数点整数。
+  - `scoreLine()`：新增 `META_WORDS` 重罚；独立成行金额 +5、两位小数再 +2；卡号括号行再 -6。
+  - `extractAmount()`：支付成功/转账优先取独立大号金额行；`hero` 需达到最低分；所有返回值带 `quality`，收据/实付/独立金额优先级更高。
+  - `recognizeBlob()`：PSM6 与 PSM11 都有结果时按 `quality` 取更高者，不再只判断 `amount == null`。
+- 验收：样本图片输出 16.91；合成“仅卡号行”用例输出未识别；收据合计/电商实付款用例保持正确。
 - 日期字段加宽到 176px、输入框 100% 居中，避免中文日期溢出。
 - 账号 chip 去重，解决右上角出现两个账号。
 
@@ -500,6 +511,7 @@ code_map = f'''# GOODWORK 代码地图（CODE_MAP）
 | 撤销申请后立即移除（v22.2） | 本文件 6.10、CODE_STATE 4.9 |
 | 报销卡片附件可预览（v22.3） | 本文件 6.11、CODE_STATE 4.10 |
 | 提交后附件金额核对修复（v22.4） | 本文件 6.12、CODE_STATE 4.11 |
+| 支付截图金额识别优化（v22.5） | 本文件 6.13、CODE_STATE 4.12 |
 '''
 
 # ---------------- CODE_STATE ----------------
@@ -531,7 +543,7 @@ state = f'''# GOODWORK 代码状态快照（CODE_STATE）
 | 预览环境 | ready-puma-d4gmuy5yeca0a8f3c |
 | 云函数 | `api` · Node.js 18.15 · 256MB · 20s |
 | 存储桶 | `tasks` |
-| 安卓安装包 | `/workspace/GOODWORK-Android-v1.0.11.apk`（包名 cn.goodwork.finance · versionCode 12 · 资源内置，非薄壳，含 OCR 模型） |
+| 安卓安装包 | `/workspace/GOODWORK-Android-v1.0.12.apk`（包名 cn.goodwork.finance · versionCode 13 · 资源内置，非薄壳，含 OCR 模型） |
 | 安卓下载地址 | https://37l9gib3n8sziipttw9.traesite.cn/download/GOODWORK.apk |
 | 安卓构建工程 | `/workspace/goodwork-apk`（Capacitor 7；`build-apk.sh` 一键出包） |
 | 安卓签名证书 | `/workspace/GOODWORK-release.jks`（alias `goodwork`，密码由管理员单独保管） |
@@ -631,6 +643,17 @@ state = f'''# GOODWORK 代码状态快照（CODE_STATE）
   - `runRiskCheck()` 的 `getBlob()` 增加回退：本机 ID 找不到时，按服务端附件 `cloudFileId` 调 `ensureAttachmentBlob()` 下载并缓存后再识别。
   - 移除 `saveDrawer()` 里重复的 `syncTaskAttachments()` 调用，避免同一附件被登记两次。
 - 验证：模拟“服务端附件 ID + 本机无缓存”，OCR 自动云端下载并识别出 ¥5,600.00，等级 `match`，`saveRiskCheck` 正常收到识别明细。
+
+## 4.12 支付截图金额识别优化（v22.5 起）
+
+- 问题样本：货拉拉支付详情页，实际金额 `-16.91`，旧规则误取银行卡尾号 `7999`。
+- 规则优化（`receiptOcr.js`）：
+  - 新增 `META_WORDS`（支付方式/银行卡/信用卡/储蓄卡/收款机构/交易单号/商户单号/时间等），命中整行重罚，避免把元信息数字当金额。
+  - `amountsIn()` 排除：括号内 3-4 位纯整数（尾号）、卡号/尾号/单号后数字、日期时间数字、超过 8 位数字（订单号/交易号/手机号）。
+  - `scoreLine()` 对独立成行的金额（如 `-16.91`）加分，两位小数额外加分；对带卡号/单号的元信息行扣分。
+  - 支付成功/转账场景优先选择“独立大号金额行”，其次才是带标签的高分行；低于可信阈值的 fallback 不返回金额。
+  - `recognizeBlob()` 对 PSM6 / PSM11 两次结果按 `quality` 择优，避免一次分页把卡号尾号当金额。
+- 验证：用户提供的货拉拉截图识别为 ¥16.91；规则单测中“仅 7999 卡号行”返回未识别、“-16.91 独立行”返回 16.91；生产 v22.5 / APK v1.0.12。
 
 ## 5. 已知代码限制
 

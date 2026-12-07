@@ -7,6 +7,7 @@
 const VENDOR = new URL('../../vendor/tesseract/', import.meta.url);
 
 const BAD_WORDS = ['余额', '优惠', '红包', '积分', '订单号', '交易号', '单号', '时间', '尾号', '手机号', '卡号', '数量', '共', '节省', '能量', '返', '券', '活动', '领取', '推荐'];
+const META_WORDS = ['支付方式', '付款方式', '银行卡', '信用卡', '储蓄卡', '收款机构', '交易单号', '商户单号', '订单号', '支付时间', '当前状态', '尾号', '卡号', '手机号', '单号', '时间'];
 const GOOD_WORDS = ['合计', '总计', '实付', '实收', '应收', '小写', '支付', '付款', '转账', '金额', '¥', '￥', '元'];
 const NUM_RE = /-?\d[\d,]*(?:\.\d{1,2})?/g;
 
@@ -61,6 +62,19 @@ function amountsIn(text) {
     const raw = m[0];
     const val = Math.abs(parseFloat(raw.replace(/,/g, '')));
     if (!Number.isFinite(val) || val < 0.01 || val > 100000) continue;
+    const digits = raw.replace(/\D/g, '').length;
+    if (digits > 8) continue; // 订单号/交易号/手机号/长编号
+    const start = m.index;
+    const end = start + raw.length;
+    const before = text.slice(Math.max(0, start - 12), start);
+    const after = text.slice(end, end + 6);
+    // 括号内的纯整数：银行卡尾号、编号，例如 “信用卡(7999)”
+    if (!raw.includes('.') && /[（(]\s*$/.test(before) && /^\s*[)）]/.test(after)) continue;
+    // 日期/时间字段中的数字
+    if (/^\s*(年|月|日|时|分|秒|:|：)/.test(after)) continue;
+    if (/(年|月|日|时|分|秒)\s*$/.test(before)) continue;
+    // 卡号/尾号/单号等元信息后面的数字
+    if (!raw.includes('.') && /(尾号|卡号|手机号|单号|编号|信用卡|储蓄卡|银行卡)[^\d]{0,4}$/.test(before)) continue;
     if (!raw.includes('.')) {
       if (!(currency || good)) continue;
       if (val >= 1990 && val <= 2100) continue;
@@ -79,7 +93,14 @@ function scoreLine(line, maxH) {
   if (/[¥￥]/.test(line.text)) score += 3;
   if (GOOD_WORDS.some((w) => norm.includes(w))) score += 2;
   if (BAD_WORDS.some((w) => norm.includes(w))) score -= 6;
-  return { val: Math.max(...vals), score };
+  if (META_WORDS.some((w) => norm.includes(w))) score -= 8;
+  if (/[（(]\s*\d{3,4}\s*[)）]/.test(line.text)) score -= 6;
+  const standalone = norm.replace(/[¥￥,]/g, '').match(/^[-−–—]?\d{1,6}(?:\.\d{1,2})?$/);
+  if (standalone) {
+    score += 5;
+    if (/\.\d{2}$/.test(standalone[0])) score += 2;
+  }
+  return { val: Math.max(...vals), score, standalone: !!standalone, height: line.h };
 }
 
 export function extractAmount(lines, allLines) {
@@ -87,6 +108,10 @@ export function extractAmount(lines, allLines) {
   const maxH = Math.max(...lines.map((l) => l.h), 1);
   const scored = lines.map((l) => scoreLine(l, maxH)).filter(Boolean).sort((a, b) => b.score - a.score);
   const hero = scored[0] || null;
+  // 独立成行的大号金额（支付详情页常见），优先于带标签的普通行
+  const standalone = scored
+    .filter((s) => s.standalone)
+    .sort((a, b) => b.height - a.height || b.score - a.score)[0] || null;
 
   // 电商订单：实付款优先；先用后付且实付款为 0 时取应付总额
   if (['先用后付', '下单成功', '实付款', '实付价', '商品总价'].some((k) => textAll.includes(k))) {
@@ -96,7 +121,7 @@ export function extractAmount(lines, allLines) {
         const m = norm.match(/实付款[^\d\-]{0,8}(-?\d[\d,]*(?:\.\d{1,2})?)/);
         if (m) {
           const v = Math.abs(parseFloat(m[1].replace(/,/g, '')));
-          if (v > 0) return { amount: v, reason: 'ecommerce:实付款' };
+          if (v > 0) return { amount: v, reason: 'ecommerce:实付款', quality: 80 };
         }
       }
     }
@@ -104,19 +129,30 @@ export function extractAmount(lines, allLines) {
       for (const line of allLines) {
         if (line.text.replace(/\s/g, '').includes(key)) {
           const vals = amountsIn(line.text).filter((v) => v > 0);
-          if (vals.length) return { amount: vals[0], reason: `ecommerce:${key}` };
+          if (vals.length) return { amount: vals[0], reason: `ecommerce:${key}`, quality: 70 };
         }
       }
     }
-    return { amount: null, reason: 'ecommerce:unrecognized' };
+    return { amount: null, reason: 'ecommerce:unrecognized', quality: 0 };
   }
 
-  // 支付成功 / 转账
+  // 支付成功 / 转账：优先独立金额行，其次才用带标签的高分行
   if (textAll.includes('支付成功') || textAll.includes('转账')) {
-    if (hero) {
-      return { amount: hero.val, reason: textAll.includes('支付成功') ? 'pay-success:hero' : 'transfer:hero' };
+    if (standalone) {
+      return {
+        amount: standalone.val,
+        reason: textAll.includes('支付成功') ? 'pay-success:standalone' : 'transfer:standalone',
+        quality: 100 + Math.min(10, (standalone.height / Math.max(1, maxH)) * 10),
+      };
     }
-    return { amount: null, reason: 'pay:unrecognized' };
+    if (hero && hero.score >= 2) {
+      return {
+        amount: hero.val,
+        reason: textAll.includes('支付成功') ? 'pay-success:hero' : 'transfer:hero',
+        quality: 40 + hero.score,
+      };
+    }
+    return { amount: null, reason: 'pay:unrecognized', quality: 0 };
   }
 
   // 打车/订单列表
@@ -124,7 +160,7 @@ export function extractAmount(lines, allLines) {
     for (const line of allLines) {
       if (line.text.replace(/\s/g, '').includes('合计')) {
         const vals = amountsIn(line.text);
-        if (vals.length) return { amount: vals[0], reason: 'list:total-line' };
+        if (vals.length) return { amount: vals[0], reason: 'list:total-line', quality: 75 };
       }
     }
     const doneTops = allLines.filter((l) => l.text.replace(/\s/g, '').includes('已完成')).map((l) => l.top);
@@ -136,7 +172,7 @@ export function extractAmount(lines, allLines) {
         }
       }
     }
-    if (picked.length) return { amount: picked.reduce((a, b) => a + b, 0), reason: 'list:sum-completed' };
+    if (picked.length) return { amount: picked.reduce((a, b) => a + b, 0), reason: 'list:sum-completed', quality: 60 };
   }
 
   // 账单/收据
@@ -144,15 +180,15 @@ export function extractAmount(lines, allLines) {
     for (const line of allLines) {
       if (line.text.replace(/\s/g, '').includes(key)) {
         const vals = amountsIn(line.text);
-        if (vals.length) return { amount: vals[0], reason: `receipt:${key}` };
+        if (vals.length) return { amount: vals[0], reason: `receipt:${key}`, quality: 80 };
       }
     }
   }
 
   const known = ['支付', '账单', '订单', '收据', '合计', '实付', '转账', '商品', '已完成', '元'].some((k) => textAll.includes(k));
-  if (hero && known) return { amount: hero.val, reason: 'fallback:hero' };
+  if (hero && known && hero.score >= 2) return { amount: hero.val, reason: 'fallback:hero', quality: 40 + hero.score };
   // 生产规则：没有金额语义线索时不回填，按“未识别”交人工补录
-  return { amount: null, reason: 'unrecognized' };
+  return { amount: null, reason: 'unrecognized', quality: 0 };
 }
 
 export function assessRisk({ declared, recognizedTotal, recognizedCount, unrecognizedCount, hasTransfer }) {
@@ -337,7 +373,11 @@ async function recognizeBlob(blob, onProgress) {
       const first = extractAmount(primary.lines, all);
       const alt = extractAmount(secondary.lines, all);
       let picked = first;
-      if (picked.amount == null && alt.amount != null && !/^(fallback|unrecognized)/.test(alt.reason)) {
+      const firstQ = first.quality || 0;
+      const altQ = alt.quality || 0;
+      // 两次分页结果都有金额时，选质量更高的一次：
+      // 独立大号金额 > 带“合计/实付”标签 > 普通 fallback，避免把卡号尾号当成金额。
+      if (alt.amount != null && (picked.amount == null || altQ > firstQ)) {
         picked = alt;
       }
       return {

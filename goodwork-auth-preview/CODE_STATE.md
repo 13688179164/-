@@ -1,6 +1,6 @@
 # GOODWORK 代码状态快照（CODE_STATE）
 
-> 快照日期：2026-12-07 · 系统版本：**v22.4** · 构建：`BUILD = 'v22.4'`
+> 快照日期：2026-12-07 · 系统版本：**v22.5** · 构建：`BUILD = 'v22.5'`
 > 用途：判断“文档/索引”是否与当前代码一致；发现漂移时先更新本文件，再改业务代码。
 
 ## 1. 当前部署
@@ -8,14 +8,14 @@
 | 项目 | 值 |
 |---|---|
 | 生产站点 | https://37l9gib3n8sziipttw9.traesite.cn |
-| 生产部署 ID | `dep_6b1662b50fed5bafad6a987e` |
+| 生产部署 ID | `dep_6b1666db17724472696682bb` |
 | 预览站点 | https://37m3azrfslbooai6pa4.traesite.cn |
 | 预览部署 ID | `dep_6b0b0483a98b2da956ad9321` |
 | 生产环境 | attractive-starfish-d0bp2e865971（上海） |
 | 预览环境 | ready-puma-d4gmuy5yeca0a8f3c |
 | 云函数 | `api` · Node.js 18.15 · 256MB · 20s |
 | 存储桶 | `tasks` |
-| 安卓安装包 | `/workspace/GOODWORK-Android-v1.0.11.apk`（包名 cn.goodwork.finance · versionCode 12 · 资源内置，非薄壳，含 OCR 模型） |
+| 安卓安装包 | `/workspace/GOODWORK-Android-v1.0.12.apk`（包名 cn.goodwork.finance · versionCode 13 · 资源内置，非薄壳，含 OCR 模型） |
 | 安卓下载地址 | https://37l9gib3n8sziipttw9.traesite.cn/download/GOODWORK.apk |
 | 安卓构建工程 | `/workspace/goodwork-apk`（Capacitor 7；`build-apk.sh` 一键出包） |
 | 安卓签名证书 | `/workspace/GOODWORK-release.jks`（alias `goodwork`，密码由管理员单独保管） |
@@ -24,18 +24,18 @@
 
 | 文件 | 行数 | SHA-256（前 16 位） |
 |---|---|---|
-| index.html | 215 | `817c588a1d63934c` |
-| src/auth/boot.js | 162 | `2e0d2fc4c22ba3d7` |
-| src/main.js | 746 | `be7ff6f093e6fec3` |
-| src/ui/reimburse.js | 5799 | `a70d2610a647febb` |
+| index.html | 215 | `8a3c6b3a6098077d` |
+| src/auth/boot.js | 162 | `77e3d884aeab1397` |
+| src/main.js | 746 | `b74a24bff894984a` |
+| src/ui/reimburse.js | 5799 | `22e40c46a14bae25` |
 | src/core/authCloudSync.js | 576 | `53753da8bb02b6d1` |
-| src/core/receiptOcr.js | 406 | `d9d270fb89447f24` |
+| src/core/receiptOcr.js | 446 | `4e51996ca1868ca1` |
 | src/core/selfcheck.js | 234 | `28bfbb9946a70706` |
 | src/core/env.js | 23 | `5c294d19cd801d2c` |
 | src/core/reimburseConfig.js | 243 | `1ce0bf0fbad691c9` |
 | src/core/pwa.js | 341 | `00706f1fb7992e37` |
 | src/core/env.js | 23 | `5c294d19cd801d2c` |
-| sw.js | 114 | `5a3ec55828832c5e` |
+| sw.js | 114 | `207225ff0a764177` |
 | manifest.json | 37 | `0e2798bb73693395` |
 | cloudbase-staging/functions/api/index.js | 524 | `e80df6db45421d36` |
 | cloudbase-staging/schema.sql | 65 | `29e4a8aea9a77660` |
@@ -48,13 +48,13 @@
 
 | 位置 | 当前值 |
 |---|---|
-| `index.html` → `boot.js` | `?v=20261207v4` |
-| `boot.js` → `main.js` | `?v=20261207v4` |
-| `main.js` → `reimburse.js` | `?v=20261207v4` |
-| `reimburse.js` → `receiptOcr.js` | `?v=20261205v1` |
-| `boot.js` 的 `BUILD` | `v22.4` |
+| `index.html` → `boot.js` | `?v=20261207v5` |
+| `boot.js` → `main.js` | `?v=20261207v5` |
+| `main.js` → `reimburse.js` | `?v=20261207v5` |
+| `reimburse.js` → `receiptOcr.js` | `?v=20261207v5` |
+| `boot.js` 的 `BUILD` | `v22.5` |
 | `index.html` → `pwa.js` | `?v=20261129v4` |
-| `sw.js` 的 `CACHE` | `gw-shell-v22-4-20261207d` |
+| `sw.js` 的 `CACHE` | `gw-shell-v22-5-20261207e` |
 
 发布新版本时，这五处必须一起改，否则浏览器会混合加载新旧模块。
 
@@ -131,6 +131,17 @@
   - `runRiskCheck()` 的 `getBlob()` 增加回退：本机 ID 找不到时，按服务端附件 `cloudFileId` 调 `ensureAttachmentBlob()` 下载并缓存后再识别。
   - 移除 `saveDrawer()` 里重复的 `syncTaskAttachments()` 调用，避免同一附件被登记两次。
 - 验证：模拟“服务端附件 ID + 本机无缓存”，OCR 自动云端下载并识别出 ¥5,600.00，等级 `match`，`saveRiskCheck` 正常收到识别明细。
+
+## 4.12 支付截图金额识别优化（v22.5 起）
+
+- 问题样本：货拉拉支付详情页，实际金额 `-16.91`，旧规则误取银行卡尾号 `7999`。
+- 规则优化（`receiptOcr.js`）：
+  - 新增 `META_WORDS`（支付方式/银行卡/信用卡/储蓄卡/收款机构/交易单号/商户单号/时间等），命中整行重罚，避免把元信息数字当金额。
+  - `amountsIn()` 排除：括号内 3-4 位纯整数（尾号）、卡号/尾号/单号后数字、日期时间数字、超过 8 位数字（订单号/交易号/手机号）。
+  - `scoreLine()` 对独立成行的金额（如 `-16.91`）加分，两位小数额外加分；对带卡号/单号的元信息行扣分。
+  - 支付成功/转账场景优先选择“独立大号金额行”，其次才是带标签的高分行；低于可信阈值的 fallback 不返回金额。
+  - `recognizeBlob()` 对 PSM6 / PSM11 两次结果按 `quality` 择优，避免一次分页把卡号尾号当金额。
+- 验证：用户提供的货拉拉截图识别为 ¥16.91；规则单测中“仅 7999 卡号行”返回未识别、“-16.91 独立行”返回 16.91；生产 v22.5 / APK v1.0.12。
 
 ## 5. 已知代码限制
 

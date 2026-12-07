@@ -1,6 +1,6 @@
 # GOODWORK 代码地图（CODE_MAP）
 
-> 版本：**v22.4** · 生成日期：2026-12-07 · 对应构建：`BUILD = 'v22.4'`
+> 版本：**v22.5** · 生成日期：2026-12-07 · 对应构建：`BUILD = 'v22.5'`
 > 配套快照：[CODE_STATE.md](./CODE_STATE.md) · 配套文档：《GOODWORK 报销工作台 v22 代码全面解析》（运行代码 v22.1）
 > 重新生成：`python3 scripts/gen-code-map.py`（会同时刷新 CODE_STATE 的文件指纹）
 
@@ -36,7 +36,7 @@
 | src/core/cloudSync.js | 1812 | 匿名旧模式同步（保留，不用于生产） | CloudSync |
 | src/core/selfcheck.js | 234 | 系统自检十项检查与日志 | todayKey、runChecks、loadLogs、saveLog… |
 | src/core/reimburseConfig.js | 243 | 部门、分类、三列状态、员工名单、高额配件规则 | DEPARTMENTS、DEPT_CATEGORIES、STATUS_LIST、STATUS_MAP… |
-| src/core/receiptOcr.js | 406 | 附件金额识别：Tesseract.js 本地 OCR、金额规则、风险分级 | isImageAttachment、parseTsv、extractAmount、assessRisk… |
+| src/core/receiptOcr.js | 446 | 附件金额识别：Tesseract.js 本地 OCR、金额规则、风险分级 | isImageAttachment、parseTsv、extractAmount、assessRisk… |
 | src/core/config.js | 242 | 季节、相机、动画参数 | CAMERA、SEASONS、SEASON_MAP、EMPLOYEES… |
 | src/core/utils.js | 162 | 补间、事件总线等工具 | clamp、lerp、invLerp、smoothstep… |
 | src/core/archive.js | 350 | 22 类场景元素档案（3D 展示用） | INTERACTIONS、getInteraction |
@@ -654,6 +654,17 @@
   - `runRiskCheck()` 的 `getBlob` 先读本机 ID，未命中时用附件元数据 `ensureAttachmentBlob()` 走云端下载并缓存。
   - `saveDrawer()` 不再在 `pushNow()` 后重复调用 `syncTaskAttachments()`；附件上传已由 `pushNow()` 内的 `uploadTaskAttachments()` 完成，重复调用会产生重复附件记录。
 - 验收：本地模拟服务端附件 ID 且本机无缓存，OCR 自动下载并识别 ¥5,600.00，风险等级 `match`，`saveRiskCheck` 收到 `recognized` 明细；生产 v22.4 / APK v1.0.11。
+
+## 6.13 支付截图金额识别优化（v22.5 起）
+
+- 样本：货拉拉支付详情截图，页面大号为 `-16.91`，另有 `招商银行信用卡(7999)`、交易单号、商户单号、时间等干扰数字。
+- 旧问题：`7999` 所在行含“支付”被当作好词，且行高评分不低，`hero` 选中 7999；P6/P11 两次分页只按“是否为空”回退，可能永久采用错误结果。
+- 新规则：
+  - `amountsIn()`：拒绝括号内纯整数、卡号/尾号/单号后的数字、日期时间数字、超过 8 位的长数字；只有带货币符号或“合计/实付/支付”等语义时才允许无小数点整数。
+  - `scoreLine()`：新增 `META_WORDS` 重罚；独立成行金额 +5、两位小数再 +2；卡号括号行再 -6。
+  - `extractAmount()`：支付成功/转账优先取独立大号金额行；`hero` 需达到最低分；所有返回值带 `quality`，收据/实付/独立金额优先级更高。
+  - `recognizeBlob()`：PSM6 与 PSM11 都有结果时按 `quality` 取更高者，不再只判断 `amount == null`。
+- 验收：样本图片输出 16.91；合成“仅卡号行”用例输出未识别；收据合计/电商实付款用例保持正确。
 - 日期字段加宽到 176px、输入框 100% 居中，避免中文日期溢出。
 - 账号 chip 去重，解决右上角出现两个账号。
 
@@ -696,3 +707,4 @@
 | 撤销申请后立即移除（v22.2） | 本文件 6.10、CODE_STATE 4.9 |
 | 报销卡片附件可预览（v22.3） | 本文件 6.11、CODE_STATE 4.10 |
 | 提交后附件金额核对修复（v22.4） | 本文件 6.12、CODE_STATE 4.11 |
+| 支付截图金额识别优化（v22.5） | 本文件 6.13、CODE_STATE 4.12 |
