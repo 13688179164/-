@@ -1,6 +1,6 @@
 # GOODWORK 代码状态快照（CODE_STATE）
 
-> 快照日期：2026-12-07 · 系统版本：**v22.2** · 构建：`BUILD = 'v22.2'`
+> 快照日期：2026-12-07 · 系统版本：**v22.3** · 构建：`BUILD = 'v22.3'`
 > 用途：判断“文档/索引”是否与当前代码一致；发现漂移时先更新本文件，再改业务代码。
 
 ## 1. 当前部署
@@ -8,14 +8,14 @@
 | 项目 | 值 |
 |---|---|
 | 生产站点 | https://37l9gib3n8sziipttw9.traesite.cn |
-| 生产部署 ID | `dep_6b165df446392a86aff59b3e` |
+| 生产部署 ID | `dep_6b166005a7893158f0027f8d` |
 | 预览站点 | https://37m3azrfslbooai6pa4.traesite.cn |
 | 预览部署 ID | `dep_6b0b0483a98b2da956ad9321` |
 | 生产环境 | attractive-starfish-d0bp2e865971（上海） |
 | 预览环境 | ready-puma-d4gmuy5yeca0a8f3c |
 | 云函数 | `api` · Node.js 18.15 · 256MB · 20s |
 | 存储桶 | `tasks` |
-| 安卓安装包 | `/workspace/GOODWORK-Android-v1.0.9.apk`（包名 cn.goodwork.finance · versionCode 10 · 资源内置，非薄壳，含 OCR 模型） |
+| 安卓安装包 | `/workspace/GOODWORK-Android-v1.0.10.apk`（包名 cn.goodwork.finance · versionCode 11 · 资源内置，非薄壳，含 OCR 模型） |
 | 安卓下载地址 | https://37l9gib3n8sziipttw9.traesite.cn/download/GOODWORK.apk |
 | 安卓构建工程 | `/workspace/goodwork-apk`（Capacitor 7；`build-apk.sh` 一键出包） |
 | 安卓签名证书 | `/workspace/GOODWORK-release.jks`（alias `goodwork`，密码由管理员单独保管） |
@@ -24,10 +24,10 @@
 
 | 文件 | 行数 | SHA-256（前 16 位） |
 |---|---|---|
-| index.html | 215 | `f9a094b066a8595c` |
-| src/auth/boot.js | 162 | `8093b63f362a78d5` |
-| src/main.js | 746 | `d15e4badd201c40f` |
-| src/ui/reimburse.js | 5720 | `60d83c07307c020f` |
+| index.html | 215 | `36b2fb16f29488f3` |
+| src/auth/boot.js | 162 | `726be0a8e0fd957a` |
+| src/main.js | 746 | `1811be9fb4f71ee4` |
+| src/ui/reimburse.js | 5788 | `9ed82ea410eee33b` |
 | src/core/authCloudSync.js | 565 | `da343268d8562d4c` |
 | src/core/receiptOcr.js | 406 | `d9d270fb89447f24` |
 | src/core/selfcheck.js | 234 | `28bfbb9946a70706` |
@@ -35,7 +35,7 @@
 | src/core/reimburseConfig.js | 243 | `1ce0bf0fbad691c9` |
 | src/core/pwa.js | 341 | `00706f1fb7992e37` |
 | src/core/env.js | 23 | `5c294d19cd801d2c` |
-| sw.js | 114 | `c518e8ad53dd7cfb` |
+| sw.js | 114 | `915ec7da596c7643` |
 | manifest.json | 37 | `0e2798bb73693395` |
 | cloudbase-staging/functions/api/index.js | 524 | `e80df6db45421d36` |
 | cloudbase-staging/schema.sql | 65 | `29e4a8aea9a77660` |
@@ -48,13 +48,13 @@
 
 | 位置 | 当前值 |
 |---|---|
-| `index.html` → `boot.js` | `?v=20261207v2` |
-| `boot.js` → `main.js` | `?v=20261207v2` |
-| `main.js` → `reimburse.js` | `?v=20261207v2` |
+| `index.html` → `boot.js` | `?v=20261207v3` |
+| `boot.js` → `main.js` | `?v=20261207v3` |
+| `main.js` → `reimburse.js` | `?v=20261207v3` |
 | `reimburse.js` → `receiptOcr.js` | `?v=20261205v1` |
-| `boot.js` 的 `BUILD` | `v22.2` |
+| `boot.js` 的 `BUILD` | `v22.3` |
 | `index.html` → `pwa.js` | `?v=20261129v4` |
-| `sw.js` 的 `CACHE` | `gw-shell-v22-2-20261207b` |
+| `sw.js` 的 `CACHE` | `gw-shell-v22-3-20261207c` |
 
 发布新版本时，这五处必须一起改，否则浏览器会混合加载新旧模块。
 
@@ -113,6 +113,14 @@
 - `reimburse.js` 的 `loadTasks()` 启动时清理本地缓存里的 `cancelled` 记录；`applyCloudState()` 在归一化前再次过滤，避免旧缓存或旧服务端数据回流。
 - 撤销按钮仍走云函数 `cancel`（仅本人 `submitted` 可撤销）；撤销后 `cancelTask()` 拉取云端状态，卡片立即消失。
 - 云函数本次未改动；如需把历史 `cancelled` 行从数据库彻底删除，可在下次云函数发布时把 `cancel` 改为删除并清理附件/OCR。
+
+## 4.10 报销卡片附件可预览（v22.3 起）
+
+- 报销卡片展开后新增“附件凭证”列表：文件名、大小、云端/本地来源、该附件的 OCR 识别金额（未识别会标注）。
+- 点击任一附件打开预览弹层：图片直接显示、PDF 用 iframe 内嵌、其他格式显示文件信息并提供下载；预览底部也有“下载附件”。
+- 附件读取顺序：本机 IndexedDB → 云端 `cloudFileId` 自动下载并缓存；管理员无需离开报销看板即可核对凭证。
+- 相关方法：`reimburse.js` 的 `openAttachmentPreview(taskId, attachmentId)`、`ensureAttachmentBlob(meta)`、`downloadAttachment(id)`；样式 `.rb-card-files / .rb-card-file / .rb-preview-figure / .rb-preview-pdf / .rb-preview-bar`。
+- 验证：卡片显示图片 + PDF 两行；点击分别打开图片预览和 PDF iframe；关闭后弹层隐藏，无 JS 错误。
 
 ## 5. 已知代码限制
 

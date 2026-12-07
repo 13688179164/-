@@ -19,7 +19,7 @@ SCHEMA = str(Path(ROOT).parent / 'cloudbase-staging/schema.sql')
 BASE_SCHEMA = str(Path(ROOT).parent / 'cloudbase-staging/base-schema.sql')
 
 # 发布后手动更新这两个部署 ID
-PROD_DEP = 'dep_6b165df446392a86aff59b3e'
+PROD_DEP = 'dep_6b166005a7893158f0027f8d'
 PREVIEW_DEP = 'dep_6b0b0483a98b2da956ad9321'
 
 # 从 boot.js 读取 BUILD，避免版本号写死
@@ -427,6 +427,21 @@ code_map = f'''# GOODWORK 代码地图（CODE_MAP）
   - `reimburse.js applyCloudState()`：归一化前过滤 `status/serverStatus === 'cancelled'`，兼容旧云端数据。
   - `cancelTask()` 仍在撤销后调用 `pullNow()`，因此卡片会立即从看板消失。
 - 验证：本地注入“已撤销 + 正常待审批”两条缓存/云状态，加载与应用云端状态后都只剩正常记录；生产页面版本 v22.2、APK v1.0.9。
+
+## 6.11 报销卡片附件可预览（v22.3 起）
+
+- 需求：管理员在看板上核对时需要直接看到附件内容，不再只能看到“附件 N”角标。
+- 卡片渲染（`cardHtml()`）：附件存在时渲染 `.rb-card-files`，每个附件一行：
+  - 图标（图片/文档）、文件名、大小、`云端`/`本地`来源；
+  - 若 `task.ocrItems` 有对应 `attachmentId`，显示“识别 ¥x”或“未识别”；
+  - 行按钮 `data-rb="preview-attach"`，携带 `data-id`（任务）与 `data-attach-id`（附件）。
+- 预览（`openAttachmentPreview(taskId, attachmentId)`）：
+  - 弹层先显示“正在读取附件…”，通过 `ensureAttachmentBlob(meta)` 从 IndexedDB 或云端读取；
+  - 图片：`<img>` 直接显示；PDF：`<iframe>` 内嵌；其他：`.rb-preview-doc` 文件信息 + 下载；
+  - 底部 `.rb-preview-bar` 显示“名称 · 大小”并提供“下载附件”；
+  - `previewRequestId` 防止连续点击导致旧请求覆盖新预览；关闭时 revoke blob URL。
+- 样式：`reimburse.css` 的 `.rb-card-files / .rb-card-file / .rb-preview-loading / .rb-preview-figure / .rb-preview-pdf / .rb-preview-bar`。
+- 验证：图片 + PDF 两个附件均可从卡片打开预览；关闭后弹层隐藏；控制台无错误。
 - 日期字段加宽到 176px、输入框 100% 居中，避免中文日期溢出。
 - 账号 chip 去重，解决右上角出现两个账号。
 
@@ -467,6 +482,7 @@ code_map = f'''# GOODWORK 代码地图（CODE_MAP）
 | 员工直达 / 申请范围 / 桌面顶栏（v21—v22） | 第 17 章、本文件 6.8 |
 | 管理员核对状态常显（v22.1） | 本文件 6.9、CODE_STATE 4.8 |
 | 撤销申请后立即移除（v22.2） | 本文件 6.10、CODE_STATE 4.9 |
+| 报销卡片附件可预览（v22.3） | 本文件 6.11、CODE_STATE 4.10 |
 '''
 
 # ---------------- CODE_STATE ----------------
@@ -498,7 +514,7 @@ state = f'''# GOODWORK 代码状态快照（CODE_STATE）
 | 预览环境 | ready-puma-d4gmuy5yeca0a8f3c |
 | 云函数 | `api` · Node.js 18.15 · 256MB · 20s |
 | 存储桶 | `tasks` |
-| 安卓安装包 | `/workspace/GOODWORK-Android-v1.0.9.apk`（包名 cn.goodwork.finance · versionCode 10 · 资源内置，非薄壳，含 OCR 模型） |
+| 安卓安装包 | `/workspace/GOODWORK-Android-v1.0.10.apk`（包名 cn.goodwork.finance · versionCode 11 · 资源内置，非薄壳，含 OCR 模型） |
 | 安卓下载地址 | https://37l9gib3n8sziipttw9.traesite.cn/download/GOODWORK.apk |
 | 安卓构建工程 | `/workspace/goodwork-apk`（Capacitor 7；`build-apk.sh` 一键出包） |
 | 安卓签名证书 | `/workspace/GOODWORK-release.jks`（alias `goodwork`，密码由管理员单独保管） |
@@ -580,6 +596,14 @@ state = f'''# GOODWORK 代码状态快照（CODE_STATE）
 - `reimburse.js` 的 `loadTasks()` 启动时清理本地缓存里的 `cancelled` 记录；`applyCloudState()` 在归一化前再次过滤，避免旧缓存或旧服务端数据回流。
 - 撤销按钮仍走云函数 `cancel`（仅本人 `submitted` 可撤销）；撤销后 `cancelTask()` 拉取云端状态，卡片立即消失。
 - 云函数本次未改动；如需把历史 `cancelled` 行从数据库彻底删除，可在下次云函数发布时把 `cancel` 改为删除并清理附件/OCR。
+
+## 4.10 报销卡片附件可预览（v22.3 起）
+
+- 报销卡片展开后新增“附件凭证”列表：文件名、大小、云端/本地来源、该附件的 OCR 识别金额（未识别会标注）。
+- 点击任一附件打开预览弹层：图片直接显示、PDF 用 iframe 内嵌、其他格式显示文件信息并提供下载；预览底部也有“下载附件”。
+- 附件读取顺序：本机 IndexedDB → 云端 `cloudFileId` 自动下载并缓存；管理员无需离开报销看板即可核对凭证。
+- 相关方法：`reimburse.js` 的 `openAttachmentPreview(taskId, attachmentId)`、`ensureAttachmentBlob(meta)`、`downloadAttachment(id)`；样式 `.rb-card-files / .rb-card-file / .rb-preview-figure / .rb-preview-pdf / .rb-preview-bar`。
+- 验证：卡片显示图片 + PDF 两行；点击分别打开图片预览和 PDF iframe；关闭后弹层隐藏，无 JS 错误。
 
 ## 5. 已知代码限制
 

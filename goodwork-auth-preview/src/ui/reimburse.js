@@ -1455,6 +1455,7 @@ export class ReimburseBoard {
       case 'risk-confirm': this.confirmRisk(el.dataset.id); break;
       case 'risk-ignore': this.ignoreRisk(el.dataset.id); break;
       case 'risk-manual': this.manualRisk(el.dataset.id); break;
+      case 'preview-attach': this.openAttachmentPreview(el.dataset.id, el.dataset.attachId); break;
       case 'drawer-close': this.closeDrawer(); break;
       case 'report': this.openReport(); break;
       case 'report-close': this.closeReport(); break;
@@ -1828,6 +1829,24 @@ export class ReimburseBoard {
               ${task.legacyUnclaimed ? '<span class="rb-badge rb-badge--high">历史待认领</span>' : ''}
             </div>
             ${high ? `<div class="rb-high-note">跨月：${task.crossMonth ? '是' : '否'} · 备货成本：${task.stockingCost ? '是' : '否'}</div>` : ''}
+            ${files ? `
+              <div class="rb-card-files">
+                <div class="rb-card-files-head"><span>附件凭证</span><span>点击查看核对</span></div>
+                ${task.attachments.map((a) => {
+                  const ocr = (task.ocrItems || []).find((o) => o.attachmentId === a.id);
+                  const ocrText = ocr
+                    ? ` · 识别 ${ocr.status === 'recognized' && ocr.amount != null ? `¥${money(ocr.amount)}` : '未识别'}`
+                    : '';
+                  return `<button type="button" class="rb-card-file" data-rb="preview-attach" data-id="${esc(task.id)}" data-attach-id="${esc(a.id)}" title="查看附件 ${esc(a.name)}">
+                    <span class="rb-card-file-icon">${isImageAttachment(a) ? ICON.image : ICON.file}</span>
+                    <span class="rb-card-file-copy">
+                      <b>${esc(a.name || '附件')}</b>
+                      <em>${formatBytes(a.size)}${a.cloudFileId ? ' · 云端' : ' · 本地'}${ocrText}</em>
+                    </span>
+                    <span class="rb-card-file-open">查看</span>
+                  </button>`;
+                }).join('')}
+              </div>` : ''}
             ${showRiskPanel ? `
               <div class="rb-risk-panel rb-risk-panel--${riskPanelLevel}">
                 <div class="rb-risk-line">
@@ -5710,7 +5729,56 @@ export class ReimburseBoard {
 
   /* ---------------- 预览 / 收尾 ---------------- */
 
+  async openAttachmentPreview(taskId, attachmentId) {
+    const task = this.tasks.find((t) => t.id === taskId);
+    const meta = task?.attachments?.find((a) => a.id === attachmentId)
+      || this.findAttachmentMeta(attachmentId);
+    if (!meta) {
+      this.toast('附件不存在', '未找到该附件记录。');
+      return;
+    }
+    const requestId = (this.previewRequestId || 0) + 1;
+    this.previewRequestId = requestId;
+    if (this.previewUrl) { URL.revokeObjectURL(this.previewUrl); this.previewUrl = null; }
+    this.el.previewContent.innerHTML = '<div class="rb-preview-loading">正在读取附件…</div>';
+    this.el.preview.classList.add('is-open');
+    this.el.preview.setAttribute('aria-hidden', 'false');
+    this.syncModalBodyClass();
+    try {
+      const blob = await this.ensureAttachmentBlob(meta);
+      if (this.previewRequestId !== requestId) return;
+      if (!blob) throw new Error('本地与云端均未找到该附件');
+      const name = meta.name || blob.name || '附件';
+      const size = Number(blob.size) || Number(meta.size) || 0;
+      const type = String(blob.type || meta.type || '').toLowerCase();
+      const ext = fileExtension(name);
+      const isImage = isImageAttachment({ ...meta, type }) || ext === '.svg';
+      const isPdf = type === 'application/pdf' || ext === '.pdf';
+      const bar = `<div class="rb-preview-bar"><span>${esc(name)} · ${formatBytes(size)}</span><button type="button" class="rb-btn ghost" data-download-attach="${esc(meta.id)}">下载附件</button></div>`;
+      if (isImage) {
+        this.previewUrl = URL.createObjectURL(blob);
+        this.el.previewContent.innerHTML = `<div class="rb-preview-figure"><img src="${this.previewUrl}" alt="${esc(name)}" />${bar}</div>`;
+      } else if (isPdf) {
+        this.previewUrl = URL.createObjectURL(blob);
+        this.el.previewContent.innerHTML = `<div class="rb-preview-pdf"><iframe src="${this.previewUrl}" title="${esc(name)}"></iframe>${bar}</div>`;
+      } else {
+        this.el.previewContent.innerHTML = `<div class="rb-preview-doc">
+          <span class="rb-preview-doc-icon">${ICON.file}</span>
+          <h3>${esc(name)}</h3>
+          <p>${formatBytes(size)} · 该格式无法在页面内预览，请下载后查看。</p>
+          <button type="button" class="rb-btn" data-download-attach="${esc(meta.id)}">下载附件</button>
+        </div>`;
+      }
+    } catch (err) {
+      if (this.previewRequestId !== requestId) return;
+      this.el.previewContent.innerHTML = '';
+      this.closePreview();
+      this.toast('附件无法查看', err?.message || '请稍后重试。');
+    }
+  }
+
   closePreview() {
+    this.previewRequestId = (this.previewRequestId || 0) + 1;
     this.el.preview.classList.remove('is-open');
     this.el.preview.setAttribute('aria-hidden', 'true');
     this.el.previewContent.innerHTML = '';
