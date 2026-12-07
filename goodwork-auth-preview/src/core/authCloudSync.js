@@ -66,7 +66,7 @@ function compressImage(blob) {
 }
 
 export class AuthCloudSync {
-  constructor({ getState, applyState, getAttachmentBlob, onAttachmentsUploaded, onStatus, onToast }) {
+  constructor({ getState, applyState, getAttachmentBlob, putAttachmentBlob, onAttachmentsUploaded, onStatus, onToast }) {
     this.getState = () => {
       const tasks = (readJson(LS_TASKS, []) || []).filter((t) => !isSample(t));
       const processedEvents = (readJson(LS_PROCESSED, []) || []).filter((e) => !isSample({ id: e.taskId }));
@@ -74,6 +74,7 @@ export class AuthCloudSync {
     };
     this.applyState = applyState || (() => {});
     this.getAttachmentBlob = getAttachmentBlob || (async () => null);
+    this.putAttachmentBlob = putAttachmentBlob || (async () => {});
     this.onAttachmentsUploaded = onAttachmentsUploaded || (() => {});
     this.onStatus = onStatus || (() => {});
     this.onToast = onToast || (() => {});
@@ -301,13 +302,23 @@ export class AuthCloudSync {
     }
     const fileID = `cos:tasks/${path}`;
     att.cloudFileId = fileID;
-    await this.api('attach', {
+    const attachRes = await this.api('attach', {
       taskId,
       name: att.name,
       size: compressed.size,
       mime: compressed.type || att.type || 'application/octet-stream',
       fileID,
     });
+    // 服务端会生成自己的附件 ID；把本机原图同时挂到该 ID 下，
+    // 这样提交后 pullNow 拿到服务端附件 ID 时，OCR 仍能直接读到本机图片，无需重新下载。
+    const serverAttachmentId = attachRes?.attachment?.id;
+    if (serverAttachmentId && serverAttachmentId !== att.id) {
+      try {
+        await this.putAttachmentBlob(serverAttachmentId, blob, att);
+      } catch (err) {
+        console.warn('[cloud] 附件本机缓存映射失败', err?.message || err);
+      }
+    }
     return att;
   }
 

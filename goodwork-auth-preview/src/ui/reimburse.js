@@ -349,6 +349,12 @@ export class ReimburseBoard {
     // this.cloud.getState = () => this.getCloudState();
     this.cloud.applyState = (state, meta) => this.applyCloudState(state, meta);
     this.cloud.getAttachmentBlob = (id) => readAttachmentBlob(id);
+    this.cloud.putAttachmentBlob = (id, blob, meta) => storeAttachmentBlob(
+      id,
+      new File([blob], meta?.name || '附件', {
+        type: blob?.type || meta?.type || 'application/octet-stream',
+      })
+    );
     this.cloud.onAttachmentsUploaded = () => this.persistTasks();
     this.cloud.onStatus = (status, detail) => this.onCloudStatus(status, detail);
     this.cloud.onToast = (title, desc, type) => this.toast(title, desc, type);
@@ -2405,9 +2411,7 @@ export class ReimburseBoard {
       this.closeDrawer(true);
       this.renderAll();
       this.cardRects = new Map();
-      if (this.cloud?.isConnected() && task.attachments.length) {
-        this.cloud.syncTaskAttachments(task).catch((err) => console.warn('附件云同步失败', err));
-      }
+      // pushNow 内已完成附件上传；不再重复 syncTaskAttachments，避免服务端生成重复附件记录
       // 提交后在本机识别附件金额并生成风险标记（不阻塞提交）
       if (!pushError && window.__AUTH_USER__ && this.cloud?.saveRiskCheck && task.attachments.length) {
         this.runRiskCheck(task.id);
@@ -2446,7 +2450,14 @@ export class ReimburseBoard {
     try {
       const result = await checkTaskAttachments({
         task,
-        getBlob: (id) => readAttachmentBlob(id),
+        getBlob: async (id) => {
+          let local = null;
+          try { local = await readAttachmentBlob(id); } catch { local = null; }
+          if (local) return local;
+          // 云端返回的附件 ID 与本机暂存 ID 可能不同：按服务端 ID 回退下载并缓存
+          const meta = (task.attachments || []).find((a) => a.id === id);
+          return meta ? this.ensureAttachmentBlob(meta) : null;
+        },
         onProgress: (p) => {
           if (p.stage === 'attachment') {
             console.log(`[risk] 识别附件 ${p.index + 1}/${p.total}：${p.name}`);

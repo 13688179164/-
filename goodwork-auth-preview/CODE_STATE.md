@@ -1,6 +1,6 @@
 # GOODWORK 代码状态快照（CODE_STATE）
 
-> 快照日期：2026-12-07 · 系统版本：**v22.3** · 构建：`BUILD = 'v22.3'`
+> 快照日期：2026-12-07 · 系统版本：**v22.4** · 构建：`BUILD = 'v22.4'`
 > 用途：判断“文档/索引”是否与当前代码一致；发现漂移时先更新本文件，再改业务代码。
 
 ## 1. 当前部署
@@ -8,14 +8,14 @@
 | 项目 | 值 |
 |---|---|
 | 生产站点 | https://37l9gib3n8sziipttw9.traesite.cn |
-| 生产部署 ID | `dep_6b166005a7893158f0027f8d` |
+| 生产部署 ID | `dep_6b1662b50fed5bafad6a987e` |
 | 预览站点 | https://37m3azrfslbooai6pa4.traesite.cn |
 | 预览部署 ID | `dep_6b0b0483a98b2da956ad9321` |
 | 生产环境 | attractive-starfish-d0bp2e865971（上海） |
 | 预览环境 | ready-puma-d4gmuy5yeca0a8f3c |
 | 云函数 | `api` · Node.js 18.15 · 256MB · 20s |
 | 存储桶 | `tasks` |
-| 安卓安装包 | `/workspace/GOODWORK-Android-v1.0.10.apk`（包名 cn.goodwork.finance · versionCode 11 · 资源内置，非薄壳，含 OCR 模型） |
+| 安卓安装包 | `/workspace/GOODWORK-Android-v1.0.11.apk`（包名 cn.goodwork.finance · versionCode 12 · 资源内置，非薄壳，含 OCR 模型） |
 | 安卓下载地址 | https://37l9gib3n8sziipttw9.traesite.cn/download/GOODWORK.apk |
 | 安卓构建工程 | `/workspace/goodwork-apk`（Capacitor 7；`build-apk.sh` 一键出包） |
 | 安卓签名证书 | `/workspace/GOODWORK-release.jks`（alias `goodwork`，密码由管理员单独保管） |
@@ -24,18 +24,18 @@
 
 | 文件 | 行数 | SHA-256（前 16 位） |
 |---|---|---|
-| index.html | 215 | `36b2fb16f29488f3` |
-| src/auth/boot.js | 162 | `726be0a8e0fd957a` |
-| src/main.js | 746 | `1811be9fb4f71ee4` |
-| src/ui/reimburse.js | 5788 | `9ed82ea410eee33b` |
-| src/core/authCloudSync.js | 565 | `da343268d8562d4c` |
+| index.html | 215 | `817c588a1d63934c` |
+| src/auth/boot.js | 162 | `2e0d2fc4c22ba3d7` |
+| src/main.js | 746 | `be7ff6f093e6fec3` |
+| src/ui/reimburse.js | 5799 | `a70d2610a647febb` |
+| src/core/authCloudSync.js | 576 | `53753da8bb02b6d1` |
 | src/core/receiptOcr.js | 406 | `d9d270fb89447f24` |
 | src/core/selfcheck.js | 234 | `28bfbb9946a70706` |
 | src/core/env.js | 23 | `5c294d19cd801d2c` |
 | src/core/reimburseConfig.js | 243 | `1ce0bf0fbad691c9` |
 | src/core/pwa.js | 341 | `00706f1fb7992e37` |
 | src/core/env.js | 23 | `5c294d19cd801d2c` |
-| sw.js | 114 | `915ec7da596c7643` |
+| sw.js | 114 | `5a3ec55828832c5e` |
 | manifest.json | 37 | `0e2798bb73693395` |
 | cloudbase-staging/functions/api/index.js | 524 | `e80df6db45421d36` |
 | cloudbase-staging/schema.sql | 65 | `29e4a8aea9a77660` |
@@ -48,13 +48,13 @@
 
 | 位置 | 当前值 |
 |---|---|
-| `index.html` → `boot.js` | `?v=20261207v3` |
-| `boot.js` → `main.js` | `?v=20261207v3` |
-| `main.js` → `reimburse.js` | `?v=20261207v3` |
+| `index.html` → `boot.js` | `?v=20261207v4` |
+| `boot.js` → `main.js` | `?v=20261207v4` |
+| `main.js` → `reimburse.js` | `?v=20261207v4` |
 | `reimburse.js` → `receiptOcr.js` | `?v=20261205v1` |
-| `boot.js` 的 `BUILD` | `v22.3` |
+| `boot.js` 的 `BUILD` | `v22.4` |
 | `index.html` → `pwa.js` | `?v=20261129v4` |
-| `sw.js` 的 `CACHE` | `gw-shell-v22-3-20261207c` |
+| `sw.js` 的 `CACHE` | `gw-shell-v22-4-20261207d` |
 
 发布新版本时，这五处必须一起改，否则浏览器会混合加载新旧模块。
 
@@ -121,6 +121,16 @@
 - 附件读取顺序：本机 IndexedDB → 云端 `cloudFileId` 自动下载并缓存；管理员无需离开报销看板即可核对凭证。
 - 相关方法：`reimburse.js` 的 `openAttachmentPreview(taskId, attachmentId)`、`ensureAttachmentBlob(meta)`、`downloadAttachment(id)`；样式 `.rb-card-files / .rb-card-file / .rb-preview-figure / .rb-preview-pdf / .rb-preview-bar`。
 - 验证：卡片显示图片 + PDF 两行；点击分别打开图片预览和 PDF iframe；关闭后弹层隐藏，无 JS 错误。
+
+## 4.11 提交后金额核对不生效修复（v22.4 起）
+
+- 根因：本机附件用 `att-*` 本地 ID 暂存；云函数登记附件后生成新的服务端附件 ID。`pushNow()` 末尾的 `pullNow()` 会把任务附件替换成服务端 ID，`runRiskCheck()` 再按服务端 ID 读本机 IndexedDB 时找不到图片，全部标记“本机缺少附件缓存”，`risk-save` 被服务端拒绝，核对结果随即被云端空值覆盖。
+- 修复：
+  - `authCloudSync.uploadAttachment()` 收到 `attach` 返回的服务端附件 ID 后，通过 `putAttachmentBlob()` 把本机原图同时写到该 ID 下；`pullNow()` 后的 OCR 可直接命中。
+  - `ReimburseBoard` 将 `putAttachmentBlob` 绑定到 `storeAttachmentBlob()`。
+  - `runRiskCheck()` 的 `getBlob()` 增加回退：本机 ID 找不到时，按服务端附件 `cloudFileId` 调 `ensureAttachmentBlob()` 下载并缓存后再识别。
+  - 移除 `saveDrawer()` 里重复的 `syncTaskAttachments()` 调用，避免同一附件被登记两次。
+- 验证：模拟“服务端附件 ID + 本机无缓存”，OCR 自动云端下载并识别出 ¥5,600.00，等级 `match`，`saveRiskCheck` 正常收到识别明细。
 
 ## 5. 已知代码限制
 

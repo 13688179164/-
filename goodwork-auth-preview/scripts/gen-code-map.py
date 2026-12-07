@@ -19,7 +19,7 @@ SCHEMA = str(Path(ROOT).parent / 'cloudbase-staging/schema.sql')
 BASE_SCHEMA = str(Path(ROOT).parent / 'cloudbase-staging/base-schema.sql')
 
 # 发布后手动更新这两个部署 ID
-PROD_DEP = 'dep_6b166005a7893158f0027f8d'
+PROD_DEP = 'dep_6b1662b50fed5bafad6a987e'
 PREVIEW_DEP = 'dep_6b0b0483a98b2da956ad9321'
 
 # 从 boot.js 读取 BUILD，避免版本号写死
@@ -293,7 +293,7 @@ code_map = f'''# GOODWORK 代码地图（CODE_MAP）
 规则：
 
 - 清单文件名必须是 `manifest.json`：静态托管对 `.webmanifest` 返回 `binary/octet-stream`，浏览器不识别为可安装清单。
-- 每次发布都要递增 `sw.js` 的 `CACHE`（当前 `gw-shell-v18-20261129b`），否则浏览器继续使用旧外壳。
+- 每次发布都要递增 `sw.js` 的 `CACHE`（当前值见 CODE_STATE 第 3 节），否则浏览器继续使用旧外壳。
 - 离线为“只读缓存”：外壳能打开，登录与写数据仍依赖 CloudBase 云函数。
 - 手机端不等待 `beforeinstallprompt`：微信 / QQ / iOS / 安卓都固定显示安装入口，点击后按浏览器给出对应步骤；桌面端仍走原生安装提示。
 - iOS 独立模式的存储与 Safari 隔离，装到主屏后需重新登录一次。
@@ -442,6 +442,22 @@ code_map = f'''# GOODWORK 代码地图（CODE_MAP）
   - `previewRequestId` 防止连续点击导致旧请求覆盖新预览；关闭时 revoke blob URL。
 - 样式：`reimburse.css` 的 `.rb-card-files / .rb-card-file / .rb-preview-loading / .rb-preview-figure / .rb-preview-pdf / .rb-preview-bar`。
 - 验证：图片 + PDF 两个附件均可从卡片打开预览；关闭后弹层隐藏；控制台无错误。
+
+## 6.12 提交后附件金额核对修复（v22.4 起）
+
+- 现象：员工新增报销后，管理员卡片一直显示“金额未核对”，没有自动识别金额。
+- 根因链路：
+  1. `saveDrawer()` 用本地 `att-*` ID 把图片存入 IndexedDB；
+  2. `pushNow()` → `uploadAttachment()` → 云函数 `attach` 生成新的服务端附件 ID；
+  3. `pushNow()` 末尾 `pullNow()` 用服务端附件 ID 覆盖本地任务；
+  4. `runRiskCheck()` 拿到服务端 ID 去 IndexedDB 读图 → 找不到 → 每项都是“本机缺少附件缓存”；
+  5. 云函数 `risk-save` 检测到全部缺缓存后拒绝保存，风险字段保持为空。
+- 修复：
+  - `authCloudSync.js` 构造器新增 `putAttachmentBlob` 回调；`uploadAttachment()` 在 `attach` 成功后，把原图以服务端附件 ID 再存一份。
+  - `reimburse.js` 构造器把 `putAttachmentBlob` 绑定到 `storeAttachmentBlob(id, new File(...))`。
+  - `runRiskCheck()` 的 `getBlob` 先读本机 ID，未命中时用附件元数据 `ensureAttachmentBlob()` 走云端下载并缓存。
+  - `saveDrawer()` 不再在 `pushNow()` 后重复调用 `syncTaskAttachments()`；附件上传已由 `pushNow()` 内的 `uploadTaskAttachments()` 完成，重复调用会产生重复附件记录。
+- 验收：本地模拟服务端附件 ID 且本机无缓存，OCR 自动下载并识别 ¥5,600.00，风险等级 `match`，`saveRiskCheck` 收到 `recognized` 明细；生产 v22.4 / APK v1.0.11。
 - 日期字段加宽到 176px、输入框 100% 居中，避免中文日期溢出。
 - 账号 chip 去重，解决右上角出现两个账号。
 
@@ -483,6 +499,7 @@ code_map = f'''# GOODWORK 代码地图（CODE_MAP）
 | 管理员核对状态常显（v22.1） | 本文件 6.9、CODE_STATE 4.8 |
 | 撤销申请后立即移除（v22.2） | 本文件 6.10、CODE_STATE 4.9 |
 | 报销卡片附件可预览（v22.3） | 本文件 6.11、CODE_STATE 4.10 |
+| 提交后附件金额核对修复（v22.4） | 本文件 6.12、CODE_STATE 4.11 |
 '''
 
 # ---------------- CODE_STATE ----------------
@@ -514,7 +531,7 @@ state = f'''# GOODWORK 代码状态快照（CODE_STATE）
 | 预览环境 | ready-puma-d4gmuy5yeca0a8f3c |
 | 云函数 | `api` · Node.js 18.15 · 256MB · 20s |
 | 存储桶 | `tasks` |
-| 安卓安装包 | `/workspace/GOODWORK-Android-v1.0.10.apk`（包名 cn.goodwork.finance · versionCode 11 · 资源内置，非薄壳，含 OCR 模型） |
+| 安卓安装包 | `/workspace/GOODWORK-Android-v1.0.11.apk`（包名 cn.goodwork.finance · versionCode 12 · 资源内置，非薄壳，含 OCR 模型） |
 | 安卓下载地址 | https://37l9gib3n8sziipttw9.traesite.cn/download/GOODWORK.apk |
 | 安卓构建工程 | `/workspace/goodwork-apk`（Capacitor 7；`build-apk.sh` 一键出包） |
 | 安卓签名证书 | `/workspace/GOODWORK-release.jks`（alias `goodwork`，密码由管理员单独保管） |
@@ -604,6 +621,16 @@ state = f'''# GOODWORK 代码状态快照（CODE_STATE）
 - 附件读取顺序：本机 IndexedDB → 云端 `cloudFileId` 自动下载并缓存；管理员无需离开报销看板即可核对凭证。
 - 相关方法：`reimburse.js` 的 `openAttachmentPreview(taskId, attachmentId)`、`ensureAttachmentBlob(meta)`、`downloadAttachment(id)`；样式 `.rb-card-files / .rb-card-file / .rb-preview-figure / .rb-preview-pdf / .rb-preview-bar`。
 - 验证：卡片显示图片 + PDF 两行；点击分别打开图片预览和 PDF iframe；关闭后弹层隐藏，无 JS 错误。
+
+## 4.11 提交后金额核对不生效修复（v22.4 起）
+
+- 根因：本机附件用 `att-*` 本地 ID 暂存；云函数登记附件后生成新的服务端附件 ID。`pushNow()` 末尾的 `pullNow()` 会把任务附件替换成服务端 ID，`runRiskCheck()` 再按服务端 ID 读本机 IndexedDB 时找不到图片，全部标记“本机缺少附件缓存”，`risk-save` 被服务端拒绝，核对结果随即被云端空值覆盖。
+- 修复：
+  - `authCloudSync.uploadAttachment()` 收到 `attach` 返回的服务端附件 ID 后，通过 `putAttachmentBlob()` 把本机原图同时写到该 ID 下；`pullNow()` 后的 OCR 可直接命中。
+  - `ReimburseBoard` 将 `putAttachmentBlob` 绑定到 `storeAttachmentBlob()`。
+  - `runRiskCheck()` 的 `getBlob()` 增加回退：本机 ID 找不到时，按服务端附件 `cloudFileId` 调 `ensureAttachmentBlob()` 下载并缓存后再识别。
+  - 移除 `saveDrawer()` 里重复的 `syncTaskAttachments()` 调用，避免同一附件被登记两次。
+- 验证：模拟“服务端附件 ID + 本机无缓存”，OCR 自动云端下载并识别出 ¥5,600.00，等级 `match`，`saveRiskCheck` 正常收到识别明细。
 
 ## 5. 已知代码限制
 
