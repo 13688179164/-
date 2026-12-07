@@ -1,6 +1,6 @@
 # GOODWORK 代码地图（CODE_MAP）
 
-> 版本：**v22.1** · 生成日期：2026-12-07 · 对应构建：`BUILD = 'v22.1'`
+> 版本：**v22.2** · 生成日期：2026-12-07 · 对应构建：`BUILD = 'v22.2'`
 > 配套快照：[CODE_STATE.md](./CODE_STATE.md) · 配套文档：《GOODWORK 报销工作台 v22 代码全面解析》（运行代码 v22.1）
 > 重新生成：`python3 scripts/gen-code-map.py`（会同时刷新 CODE_STATE 的文件指纹）
 
@@ -28,11 +28,11 @@
 | manifest.json | 37 | PWA 清单：名称 GOODWORK、standalone、图标、start_url | — |
 | src/auth/boot.js | 162 | 登录门、会话检查、profile、动态加载 main.js、账号入口 | — |
 | src/main.js | 746 | GoodworkApp：3D 场景、系统装配、工作台实例化、员工直达与返回场景 | — |
-| src/ui/reimburse.js | 5717 | 业务核心 ReimburseBoard：看板/表单/审批/附件/统计/导出/自检 | ReimburseBoard |
+| src/ui/reimburse.js | 5720 | 业务核心 ReimburseBoard：看板/表单/审批/附件/统计/导出/自检 | ReimburseBoard |
 | src/ui/ui.js | 850 | 场景 HUD、面板、Toast、加载层 | UI |
 | src/audio.js | 219 | 环境音与交互音效 | AudioEngine |
 | src/core/env.js | 23 | 生产/预览环境选择 | PROD_ENV、STAGING_ENV、resolveEnv |
-| src/core/authCloudSync.js | 563 | 认证模式同步：轮询、推送、附件、删除、状态操作、风险结果保存/复核 | AuthCloudSync |
+| src/core/authCloudSync.js | 565 | 认证模式同步：轮询、推送、附件、删除、状态操作、风险结果保存/复核 | AuthCloudSync |
 | src/core/cloudSync.js | 1812 | 匿名旧模式同步（保留，不用于生产） | CloudSync |
 | src/core/selfcheck.js | 234 | 系统自检十项检查与日志 | todayKey、runChecks、loadLogs、saveLog… |
 | src/core/reimburseConfig.js | 243 | 部门、分类、三列状态、员工名单、高额配件规则 | DEPARTMENTS、DEPT_CATEGORIES、STATUS_LIST、STATUS_MAP… |
@@ -180,50 +180,50 @@
 | 3465 | `closeStatement` | 月度财务报表 |
 | 3474 | `getCloudState` | 腾讯云开发同步 |
 | 3483 | `applyCloudState` | 腾讯云开发同步 |
-| 3554 | `onCloudStatus` | 腾讯云开发同步 |
-| 3580 | `scheduleDailyCheck` | 系统自检 |
-| 3598 | `runSelfCheck` | 系统自检 |
-| 3613 | `updateSelfCheckDot` | 系统自检 |
-| 3624 | `openSelfCheck` | 系统自检 |
-| 3637 | `renderSelfCheck` | 系统自检 |
-| 3675 | `openCloudModal` | 系统自检 |
-| 3683 | `closeCloudModal` | 系统自检 |
-| 3690 | `renderCloudSettings` | 系统自检 |
-| 3723 | `setCloudBusy` | 系统自检 |
-| 3728 | `showCloudError` | 系统自检 |
-| 3737 | `clearCloudError` | 系统自检 |
-| 3745 | `cloudConnect` | 系统自检 |
-| 3764 | `cloudDisconnect` | 系统自检 |
-| 3776 | `cloudUpload` | 系统自检 |
-| 3785 | `cloudDownload` | 系统自检 |
-| 3798 | `cloudSyncAttachments` | 系统自检 |
-| 3807 | `findAttachmentMeta` | 系统自检 |
-| 3816 | `ensureAttachmentBlob` | 系统自检 |
-| 3841 | `statementTasks` | 系统自检 |
-| 3849 | `buildStatement` | 系统自检 |
-| 3883 | `statementHtml` | 系统自检 |
-| 3954 | `renderStatement` | 系统自检 |
-| 3963 | `buildStatementWorkbookExcelJS` | 系统自检 |
-| 4333 | `buildStatementDetailSheet` | 系统自检 |
-| 4468 | `buildStatementWorkbook` | 系统自检 |
-| 4605 | `exportStatement` | 系统自检 |
-| 4689 | `exportProcessed` | 当日已处理待报销 |
-| 4782 | `loadXLSX` | Excel |
-| 4803 | `loadExcelJS` | Excel |
-| 4824 | `loadFFlate` | Excel |
-| 4845 | `injectInternalHyperlinks` | Excel |
-| 4903 | `loadImageFromUrl` | Excel |
-| 4912 | `blobToPreviewPng` | Excel |
-| 4938 | `blobToBase64String` | Excel |
-| 4947 | `imageSourceForExcel` | Excel |
-| 4970 | `makeDocumentPreviewPng` | Excel |
-| 5041 | `documentTileImage` | Excel |
-| 5045 | `makeAttachmentStrip` | Excel |
-| 5121 | `prepareExcelAttachments` | Excel |
-| 5241 | `buildStatsWorkbookExcelJS` | Excel |
-| 5537 | `buildWorkbook` | Excel |
-| 5629 | `exportExcel` | Excel |
-| 5710 | `closePreview` | 预览 / 收尾 |
+| 3557 | `onCloudStatus` | 腾讯云开发同步 |
+| 3583 | `scheduleDailyCheck` | 系统自检 |
+| 3601 | `runSelfCheck` | 系统自检 |
+| 3616 | `updateSelfCheckDot` | 系统自检 |
+| 3627 | `openSelfCheck` | 系统自检 |
+| 3640 | `renderSelfCheck` | 系统自检 |
+| 3678 | `openCloudModal` | 系统自检 |
+| 3686 | `closeCloudModal` | 系统自检 |
+| 3693 | `renderCloudSettings` | 系统自检 |
+| 3726 | `setCloudBusy` | 系统自检 |
+| 3731 | `showCloudError` | 系统自检 |
+| 3740 | `clearCloudError` | 系统自检 |
+| 3748 | `cloudConnect` | 系统自检 |
+| 3767 | `cloudDisconnect` | 系统自检 |
+| 3779 | `cloudUpload` | 系统自检 |
+| 3788 | `cloudDownload` | 系统自检 |
+| 3801 | `cloudSyncAttachments` | 系统自检 |
+| 3810 | `findAttachmentMeta` | 系统自检 |
+| 3819 | `ensureAttachmentBlob` | 系统自检 |
+| 3844 | `statementTasks` | 系统自检 |
+| 3852 | `buildStatement` | 系统自检 |
+| 3886 | `statementHtml` | 系统自检 |
+| 3957 | `renderStatement` | 系统自检 |
+| 3966 | `buildStatementWorkbookExcelJS` | 系统自检 |
+| 4336 | `buildStatementDetailSheet` | 系统自检 |
+| 4471 | `buildStatementWorkbook` | 系统自检 |
+| 4608 | `exportStatement` | 系统自检 |
+| 4692 | `exportProcessed` | 当日已处理待报销 |
+| 4785 | `loadXLSX` | Excel |
+| 4806 | `loadExcelJS` | Excel |
+| 4827 | `loadFFlate` | Excel |
+| 4848 | `injectInternalHyperlinks` | Excel |
+| 4906 | `loadImageFromUrl` | Excel |
+| 4915 | `blobToPreviewPng` | Excel |
+| 4941 | `blobToBase64String` | Excel |
+| 4950 | `imageSourceForExcel` | Excel |
+| 4973 | `makeDocumentPreviewPng` | Excel |
+| 5044 | `documentTileImage` | Excel |
+| 5048 | `makeAttachmentStrip` | Excel |
+| 5124 | `prepareExcelAttachments` | Excel |
+| 5244 | `buildStatsWorkbookExcelJS` | Excel |
+| 5540 | `buildWorkbook` | Excel |
+| 5632 | `exportExcel` | Excel |
+| 5713 | `closePreview` | 预览 / 收尾 |
 
 
 ### AuthCloudSync（src/core/authCloudSync.js）
@@ -243,29 +243,29 @@
 | 169 | `stopPoll` | — |
 | 174 | `mapTask` | — |
 | 225 | `pullNow` | — |
-| 265 | `markLocalChange` | — |
-| 275 | `markPendingCreate` | — |
-| 281 | `clearPendingCreate` | — |
-| 285 | `_persistPendingCreates` | — |
-| 289 | `uploadAttachment` | — |
-| 312 | `uploadTaskAttachments` | — |
-| 320 | `testStorage` | — |
-| 348 | `pushNow` | — |
-| 448 | `reviewTask` | — |
-| 453 | `reimburseTask` | — |
-| 459 | `batchApproveTasks` | — |
-| 474 | `batchReimburseTasks` | — |
-| 489 | `reassignTask` | — |
-| 494 | `saveRiskCheck` | — |
-| 498 | `reviewRisk` | — |
-| 503 | `recordDeletion` | — |
-| 510 | `cancelTask` | — |
-| 516 | `removeDraft` | — |
-| 523 | `deleteTask` | — |
-| 529 | `syncTaskAttachments` | — |
-| 534 | `syncAllAttachments` | — |
-| 541 | `downloadAttachment` | — |
-| 562 | `pullFullState` | — |
+| 267 | `markLocalChange` | — |
+| 277 | `markPendingCreate` | — |
+| 283 | `clearPendingCreate` | — |
+| 287 | `_persistPendingCreates` | — |
+| 291 | `uploadAttachment` | — |
+| 314 | `uploadTaskAttachments` | — |
+| 322 | `testStorage` | — |
+| 350 | `pushNow` | — |
+| 450 | `reviewTask` | — |
+| 455 | `reimburseTask` | — |
+| 461 | `batchApproveTasks` | — |
+| 476 | `batchReimburseTasks` | — |
+| 491 | `reassignTask` | — |
+| 496 | `saveRiskCheck` | — |
+| 500 | `reviewRisk` | — |
+| 505 | `recordDeletion` | — |
+| 512 | `cancelTask` | — |
+| 518 | `removeDraft` | — |
+| 525 | `deleteTask` | — |
+| 531 | `syncTaskAttachments` | — |
+| 536 | `syncAllAttachments` | — |
+| 543 | `downloadAttachment` | — |
+| 564 | `pullFullState` | — |
 
 
 ### CloudSync（src/core/cloudSync.js，历史匿名模式）
@@ -611,6 +611,17 @@
 - `applyCloudState()` 的 `sigOf()` 增加 `risk_flag / risk_level / risk_amount / risk_reason / risk_source / risk_review / risk_checked_at / ocrItems`，防止云端核对结果变化但卡片不刷新。
 - `riskText()` 同步支持“已忽略核对”和“未核对”，保证 Excel/报表与卡片状态一致。
 - 样式：`reimburse.css` 增加 `.rb-risk-panel--match / --unchecked / --ignored`。
+
+## 6.10 撤销申请后立即移除（v22.2 起）
+
+- 现象：员工在卡片上点“撤销”并确认后，记录仍留在待报销列。
+- 原因：云函数 `cancel` 把 `status` 改为 `cancelled`，但 `list` 仍返回；`mapTask` 把非 reimbursed/supplemented 的状态统一映射成 UI `pending`，于是卡片继续显示。
+- 修复（纯前端，不改云函数）：
+  - `authCloudSync.pullNow()`：映射前过滤 `t.status === 'cancelled'`；`_remote` 保留全部服务端记录，避免影响推送判断。
+  - `reimburse.js loadTasks()`：启动时过滤本地缓存中的 `cancelled` 记录并回写。
+  - `reimburse.js applyCloudState()`：归一化前过滤 `status/serverStatus === 'cancelled'`，兼容旧云端数据。
+  - `cancelTask()` 仍在撤销后调用 `pullNow()`，因此卡片会立即从看板消失。
+- 验证：本地注入“已撤销 + 正常待审批”两条缓存/云状态，加载与应用云端状态后都只剩正常记录；生产页面版本 v22.2、APK v1.0.9。
 - 日期字段加宽到 176px、输入框 100% 居中，避免中文日期溢出。
 - 账号 chip 去重，解决右上角出现两个账号。
 
@@ -650,3 +661,4 @@
 | 批量审批与批量标记已报销（v20） | 第 16 章、本文件 6.7 |
 | 员工直达 / 申请范围 / 桌面顶栏（v21—v22） | 第 17 章、本文件 6.8 |
 | 管理员核对状态常显（v22.1） | 本文件 6.9、CODE_STATE 4.8 |
+| 撤销申请后立即移除（v22.2） | 本文件 6.10、CODE_STATE 4.9 |

@@ -386,9 +386,9 @@ export class ReimburseBoard {
       if (raw === null) return [];
       const parsed = JSON.parse(raw);
       if (!Array.isArray(parsed)) throw new Error('tasks not array');
-      // 🔧 清掉历史遗留的示例任务（SAMPLE 系列），避免删了刷新又出现
-      const cleaned = parsed.filter((t) => !isSampleTask(t));
-      // 包含了示例任务 → 立即回写干净的本地数据，防止 CloudSync 再次把它们推到云端
+      // 🔧 清掉历史遗留的示例任务（SAMPLE 系列）与已撤销申请，避免删了刷新又出现
+      const cleaned = parsed.filter((t) => !isSampleTask(t) && t?.serverStatus !== 'cancelled' && t?.status !== 'cancelled');
+      // 包含了示例任务/已撤销记录 → 立即回写干净的本地数据，防止 CloudSync 再次把它们推到云端
       if (cleaned.length !== parsed.length) {
         try { localStorage.setItem(TASKS_KEY, JSON.stringify(cleaned)); } catch { /* noop */ }
       }
@@ -3490,10 +3490,13 @@ export class ReimburseBoard {
           if (att.written) localWritten.set(att.id, { written: true, voucherName: att.voucherName || '' });
         }
       }
-      const rawIncoming = state.tasks.map((t) => this.normalizeTask(t));
+      const rawIncoming = state.tasks
+        .filter((t) => t?.status !== 'cancelled' && t?.serverStatus !== 'cancelled')
+        .map((t) => this.normalizeTask(t));
       // 🔧 云端若残留内置示例任务，过滤掉并顺手删除，避免再次回到界面
       const sampleIds = new Set(rawIncoming.filter((t) => isSampleTask(t)).map((t) => t.id));
-      const incoming = rawIncoming.filter((t) => !sampleIds.has(t.id));
+      // 已撤销申请不再展示，也不进入本地缓存（服务端可能仍返回历史 cancelled 记录）
+      const incoming = rawIncoming.filter((t) => !sampleIds.has(t.id) && t.serverStatus !== 'cancelled');
       for (const task of incoming) {
         for (const att of task.attachments || []) {
           const local = localWritten.get(att.id);

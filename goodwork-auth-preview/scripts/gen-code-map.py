@@ -19,7 +19,7 @@ SCHEMA = str(Path(ROOT).parent / 'cloudbase-staging/schema.sql')
 BASE_SCHEMA = str(Path(ROOT).parent / 'cloudbase-staging/base-schema.sql')
 
 # 发布后手动更新这两个部署 ID
-PROD_DEP = 'dep_6b1659f6cf38a3e298bc5379'
+PROD_DEP = 'dep_6b165df446392a86aff59b3e'
 PREVIEW_DEP = 'dep_6b0b0483a98b2da956ad9321'
 
 # 从 boot.js 读取 BUILD，避免版本号写死
@@ -416,6 +416,17 @@ code_map = f'''# GOODWORK 代码地图（CODE_MAP）
 - `applyCloudState()` 的 `sigOf()` 增加 `risk_flag / risk_level / risk_amount / risk_reason / risk_source / risk_review / risk_checked_at / ocrItems`，防止云端核对结果变化但卡片不刷新。
 - `riskText()` 同步支持“已忽略核对”和“未核对”，保证 Excel/报表与卡片状态一致。
 - 样式：`reimburse.css` 增加 `.rb-risk-panel--match / --unchecked / --ignored`。
+
+## 6.10 撤销申请后立即移除（v22.2 起）
+
+- 现象：员工在卡片上点“撤销”并确认后，记录仍留在待报销列。
+- 原因：云函数 `cancel` 把 `status` 改为 `cancelled`，但 `list` 仍返回；`mapTask` 把非 reimbursed/supplemented 的状态统一映射成 UI `pending`，于是卡片继续显示。
+- 修复（纯前端，不改云函数）：
+  - `authCloudSync.pullNow()`：映射前过滤 `t.status === 'cancelled'`；`_remote` 保留全部服务端记录，避免影响推送判断。
+  - `reimburse.js loadTasks()`：启动时过滤本地缓存中的 `cancelled` 记录并回写。
+  - `reimburse.js applyCloudState()`：归一化前过滤 `status/serverStatus === 'cancelled'`，兼容旧云端数据。
+  - `cancelTask()` 仍在撤销后调用 `pullNow()`，因此卡片会立即从看板消失。
+- 验证：本地注入“已撤销 + 正常待审批”两条缓存/云状态，加载与应用云端状态后都只剩正常记录；生产页面版本 v22.2、APK v1.0.9。
 - 日期字段加宽到 176px、输入框 100% 居中，避免中文日期溢出。
 - 账号 chip 去重，解决右上角出现两个账号。
 
@@ -455,6 +466,7 @@ code_map = f'''# GOODWORK 代码地图（CODE_MAP）
 | 批量审批与批量标记已报销（v20） | 第 16 章、本文件 6.7 |
 | 员工直达 / 申请范围 / 桌面顶栏（v21—v22） | 第 17 章、本文件 6.8 |
 | 管理员核对状态常显（v22.1） | 本文件 6.9、CODE_STATE 4.8 |
+| 撤销申请后立即移除（v22.2） | 本文件 6.10、CODE_STATE 4.9 |
 '''
 
 # ---------------- CODE_STATE ----------------
@@ -486,7 +498,7 @@ state = f'''# GOODWORK 代码状态快照（CODE_STATE）
 | 预览环境 | ready-puma-d4gmuy5yeca0a8f3c |
 | 云函数 | `api` · Node.js 18.15 · 256MB · 20s |
 | 存储桶 | `tasks` |
-| 安卓安装包 | `/workspace/GOODWORK-Android-v1.0.8.apk`（包名 cn.goodwork.finance · versionCode 9 · 资源内置，非薄壳，含 OCR 模型） |
+| 安卓安装包 | `/workspace/GOODWORK-Android-v1.0.9.apk`（包名 cn.goodwork.finance · versionCode 10 · 资源内置，非薄壳，含 OCR 模型） |
 | 安卓下载地址 | https://37l9gib3n8sziipttw9.traesite.cn/download/GOODWORK.apk |
 | 安卓构建工程 | `/workspace/goodwork-apk`（Capacitor 7；`build-apk.sh` 一键出包） |
 | 安卓签名证书 | `/workspace/GOODWORK-release.jks`（alias `goodwork`，密码由管理员单独保管） |
@@ -560,6 +572,14 @@ state = f'''# GOODWORK 代码状态快照（CODE_STATE）
 - 无数据时管理员可直接“补录金额”；已忽略时可“重新补录”；PDF/表格附件提示改为人工补录。
 - 云端刷新签名纳入 `risk_* / ocrItems`，附件识别结果晚到或轮询时也会触发卡片重渲染。
 - 相关代码：`reimburse.js` 的 `cardHtml()` 与 `applyCloudState()` 内 `sigOf()`；`reimburse.css` 的 `.rb-risk-panel--match/unchecked/ignored`。
+
+## 4.9 撤销申请后立即移除（v22.2 起）
+
+- 服务端 `cancel` 只把状态改为 `cancelled`，`list` 仍会返回该记录；旧版前端把它当成普通待审批卡片，导致“撤销后仍保留”。
+- `authCloudSync.pullNow()` 映射任务时过滤 `status === 'cancelled'`，`_remote` 仍保留完整服务端状态用于推送判断。
+- `reimburse.js` 的 `loadTasks()` 启动时清理本地缓存里的 `cancelled` 记录；`applyCloudState()` 在归一化前再次过滤，避免旧缓存或旧服务端数据回流。
+- 撤销按钮仍走云函数 `cancel`（仅本人 `submitted` 可撤销）；撤销后 `cancelTask()` 拉取云端状态，卡片立即消失。
+- 云函数本次未改动；如需把历史 `cancelled` 行从数据库彻底删除，可在下次云函数发布时把 `cancel` 改为删除并清理附件/OCR。
 
 ## 5. 已知代码限制
 

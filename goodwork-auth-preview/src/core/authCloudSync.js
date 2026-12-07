@@ -248,7 +248,9 @@ export class AuthCloudSync {
     );
     const tasks = [
       ...localOnly,
-      ...serverTasks.map((t) => this.mapTask(t, byTask.get(t.id), ocrByTask.get(t.id))),
+      ...serverTasks
+        .filter((t) => t.status !== 'cancelled')
+        .map((t) => this.mapTask(t, byTask.get(t.id), ocrByTask.get(t.id))),
     ].sort((a, b) => (Number(b.order) || 0) - (Number(a.order) || 0));
     this._remote = new Map(serverTasks.map((t) => [t.id, t]));
     this.applying = true;
