@@ -91,8 +91,9 @@ function compactMoney(n) {
   return num.toLocaleString('zh-CN', { maximumFractionDigits: 0 });
 }
 function riskText(t) {
-  const level = t?.riskReview === 'ignored' ? '' : (t?.riskLevel || '');
-  if (!level) return '—';
+  if (t?.riskReview === 'ignored') return '已忽略核对';
+  const level = t?.riskLevel || '';
+  if (!level) return (t?.attachments?.length ? '未核对' : '—');
   if (level === 'match') return '一致';
   if (level === 'unrecognized') {
     return `未识别${t.riskAmount != null ? `（已识别 ¥${money(t.riskAmount)}）` : ''}`;
@@ -1771,10 +1772,32 @@ export class ReimburseBoard {
     const invoice = task.hasInvoice;
     const cleanContent = esc(task.content).slice(0, 150);
     const collapsed = !!task.collapsed;
-    const riskLevel = task.riskReview === 'ignored' ? '' : (task.riskLevel || '');
+    const isAdmin = !!(window.__AUTH_USER__ && window.__AUTH_USER__.role === 'admin');
+    const ignoredRisk = task.riskReview === 'ignored';
+    const riskLevel = ignoredRisk ? '' : (task.riskLevel || '');
     const riskMeta = RISK_META[riskLevel];
     const riskDiff = task.riskAmount != null ? Math.abs(Number(task.amount) - Number(task.riskAmount)) : null;
-    const isAdmin = !!(window.__AUTH_USER__ && window.__AUTH_USER__.role === 'admin');
+    const hasAttachments = files > 0;
+    const hasImageAttachment = (task.attachments || []).some(isImageAttachment);
+    // 管理员始终能看到金额核对状态：一致 / 待核对 / 不符 / 未识别 / 未核对 / 已忽略 / 无附件
+    const riskBadge = riskMeta
+      ? `<span class="rb-badge rb-badge--${riskMeta.cls}">${riskMeta.label}</span>`
+      : isAdmin && hasAttachments
+        ? `<span class="rb-badge rb-badge--warn">${ignoredRisk ? '已忽略核对' : '金额未核对'}</span>`
+        : isAdmin
+          ? '<span class="rb-badge rb-badge--unknown">无附件</span>'
+          : '';
+    const riskPanelLevel = riskLevel || (ignoredRisk ? 'ignored' : 'unchecked');
+    const riskPanelTitle = riskMeta?.label || (ignoredRisk ? '已忽略核对' : '金额未核对');
+    const riskDefaultReason = ignoredRisk
+      ? '管理员已忽略该笔金额核对。'
+      : hasImageAttachment
+        ? '附件金额尚未完成自动识别，可补录凭证金额后重新比对。'
+        : '附件不是可识别的图片（如 PDF/表格），请管理员补录凭证金额。';
+    const riskReasonText = ignoredRisk
+      ? riskDefaultReason
+      : `${task.riskReason || riskDefaultReason}${task.riskSource === 'manual' ? ' · 人工补录' : ''}${task.riskReview === 'confirmed' ? ' · 已确认' : ''}`;
+    const showRiskPanel = isAdmin ? hasAttachments : (riskMeta && riskLevel !== 'match');
     const canSelect = isAdmin && task.status === 'pending' && ['submitted', 'approved'].includes(task.serverStatus);
     const selected = this.selectedTaskIds.has(task.id);
     return `
@@ -1799,24 +1822,24 @@ export class ReimburseBoard {
               <span class="rb-badge ${invoice ? 'rb-badge--ok' : 'rb-badge--warn'}">${invoice ? '有发票' : '无发票'}</span>
               ${high ? `<span class="rb-badge rb-badge--high">高额配件成本属性</span>` : ''}
               ${files ? `<span class="rb-badge rb-badge--file">${ICON.paperclip}<span>附件 ${files}</span></span>` : ''}
+              ${riskBadge}
               ${task.serverStatus === 'submitted' ? '<span class="rb-badge rb-badge--warn">待审批</span>' : ''}
               ${task.serverStatus === 'approved' ? '<span class="rb-badge rb-badge--ok">待报销</span>' : ''}
               ${task.legacyUnclaimed ? '<span class="rb-badge rb-badge--high">历史待认领</span>' : ''}
-              ${riskMeta ? `<span class="rb-badge rb-badge--${riskMeta.cls}">${riskMeta.label}</span>` : ''}
             </div>
             ${high ? `<div class="rb-high-note">跨月：${task.crossMonth ? '是' : '否'} · 备货成本：${task.stockingCost ? '是' : '否'}</div>` : ''}
-            ${riskMeta && riskLevel !== 'match' ? `
-              <div class="rb-risk-panel rb-risk-panel--${riskLevel}">
+            ${showRiskPanel ? `
+              <div class="rb-risk-panel rb-risk-panel--${riskPanelLevel}">
                 <div class="rb-risk-line">
-                  <b>${riskMeta.label}</b>
-                  <span>申报 ¥${money(task.amount)} · 识别 ${task.riskAmount != null ? `¥${money(task.riskAmount)}` : '—'}${riskDiff != null ? ` · 差额 ¥${money(riskDiff)}` : ''}</span>
+                  <b>${riskPanelTitle}</b>
+                  <span>申报 ¥${money(task.amount)} · 附件识别 ${task.riskAmount != null ? `¥${money(task.riskAmount)}` : '—'}${riskDiff != null ? ` · 差额 ¥${money(riskDiff)}` : ''}</span>
                 </div>
-                <div class="rb-risk-reason">${esc(task.riskReason || '')}${task.riskSource === 'manual' ? ' · 人工补录' : ''}${task.riskReview === 'confirmed' ? ' · 已确认' : ''}</div>
+                <div class="rb-risk-reason">${esc(riskReasonText)}</div>
                 ${task.ocrItems?.length ? `<div class="rb-risk-items">${task.ocrItems.map((o) => `<span>${esc(o.name || '附件')}：${o.status === 'recognized' && o.amount != null ? `¥${money(o.amount)}` : '未识别'}</span>`).join('')}</div>` : ''}
                 ${isAdmin ? `<div class="rb-risk-actions">
-                  <button type="button" class="rb-risk-btn" data-rb="risk-confirm" data-id="${esc(task.id)}">确认无误</button>
-                  <button type="button" class="rb-risk-btn" data-rb="risk-manual" data-id="${esc(task.id)}">补录金额</button>
-                  <button type="button" class="rb-risk-btn ghost" data-rb="risk-ignore" data-id="${esc(task.id)}">忽略</button>
+                  ${riskLevel && task.riskReview !== 'confirmed' ? `<button type="button" class="rb-risk-btn" data-rb="risk-confirm" data-id="${esc(task.id)}">确认无误</button>` : ''}
+                  <button type="button" class="rb-risk-btn" data-rb="risk-manual" data-id="${esc(task.id)}">${ignoredRisk ? '重新补录' : '补录金额'}</button>
+                  ${riskLevel && !ignoredRisk && riskLevel !== 'match' ? `<button type="button" class="rb-risk-btn ghost" data-rb="risk-ignore" data-id="${esc(task.id)}">忽略</button>` : ''}
                 </div>` : ''}
               </div>` : ''}
           </div>
@@ -3486,6 +3509,9 @@ export class ReimburseBoard {
         t.amount, t.applicant, t.department, t.category, t.appliedAt,
         t.order, t.updatedAt, t.hasInvoice, t.invoiceReceived, t.invoiceReceivedAt,
         t.reimbursedAt, t.reimbursedFrom, t.content,
+        t.riskFlag ? 1 : 0, t.riskLevel, t.riskAmount, t.riskReason, t.riskSource,
+        t.riskReview, t.riskCheckedAt,
+        (t.ocrItems || []).map((o) => `${o.attachmentId}:${o.status}:${o.amount}`).join(','),
         (t.attachments || []).map((a) => a.id + ':' + (a.written ? 1 : 0) + ':' + String(a.cloudFileId || '').slice(0, 16)).join('|'),
       ].join('~')).join('\n');
       const nextProc = this.withProcessedBackfill(

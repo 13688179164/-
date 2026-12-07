@@ -19,7 +19,7 @@ SCHEMA = str(Path(ROOT).parent / 'cloudbase-staging/schema.sql')
 BASE_SCHEMA = str(Path(ROOT).parent / 'cloudbase-staging/base-schema.sql')
 
 # 发布后手动更新这两个部署 ID
-PROD_DEP = 'dep_6b142b87de8207963c8fcdc7'
+PROD_DEP = 'dep_6b1659f6cf38a3e298bc5379'
 PREVIEW_DEP = 'dep_6b0b0483a98b2da956ad9321'
 
 # 从 boot.js 读取 BUILD，避免版本号写死
@@ -177,7 +177,7 @@ func_table = table(['行号', 'action'], func_rows)
 code_map = f'''# GOODWORK 代码地图（CODE_MAP）
 
 > 版本：**{VERSION}** · 生成日期：{GEN_DATE} · 对应构建：`BUILD = '{BUILD}'`
-> 配套快照：[CODE_STATE.md](./CODE_STATE.md) · 配套文档：《GOODWORK 报销工作台 v22 代码全面解析》
+> 配套快照：[CODE_STATE.md](./CODE_STATE.md) · 配套文档：《GOODWORK 报销工作台 v22 代码全面解析》（运行代码 v22.1）
 > 重新生成：`python3 scripts/gen-code-map.py`（会同时刷新 CODE_STATE 的文件指纹）
 
 ## 0. 先读这一页
@@ -403,6 +403,19 @@ code_map = f'''# GOODWORK 代码地图（CODE_MAP）
 
 - `body.is-reimburse` 时隐藏全局 `.topbar / .quest-rail / .bottom-bar / .loading / .tooltip`，避免 3D 顶栏与工作台顶栏重叠。
 - 1440px 以下收起云同步/自检/发票/返回场景的文字，账号只显示头像，减少右侧拥挤。
+
+## 6.9 管理员核对状态常显（v22.1 起）
+
+- 触发问题：管理员卡片只在下述条件显示核对角标：`risk_level` 有值且 `risk_review !== 'ignored'`；无识别数据、PDF 附件、识别未完成或管理员忽略后，卡片完全看不到金额核对状态。
+- 修改 `reimburse.js` 的 `cardHtml()`：
+  - 角标状态扩展为 金额一致 / 金额待核对 / 金额不符 / 金额未识别 / 金额未核对 / 已忽略核对 / 无附件。
+  - 管理员对任何有附件的记录都展示核对面板：申报金额、附件识别金额、差额、原因、逐附件明细。
+  - `match` 也展示面板；无数据、已忽略、无附件分别给出对应原因。
+  - 管理员操作：`确认无误`（有识别结果且未确认）、`补录金额`（始终可用；已忽略时显示“重新补录”）、`忽略`（风险/待核对/未识别时可用）。
+  - 非管理员保持原行为：只在存在风险结论且非一致时显示面板。
+- `applyCloudState()` 的 `sigOf()` 增加 `risk_flag / risk_level / risk_amount / risk_reason / risk_source / risk_review / risk_checked_at / ocrItems`，防止云端核对结果变化但卡片不刷新。
+- `riskText()` 同步支持“已忽略核对”和“未核对”，保证 Excel/报表与卡片状态一致。
+- 样式：`reimburse.css` 增加 `.rb-risk-panel--match / --unchecked / --ignored`。
 - 日期字段加宽到 176px、输入框 100% 居中，避免中文日期溢出。
 - 账号 chip 去重，解决右上角出现两个账号。
 
@@ -441,6 +454,7 @@ code_map = f'''# GOODWORK 代码地图（CODE_MAP）
 | 附件金额识别与风险标记（v19） | 第 15 章、本文件 6.6 |
 | 批量审批与批量标记已报销（v20） | 第 16 章、本文件 6.7 |
 | 员工直达 / 申请范围 / 桌面顶栏（v21—v22） | 第 17 章、本文件 6.8 |
+| 管理员核对状态常显（v22.1） | 本文件 6.9、CODE_STATE 4.8 |
 '''
 
 # ---------------- CODE_STATE ----------------
@@ -472,7 +486,7 @@ state = f'''# GOODWORK 代码状态快照（CODE_STATE）
 | 预览环境 | ready-puma-d4gmuy5yeca0a8f3c |
 | 云函数 | `api` · Node.js 18.15 · 256MB · 20s |
 | 存储桶 | `tasks` |
-| 安卓安装包 | `/workspace/GOODWORK-Android-v1.0.7.apk`（包名 cn.goodwork.finance · versionCode 8 · 资源内置，非薄壳，含 OCR 模型） |
+| 安卓安装包 | `/workspace/GOODWORK-Android-v1.0.8.apk`（包名 cn.goodwork.finance · versionCode 9 · 资源内置，非薄壳，含 OCR 模型） |
 | 安卓下载地址 | https://37l9gib3n8sziipttw9.traesite.cn/download/GOODWORK.apk |
 | 安卓构建工程 | `/workspace/goodwork-apk`（Capacitor 7；`build-apk.sh` 一键出包） |
 | 安卓签名证书 | `/workspace/GOODWORK-release.jks`（alias `goodwork`，密码由管理员单独保管） |
@@ -499,7 +513,7 @@ state = f'''# GOODWORK 代码状态快照（CODE_STATE）
 
 发布新版本时，这五处必须一起改，否则浏览器会混合加载新旧模块。
 
-> `sw.js` 的 CACHE 前缀 `v18` 是历史命名，当前内容已到 v19；每次发布递增日期/字母即可，不必改前缀。
+> `sw.js` 的 CACHE 命名包含版本与日期；每次发布递增日期/字母即可。
 
 ## 4. 当前数据与配置事实
 
@@ -519,6 +533,7 @@ state = f'''# GOODWORK 代码状态快照（CODE_STATE）
 - 云函数新增 action：`risk-save`（申请人提交识别结果，服务端复算）、`risk-review`（管理员确认/忽略/补录）。
 - 分级：差额 ≤0.01 一致；>2 且 >5% 风险；其余待核对；全部未识别或部分未识别且未构成风险 → 未识别；含转账截图最高只到待核对。
 - 管理员入口：卡片角标 + 展开面板（确认无误 / 补录金额 / 忽略）；筛选栏“金额核对”；Excel 明细“金额核对”列。
+- v22.1 起管理员卡片始终显示核对状态：金额一致 / 待核对 / 不符 / 未识别 / 未核对 / 已忽略核对 / 无附件；即使没有识别数据也展示申报金额、识别金额（—）和补录入口。
 - 验收结论：6 张真实截图浏览器实测 5 张金额准确；手写收据按设计“未识别”，需人工补录。
 
 ## 4.6 批量审批与批量标记已报销（v20 起）
@@ -537,6 +552,14 @@ state = f'''# GOODWORK 代码状态快照（CODE_STATE）
 - 服务端规则：云函数 `checkApplyLimit()`，在 create/update 校验；历史单据部门+分类不变时放行。
 - 部署状态：服务端校验已随 v21（2026-12-05）部署到 `api` 云函数；前端限制 + 服务端校验双重生效。
 - 桌面顶栏：`body.is-reimburse` 隐藏全局 topbar/quest/bottom/loading；≤1440px 收起次要按钮文字；账号 chip 去重。
+
+## 4.8 管理员核对状态常显（v22.1 起）
+
+- 卡片角标不再依赖 `risk_level`：无识别数据时显示“金额未核对”，`risk_review='ignored'` 显示“已忽略核对”，无附件显示“无附件”。
+- 管理员卡片始终展示核对面板：申报金额、附件识别金额、差额、识别原因与逐附件明细；`match` 也展示，不再只有风险/待核对才展示。
+- 无数据时管理员可直接“补录金额”；已忽略时可“重新补录”；PDF/表格附件提示改为人工补录。
+- 云端刷新签名纳入 `risk_* / ocrItems`，附件识别结果晚到或轮询时也会触发卡片重渲染。
+- 相关代码：`reimburse.js` 的 `cardHtml()` 与 `applyCloudState()` 内 `sigOf()`；`reimburse.css` 的 `.rb-risk-panel--match/unchecked/ignored`。
 
 ## 5. 已知代码限制
 
