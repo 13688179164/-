@@ -210,6 +210,51 @@
   </script>
 
   <script type="module" src="./src/core/pwa.js?v=20261129v4"></script>
-  <script type="module" src="./src/auth/boot.js?v=20261207v6"></script>
+  <script type="module" src="./src/auth/boot.js?v=20261207v8"></script>
+  <script>
+    (function () {
+      var started = Date.now();
+      var timer = setInterval(function () {
+        var gate = document.getElementById('gw-auth-gate');
+        var board = document.querySelector('.rb-shell');
+        var bootError = document.getElementById('gw-boot-error');
+        var pct = document.getElementById('loadingPct');
+        if (gate || board || bootError) { clearInterval(timer); return; }
+        if (Date.now() - started < 15000) return;
+        if (!pct || pct.textContent.trim() !== '0%') { clearInterval(timer); return; }
+        clearInterval(timer);
+        var loading = document.getElementById('loading');
+        if (!loading || document.getElementById('gw-boot-watchdog')) return;
+        var box = document.createElement('div');
+        box.id = 'gw-boot-watchdog';
+        box.style.cssText = 'position:absolute;left:50%;bottom:26px;transform:translateX(-50%);z-index:20;width:min(340px,86vw);padding:14px 16px;border:1px solid rgba(120,130,220,.32);border-radius:12px;background:rgba(12,15,30,.94);color:#e8eaff;font:11px/1.7 -apple-system,"PingFang SC","Microsoft YaHei",sans-serif;text-align:left;box-shadow:0 16px 40px rgba(0,0,0,.5);';
+        box.innerHTML = '<b style="display:block;margin-bottom:4px;font-size:12px;">加载时间较长</b>' +
+          '<span style="color:#9aa0c8;">可能是浏览器缓存了旧版本。清除缓存后会保留登录状态。</span>' +
+          '<button id="gw-boot-watchdog-retry" style="margin-top:10px;width:100%;padding:9px;border:0;border-radius:8px;background:linear-gradient(135deg,#5b5bff,#8b5cf6);color:#fff;font-size:12px;">清除缓存并重试</button>' +
+          '<button id="gw-boot-watchdog-pure" style="margin-top:6px;width:100%;padding:9px;border:1px solid rgba(120,130,220,.4);border-radius:8px;background:rgba(120,130,220,.12);color:#dfe2ff;font-size:12px;">进入纯报销模式</button>';
+        loading.appendChild(box);
+        box.querySelector('#gw-boot-watchdog-pure').onclick = function () {
+          location.href = location.pathname + '?fallback=1';
+        };
+        box.querySelector('#gw-boot-watchdog-retry').onclick = async function () {
+          this.disabled = true;
+          this.textContent = '清理中…';
+          try {
+            if ('serviceWorker' in navigator) {
+              var regs = await navigator.serviceWorker.getRegistrations();
+              await Promise.all(regs.map(function (r) { return r.unregister(); }));
+            }
+          } catch (e) {}
+          try {
+            if (window.caches) {
+              var keys = await caches.keys();
+              await Promise.all(keys.map(function (k) { return caches.delete(k); }));
+            }
+          } catch (e) {}
+          location.reload();
+        };
+      }, 1000);
+    })();
+  </script>
 </body>
 </html>

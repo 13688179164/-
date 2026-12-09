@@ -1,6 +1,6 @@
 # GOODWORK 代码地图（CODE_MAP）
 
-> 版本：**v22.6** · 生成日期：2026-12-07 · 对应构建：`BUILD = 'v22.6'`
+> 版本：**v22.8** · 生成日期：2026-12-09 · 对应构建：`BUILD = 'v22.8'`
 > 配套快照：[CODE_STATE.md](./CODE_STATE.md) · 配套文档：《GOODWORK 报销工作台 v22 代码全面解析》（运行代码 v22.1）
 > 重新生成：`python3 scripts/gen-code-map.py`（会同时刷新 CODE_STATE 的文件指纹）
 
@@ -13,7 +13,7 @@
 2. 读本文件第 1、2 节：知道每个文件负责什么、业务链路怎么走。
 3. 改代码前，用 `grep`/搜索定位真实函数，**不要凭本文记忆直接改**。
 4. 改完按第 7 节“改动协议”执行：改版本号 → 预览验证 → 生产发布 → 更新文档。
-5. 行号是 2026-12-07 快照，代码一变就会漂移；函数名比行号可靠。
+5. 行号是 2026-12-09 快照，代码一变就会漂移；函数名比行号可靠。
 
 ## 1. 一句话架构
 
@@ -24,9 +24,9 @@
 
 | 文件 | 行数 | 职责 | 主要导出 |
 |---|---|---|---|
-| index.html | 215 | 页面入口：样式、canvas、加载层、boot.js | — |
+| index.html | 260 | 页面入口：样式、canvas、加载层、boot.js | — |
 | manifest.json | 37 | PWA 清单：名称 GOODWORK、standalone、图标、start_url | — |
-| src/auth/boot.js | 162 | 登录门、会话检查、profile、动态加载 main.js、账号入口 | — |
+| src/auth/boot.js | 250 | 登录门、会话检查、profile、动态加载 main.js、账号入口 | — |
 | src/main.js | 746 | GoodworkApp：3D 场景、系统装配、工作台实例化、员工直达与返回场景 | — |
 | src/ui/reimburse.js | 5831 | 业务核心 ReimburseBoard：看板/表单/审批/附件/统计/导出/自检 | ReimburseBoard |
 | src/ui/ui.js | 850 | 场景 HUD、面板、Toast、加载层 | UI |
@@ -682,6 +682,20 @@
   - 首次加载清空任务/已处理/待创建 localStorage，清空 IndexedDB `attachments` store，并重置云同步实例的 `_pendingCreates`；
   - 测试页注入旧数据后验证：tasks=0、lsTasks=null、lsProcessed=null、pending=[]、attachmentCount=0、epoch=`20261207-official-start`。
 - 发布：v22.6、部署 `dep_6b1673b40d2b7c24b03b9bfb`、APK v1.0.13（versionCode 14）。
+
+## 6.15 iPhone 加载卡死修复（v22.7—v22.8 起）
+
+- 现象：iPhone 打开工作台停在 0%，进度条不动。
+- 根因：旧版 iOS Safari / 微信 WebView 不支持 import map，`main.js` 的 `import * as THREE from 'three'` 无法解析，动态 import 直接失败；原 `enter()` 把错误抛回登录 catch，加载层无人处理。
+- `boot.js` 修改：
+  - 新增 `openPureBoard(reason)`：隐藏 `#loading` 和 `#scene`，设置 `window.__GW_FALLBACK__`，创建 `AuthCloudSync`（若全局不存在），动态加载 `ReimburseBoard` 并 `open()`；异常时显示 `showBootError()`。
+  - `enter()` 捕获 `main.js` 加载失败后进入纯报销模式；成功后继续执行原有账号 chip 挂载逻辑。
+  - 新增 `?fallback=1`：登录后直接进入纯报销模式，作为旧设备/排障入口。
+  - 新增 `clearCacheAndReload()`：注销 Service Worker、清空 CacheStorage、刷新；不清 localStorage，保留登录。
+- `index.html` 看门狗：
+  - 每 1 秒检查登录门/`.rb-shell`/错误层；15 秒后若 `#loadingPct` 仍为 0%，在加载层插入提示；
+  - 两个按钮：清除缓存并重试、进入纯报销模式（`?fallback=1`）。
+- 验收：生产 `?fallback=1` 登录 heyuexin0010，三列报销台与账号 chip 正常，3D 画布隐藏；版本 v22.8、APK v1.0.14。
 - 日期字段加宽到 176px、输入框 100% 居中，避免中文日期溢出。
 - 账号 chip 去重，解决右上角出现两个账号。
 
@@ -726,3 +740,4 @@
 | 提交后附件金额核对修复（v22.4） | 本文件 6.12、CODE_STATE 4.11 |
 | 支付截图金额识别优化（v22.5） | 本文件 6.13、CODE_STATE 4.12 |
 | 正式启用前数据清理与本地重置（v22.6） | 本文件 6.14、CODE_STATE 4.13 |
+| iPhone 加载卡死修复（v22.7—v22.8） | 本文件 6.15、CODE_STATE 4.14 |

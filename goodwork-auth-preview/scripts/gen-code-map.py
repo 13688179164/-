@@ -19,7 +19,7 @@ SCHEMA = str(Path(ROOT).parent / 'cloudbase-staging/schema.sql')
 BASE_SCHEMA = str(Path(ROOT).parent / 'cloudbase-staging/base-schema.sql')
 
 # 发布后手动更新这两个部署 ID
-PROD_DEP = 'dep_6b1673b40d2b7c24b03b9bfb'
+PROD_DEP = 'dep_6b18fff4dfe41e48ec1ed527'
 PREVIEW_DEP = 'dep_6b0b0483a98b2da956ad9321'
 
 # 从 boot.js 读取 BUILD，避免版本号写死
@@ -485,6 +485,20 @@ code_map = f'''# GOODWORK 代码地图（CODE_MAP）
   - 首次加载清空任务/已处理/待创建 localStorage，清空 IndexedDB `attachments` store，并重置云同步实例的 `_pendingCreates`；
   - 测试页注入旧数据后验证：tasks=0、lsTasks=null、lsProcessed=null、pending=[]、attachmentCount=0、epoch=`20261207-official-start`。
 - 发布：v22.6、部署 `dep_6b1673b40d2b7c24b03b9bfb`、APK v1.0.13（versionCode 14）。
+
+## 6.15 iPhone 加载卡死修复（v22.7—v22.8 起）
+
+- 现象：iPhone 打开工作台停在 0%，进度条不动。
+- 根因：旧版 iOS Safari / 微信 WebView 不支持 import map，`main.js` 的 `import * as THREE from 'three'` 无法解析，动态 import 直接失败；原 `enter()` 把错误抛回登录 catch，加载层无人处理。
+- `boot.js` 修改：
+  - 新增 `openPureBoard(reason)`：隐藏 `#loading` 和 `#scene`，设置 `window.__GW_FALLBACK__`，创建 `AuthCloudSync`（若全局不存在），动态加载 `ReimburseBoard` 并 `open()`；异常时显示 `showBootError()`。
+  - `enter()` 捕获 `main.js` 加载失败后进入纯报销模式；成功后继续执行原有账号 chip 挂载逻辑。
+  - 新增 `?fallback=1`：登录后直接进入纯报销模式，作为旧设备/排障入口。
+  - 新增 `clearCacheAndReload()`：注销 Service Worker、清空 CacheStorage、刷新；不清 localStorage，保留登录。
+- `index.html` 看门狗：
+  - 每 1 秒检查登录门/`.rb-shell`/错误层；15 秒后若 `#loadingPct` 仍为 0%，在加载层插入提示；
+  - 两个按钮：清除缓存并重试、进入纯报销模式（`?fallback=1`）。
+- 验收：生产 `?fallback=1` 登录 heyuexin0010，三列报销台与账号 chip 正常，3D 画布隐藏；版本 v22.8、APK v1.0.14。
 - 日期字段加宽到 176px、输入框 100% 居中，避免中文日期溢出。
 - 账号 chip 去重，解决右上角出现两个账号。
 
@@ -529,6 +543,7 @@ code_map = f'''# GOODWORK 代码地图（CODE_MAP）
 | 提交后附件金额核对修复（v22.4） | 本文件 6.12、CODE_STATE 4.11 |
 | 支付截图金额识别优化（v22.5） | 本文件 6.13、CODE_STATE 4.12 |
 | 正式启用前数据清理与本地重置（v22.6） | 本文件 6.14、CODE_STATE 4.13 |
+| iPhone 加载卡死修复（v22.7—v22.8） | 本文件 6.15、CODE_STATE 4.14 |
 '''
 
 # ---------------- CODE_STATE ----------------
@@ -560,7 +575,7 @@ state = f'''# GOODWORK 代码状态快照（CODE_STATE）
 | 预览环境 | ready-puma-d4gmuy5yeca0a8f3c |
 | 云函数 | `api` · Node.js 18.15 · 256MB · 20s |
 | 存储桶 | `tasks` |
-| 安卓安装包 | `/workspace/GOODWORK-Android-v1.0.13.apk`（包名 cn.goodwork.finance · versionCode 14 · 资源内置，非薄壳，含 OCR 模型） |
+| 安卓安装包 | `/workspace/GOODWORK-Android-v1.0.14.apk`（包名 cn.goodwork.finance · versionCode 15 · 资源内置，非薄壳，含 OCR 模型） |
 | 安卓下载地址 | https://37l9gib3n8sziipttw9.traesite.cn/download/GOODWORK.apk |
 | 安卓构建工程 | `/workspace/goodwork-apk`（Capacitor 7；`build-apk.sh` 一键出包） |
 | 安卓签名证书 | `/workspace/GOODWORK-release.jks`（alias `goodwork`，密码由管理员单独保管） |
@@ -591,7 +606,7 @@ state = f'''# GOODWORK 代码状态快照（CODE_STATE）
 
 ## 4. 当前数据与配置事实
 
-- 生产数据库当前记录数：**2026-12-07 正式启用前已清理**，任务/附件/OCR/审计/已处理记录为 0；保留 10 个账号与表结构。
+- 生产数据库当前记录数：**2026-12-07 正式启用前已清理**，任务/附件/OCR/审计/已处理记录为 0；保留 11 个账号（含 2026-12-09 新增的 `heyuexin0010` 贺粤新）与表结构。
 - 数据清理备份：库内备份表 `*_bak_official_20261207`；本机备份 `/workspace/rollback/cloud-data-20261207/`（db JSON + 80 个存储对象 + manifest）。
 - 生产匿名登录：已关闭；所有访问必须登录。
 - API Key：云函数环境变量 `TCB_API_KEY`，永不过期。
@@ -687,6 +702,20 @@ state = f'''# GOODWORK 代码状态快照（CODE_STATE）
   - 同时清空 `window.__cloudSync._pendingCreates`，避免旧测试任务被重新推回云端；
   - 之后正常使用不再重复清理。
 - 验证：本地注入旧任务、旧已处理事件、待创建 ID 和附件 blob，加载后全部归零，重置标记写入成功。
+
+## 4.14 iPhone 加载卡死修复（v22.7—v22.8 起）
+
+- 现象：员工 iPhone 打开后一直停在 0% 加载页，登录门或报销台不出现。
+- 根因判断：旧版 iOS Safari / 微信内置浏览器不支持 import map，`main.js` 里 `three` 裸模块无法解析，动态 import 被拒绝；boot.js 只把错误抛回登录流程，页面停在加载层。
+- 修复（`src/auth/boot.js`）：
+  - `import('../main.js')` 失败时自动调用 `openPureBoard()`：隐藏加载层和 3D 画布，创建 `AuthCloudSync`，直接加载 `ReimburseBoard`，进入纯 DOM 报销工作台。
+  - 纯报销模式同样挂载账号 chip，云端登录与审批/附件功能保持可用。
+  - 支持 URL `?fallback=1` 手动跳过 3D，便于旧设备或排障时直接进入报销台。
+  - 3D 与备用工作台都失败时显示“工作台加载失败”，提供“清除缓存并重试”。
+- 修复（`index.html` 看门狗）：
+  - 15 秒后若仍无登录门/报销台且加载进度为 0%，显示“加载时间较长”提示；
+  - 提供“清除缓存并重试”（注销 SW + 清空 CacheStorage，保留登录状态）和“进入纯报销模式”（跳转 `?fallback=1`）。
+- 验证：生产 `?fallback=1` 以 heyuexin0010 登录，直接进入三列报销台，账号显示“贺粤新 · 成员”，3D 画布不可见；v22.8 + APK v1.0.14。
 
 ## 5. 已知代码限制
 

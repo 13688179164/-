@@ -1,6 +1,6 @@
 # GOODWORK 代码状态快照（CODE_STATE）
 
-> 快照日期：2026-12-07 · 系统版本：**v22.6** · 构建：`BUILD = 'v22.6'`
+> 快照日期：2026-12-09 · 系统版本：**v22.8** · 构建：`BUILD = 'v22.8'`
 > 用途：判断“文档/索引”是否与当前代码一致；发现漂移时先更新本文件，再改业务代码。
 
 ## 1. 当前部署
@@ -8,14 +8,14 @@
 | 项目 | 值 |
 |---|---|
 | 生产站点 | https://37l9gib3n8sziipttw9.traesite.cn |
-| 生产部署 ID | `dep_6b1673b40d2b7c24b03b9bfb` |
+| 生产部署 ID | `dep_6b18fff4dfe41e48ec1ed527` |
 | 预览站点 | https://37m3azrfslbooai6pa4.traesite.cn |
 | 预览部署 ID | `dep_6b0b0483a98b2da956ad9321` |
 | 生产环境 | attractive-starfish-d0bp2e865971（上海） |
 | 预览环境 | ready-puma-d4gmuy5yeca0a8f3c |
 | 云函数 | `api` · Node.js 18.15 · 256MB · 20s |
 | 存储桶 | `tasks` |
-| 安卓安装包 | `/workspace/GOODWORK-Android-v1.0.13.apk`（包名 cn.goodwork.finance · versionCode 14 · 资源内置，非薄壳，含 OCR 模型） |
+| 安卓安装包 | `/workspace/GOODWORK-Android-v1.0.14.apk`（包名 cn.goodwork.finance · versionCode 15 · 资源内置，非薄壳，含 OCR 模型） |
 | 安卓下载地址 | https://37l9gib3n8sziipttw9.traesite.cn/download/GOODWORK.apk |
 | 安卓构建工程 | `/workspace/goodwork-apk`（Capacitor 7；`build-apk.sh` 一键出包） |
 | 安卓签名证书 | `/workspace/GOODWORK-release.jks`（alias `goodwork`，密码由管理员单独保管） |
@@ -24,8 +24,8 @@
 
 | 文件 | 行数 | SHA-256（前 16 位） |
 |---|---|---|
-| index.html | 215 | `de6be89447721f73` |
-| src/auth/boot.js | 162 | `c3ba7f619dc2c3c4` |
+| index.html | 260 | `a9ff8d5c07110f92` |
+| src/auth/boot.js | 250 | `9ba9246902eef643` |
 | src/main.js | 746 | `919ae0251d447205` |
 | src/ui/reimburse.js | 5831 | `95b93166764385f1` |
 | src/core/authCloudSync.js | 576 | `53753da8bb02b6d1` |
@@ -35,7 +35,7 @@
 | src/core/reimburseConfig.js | 243 | `1ce0bf0fbad691c9` |
 | src/core/pwa.js | 341 | `00706f1fb7992e37` |
 | src/core/env.js | 23 | `5c294d19cd801d2c` |
-| sw.js | 114 | `f86f336ee311c35b` |
+| sw.js | 114 | `3a7921a367257d0e` |
 | manifest.json | 37 | `0e2798bb73693395` |
 | cloudbase-staging/functions/api/index.js | 524 | `e80df6db45421d36` |
 | cloudbase-staging/schema.sql | 65 | `29e4a8aea9a77660` |
@@ -48,13 +48,13 @@
 
 | 位置 | 当前值 |
 |---|---|
-| `index.html` → `boot.js` | `?v=20261207v6` |
+| `index.html` → `boot.js` | `?v=20261207v8` |
 | `boot.js` → `main.js` | `?v=20261207v6` |
 | `main.js` → `reimburse.js` | `?v=20261207v6` |
 | `reimburse.js` → `receiptOcr.js` | `?v=20261207v5` |
-| `boot.js` 的 `BUILD` | `v22.6` |
+| `boot.js` 的 `BUILD` | `v22.8` |
 | `index.html` → `pwa.js` | `?v=20261129v4` |
-| `sw.js` 的 `CACHE` | `gw-shell-v22-6-20261207f` |
+| `sw.js` 的 `CACHE` | `gw-shell-v22-8-20261209b` |
 
 发布新版本时，这五处必须一起改，否则浏览器会混合加载新旧模块。
 
@@ -62,7 +62,7 @@
 
 ## 4. 当前数据与配置事实
 
-- 生产数据库当前记录数：**2026-12-07 正式启用前已清理**，任务/附件/OCR/审计/已处理记录为 0；保留 10 个账号与表结构。
+- 生产数据库当前记录数：**2026-12-07 正式启用前已清理**，任务/附件/OCR/审计/已处理记录为 0；保留 11 个账号（含 2026-12-09 新增的 `heyuexin0010` 贺粤新）与表结构。
 - 数据清理备份：库内备份表 `*_bak_official_20261207`；本机备份 `/workspace/rollback/cloud-data-20261207/`（db JSON + 80 个存储对象 + manifest）。
 - 生产匿名登录：已关闭；所有访问必须登录。
 - API Key：云函数环境变量 `TCB_API_KEY`，永不过期。
@@ -158,6 +158,20 @@
   - 同时清空 `window.__cloudSync._pendingCreates`，避免旧测试任务被重新推回云端；
   - 之后正常使用不再重复清理。
 - 验证：本地注入旧任务、旧已处理事件、待创建 ID 和附件 blob，加载后全部归零，重置标记写入成功。
+
+## 4.14 iPhone 加载卡死修复（v22.7—v22.8 起）
+
+- 现象：员工 iPhone 打开后一直停在 0% 加载页，登录门或报销台不出现。
+- 根因判断：旧版 iOS Safari / 微信内置浏览器不支持 import map，`main.js` 里 `three` 裸模块无法解析，动态 import 被拒绝；boot.js 只把错误抛回登录流程，页面停在加载层。
+- 修复（`src/auth/boot.js`）：
+  - `import('../main.js')` 失败时自动调用 `openPureBoard()`：隐藏加载层和 3D 画布，创建 `AuthCloudSync`，直接加载 `ReimburseBoard`，进入纯 DOM 报销工作台。
+  - 纯报销模式同样挂载账号 chip，云端登录与审批/附件功能保持可用。
+  - 支持 URL `?fallback=1` 手动跳过 3D，便于旧设备或排障时直接进入报销台。
+  - 3D 与备用工作台都失败时显示“工作台加载失败”，提供“清除缓存并重试”。
+- 修复（`index.html` 看门狗）：
+  - 15 秒后若仍无登录门/报销台且加载进度为 0%，显示“加载时间较长”提示；
+  - 提供“清除缓存并重试”（注销 SW + 清空 CacheStorage，保留登录状态）和“进入纯报销模式”（跳转 `?fallback=1`）。
+- 验证：生产 `?fallback=1` 以 heyuexin0010 登录，直接进入三列报销台，账号显示“贺粤新 · 成员”，3D 画布不可见；v22.8 + APK v1.0.14。
 
 ## 5. 已知代码限制
 
