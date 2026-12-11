@@ -19,7 +19,7 @@ SCHEMA = str(Path(ROOT).parent / 'cloudbase-staging/schema.sql')
 BASE_SCHEMA = str(Path(ROOT).parent / 'cloudbase-staging/base-schema.sql')
 
 # 发布后手动更新这两个部署 ID
-PROD_DEP = 'dep_6b18fff4dfe41e48ec1ed527'
+PROD_DEP = 'dep_6b1ba847b9f2232c7386bf36'
 PREVIEW_DEP = 'dep_6b0b0483a98b2da956ad9321'
 
 # 从 boot.js 读取 BUILD，避免版本号写死
@@ -499,6 +499,17 @@ code_map = f'''# GOODWORK 代码地图（CODE_MAP）
   - 每 1 秒检查登录门/`.rb-shell`/错误层；15 秒后若 `#loadingPct` 仍为 0%，在加载层插入提示；
   - 两个按钮：清除缓存并重试、进入纯报销模式（`?fallback=1`）。
 - 验收：生产 `?fallback=1` 登录 heyuexin0010，三列报销台与账号 chip 正常，3D 画布隐藏；版本 v22.8、APK v1.0.14。
+
+## 6.16 场景初始化失败自动进入报销台（v22.9 起）
+
+- 现象：员工手机进入后显示“场景初始化失败，请查看控制台日志。”+ `ERR`，不是 0% 卡死。
+- 根因：`main.js` 底部 `app.boot().catch` 仅更新加载文案；异常发生在场景装配阶段（WebGLRenderer 已创建），未命中 v22.7 的 WebGL 创建失败分支。
+- `main.js` 修改：
+  - 新增 `GoodworkApp.enterReimburseFallback(reason)`：设置 `window.__GW_FALLBACK__`，隐藏 `#loading` 与 `#scene`，`body.is-reimburse`，创建/复用 `ReimburseBoard`，`open()` 后 toast 提示纯数据模式。
+  - WebGLRenderer catch 调用该方法；移除未定义的 `openCloudAttachmentFromUrl()` 调用。
+  - `app.boot().catch` 调用该方法，替代仅显示“场景初始化失败 ERR”。
+- 验收：生产环境 WebGL 被禁用，控制台出现 `Error creating WebGL context`，仍自动进入三列报销台；页面无“场景初始化失败”，账号显示“贺粤新 · 成员”。
+- 发布：v22.9、部署 `dep_6b1ba847b9f2232c7386bf36`、APK v1.0.15（versionCode 16）。
 - 日期字段加宽到 176px、输入框 100% 居中，避免中文日期溢出。
 - 账号 chip 去重，解决右上角出现两个账号。
 
@@ -544,6 +555,7 @@ code_map = f'''# GOODWORK 代码地图（CODE_MAP）
 | 支付截图金额识别优化（v22.5） | 本文件 6.13、CODE_STATE 4.12 |
 | 正式启用前数据清理与本地重置（v22.6） | 本文件 6.14、CODE_STATE 4.13 |
 | iPhone 加载卡死修复（v22.7—v22.8） | 本文件 6.15、CODE_STATE 4.14 |
+| 场景初始化失败自动进入报销台（v22.9） | 本文件 6.16、CODE_STATE 4.15 |
 '''
 
 # ---------------- CODE_STATE ----------------
@@ -575,7 +587,7 @@ state = f'''# GOODWORK 代码状态快照（CODE_STATE）
 | 预览环境 | ready-puma-d4gmuy5yeca0a8f3c |
 | 云函数 | `api` · Node.js 18.15 · 256MB · 20s |
 | 存储桶 | `tasks` |
-| 安卓安装包 | `/workspace/GOODWORK-Android-v1.0.14.apk`（包名 cn.goodwork.finance · versionCode 15 · 资源内置，非薄壳，含 OCR 模型） |
+| 安卓安装包 | `/workspace/GOODWORK-Android-v1.0.15.apk`（包名 cn.goodwork.finance · versionCode 16 · 资源内置，非薄壳，含 OCR 模型） |
 | 安卓下载地址 | https://37l9gib3n8sziipttw9.traesite.cn/download/GOODWORK.apk |
 | 安卓构建工程 | `/workspace/goodwork-apk`（Capacitor 7；`build-apk.sh` 一键出包） |
 | 安卓签名证书 | `/workspace/GOODWORK-release.jks`（alias `goodwork`，密码由管理员单独保管） |
@@ -716,6 +728,16 @@ state = f'''# GOODWORK 代码状态快照（CODE_STATE）
   - 15 秒后若仍无登录门/报销台且加载进度为 0%，显示“加载时间较长”提示；
   - 提供“清除缓存并重试”（注销 SW + 清空 CacheStorage，保留登录状态）和“进入纯报销模式”（跳转 `?fallback=1`）。
 - 验证：生产 `?fallback=1` 以 heyuexin0010 登录，直接进入三列报销台，账号显示“贺粤新 · 成员”，3D 画布不可见；v22.8 + APK v1.0.14。
+
+## 4.15 场景初始化失败自动进入报销台（v22.9 起）
+
+- 现象：员工手机已通过登录，但加载页显示“场景初始化失败，请查看控制台日志。”和 `ERR`，无法进入工作台。
+- 根因：`main.js` 的 `app.boot().catch` 只改了加载文案，没有打开报销台；错误发生在 WebGLRenderer 创建成功之后的场景装配阶段，因此 v22.7 的 WebGL 降级分支没有命中。
+- 修复（`src/main.js`）：
+  - 新增 `GoodworkApp.enterReimburseFallback(reason)`：设置 `__GW_FALLBACK__`，隐藏 `#loading` 与 `#scene`，添加 `body.is-reimburse`，创建/复用 `ReimburseBoard` 并 `open()`；成功后提示“当前设备未加载 3D 场景，报销功能正常使用”。
+  - WebGLRenderer 创建失败的 catch 改为调用该方法，删除原 `openCloudAttachmentFromUrl()` 未定义调用。
+  - `app.boot().catch` 改为调用该方法，不再停留“场景初始化失败 ERR”。
+- 验证：生产环境在 WebGL 被禁用的浏览器中，控制台报 `Error creating WebGL context`，应用自动进入三列报销台，页面无“场景初始化失败”，账号 chip 正常；v22.9 + APK v1.0.15。
 
 ## 5. 已知代码限制
 

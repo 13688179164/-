@@ -106,17 +106,7 @@ class GoodworkApp {
       // 🛠️ 移动端 / 低性能设备无 WebGL2 时的降级：仍可直接进入报销工作台（纯 DOM）
       ui.setLoading(100, '已进入纯数据模式（无 3D 场景）');
       ui.setReady();
-      try {
-        this.reimburse = new ReimburseBoard({
-          onClose: () => {},
-          onToast: (title, desc, type) => this.ui.toast(title, desc, type),
-        });
-        this.reimburse.open();
-        this.openCloudAttachmentFromUrl();
-      } catch (e2) {
-        console.error('降级进入工作台失败', e2);
-        ui.el.loadingStatus.textContent = '当前浏览器不支持 WebGL2，且工作台加载失败。';
-      }
+      this.enterReimburseFallback(err);
       return;
     }
     this.renderer = renderer;
@@ -447,6 +437,37 @@ class GoodworkApp {
 
   /* ---------------- 三阶段运镜 ---------------- */
 
+  enterReimburseFallback(reason) {
+    window.__GW_FALLBACK__ = true;
+    try { this.ui?.setReady?.(); } catch { /* noop */ }
+    const loading = document.getElementById('loading');
+    if (loading) loading.style.display = 'none';
+    const canvas = document.getElementById('scene');
+    if (canvas) canvas.style.display = 'none';
+    document.body.classList.add('is-reimburse');
+    try {
+      if (!this.reimburse) {
+        this.reimburse = new ReimburseBoard({
+          onClose: () => {},
+          onToast: (title, desc, type) => this.ui?.toast?.(title, desc, type),
+        });
+      }
+      this.reimburse.open();
+      setTimeout(() => {
+        try { this.reimburse.toast('已进入报销工作台', '当前设备未加载 3D 场景，报销功能正常使用。', 'ok'); } catch { /* noop */ }
+      }, 900);
+      console.log('[main] 已进入纯报销工作台', reason);
+      return true;
+    } catch (err) {
+      console.error('[main] 纯报销工作台启动失败', err);
+      const status = document.getElementById('loadingStatus');
+      if (status) status.textContent = '3D 场景与报销工作台均未能加载，请清除缓存后重试。';
+      const pct = document.getElementById('loadingPct');
+      if (pct) pct.textContent = 'ERR';
+      return false;
+    }
+  }
+
   enterGarageFlow() {
     if (this.introPlaying) return;
     if (this.focus.active || this.focus.entering) return;
@@ -739,8 +760,5 @@ class GoodworkApp {
 const app = new GoodworkApp();
 app.boot().catch((err) => {
   console.error('GOODWORK boot failed', err);
-  const status = document.getElementById('loadingStatus');
-  if (status) status.textContent = '场景初始化失败，请查看控制台日志。';
-  const pct = document.getElementById('loadingPct');
-  if (pct) pct.textContent = 'ERR';
+  app.enterReimburseFallback(err);
 });

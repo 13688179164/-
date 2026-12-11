@@ -1,6 +1,6 @@
 # GOODWORK 代码地图（CODE_MAP）
 
-> 版本：**v22.8** · 生成日期：2026-12-09 · 对应构建：`BUILD = 'v22.8'`
+> 版本：**v22.9** · 生成日期：2026-12-11 · 对应构建：`BUILD = 'v22.9'`
 > 配套快照：[CODE_STATE.md](./CODE_STATE.md) · 配套文档：《GOODWORK 报销工作台 v22 代码全面解析》（运行代码 v22.1）
 > 重新生成：`python3 scripts/gen-code-map.py`（会同时刷新 CODE_STATE 的文件指纹）
 
@@ -13,7 +13,7 @@
 2. 读本文件第 1、2 节：知道每个文件负责什么、业务链路怎么走。
 3. 改代码前，用 `grep`/搜索定位真实函数，**不要凭本文记忆直接改**。
 4. 改完按第 7 节“改动协议”执行：改版本号 → 预览验证 → 生产发布 → 更新文档。
-5. 行号是 2026-12-09 快照，代码一变就会漂移；函数名比行号可靠。
+5. 行号是 2026-12-11 快照，代码一变就会漂移；函数名比行号可靠。
 
 ## 1. 一句话架构
 
@@ -27,7 +27,7 @@
 | index.html | 260 | 页面入口：样式、canvas、加载层、boot.js | — |
 | manifest.json | 37 | PWA 清单：名称 GOODWORK、standalone、图标、start_url | — |
 | src/auth/boot.js | 250 | 登录门、会话检查、profile、动态加载 main.js、账号入口 | — |
-| src/main.js | 746 | GoodworkApp：3D 场景、系统装配、工作台实例化、员工直达与返回场景 | — |
+| src/main.js | 764 | GoodworkApp：3D 场景、系统装配、工作台实例化、员工直达与返回场景 | — |
 | src/ui/reimburse.js | 5831 | 业务核心 ReimburseBoard：看板/表单/审批/附件/统计/导出/自检 | ReimburseBoard |
 | src/ui/ui.js | 850 | 场景 HUD、面板、Toast、加载层 | UI |
 | src/audio.js | 219 | 环境音与交互音效 | AudioEngine |
@@ -338,20 +338,21 @@
 | 60 | `requestAnimationFrame` | — |
 | 64 | `constructor` | — |
 | 88 | `boot` | — |
-| 336 | `bindUI` | — |
-| 363 | `bindEnvironment` | — |
-| 379 | `handleAction` | — |
-| 415 | `onSelect` | — |
-| 437 | `onSeasonChanged` | — |
-| 450 | `enterGarageFlow` | 三阶段运镜 |
-| 512 | `exitGarageFocus` | 三阶段运镜 |
-| 547 | `startIntro` | 三阶段运镜 |
-| 587 | `updateInteractionState` | 三阶段运镜 |
-| 593 | `resize` | 三阶段运镜 |
-| 602 | `startLoop` | 三阶段运镜 |
-| 647 | `updateStats` | 三阶段运镜 |
-| 669 | `degradeQuality` | 三阶段运镜 |
-| 686 | `exposeDebug` | 三阶段运镜 |
+| 326 | `bindUI` | — |
+| 353 | `bindEnvironment` | — |
+| 369 | `handleAction` | — |
+| 405 | `onSelect` | — |
+| 427 | `onSeasonChanged` | — |
+| 440 | `enterReimburseFallback` | 三阶段运镜 |
+| 471 | `enterGarageFlow` | 三阶段运镜 |
+| 533 | `exitGarageFocus` | 三阶段运镜 |
+| 568 | `startIntro` | 三阶段运镜 |
+| 608 | `updateInteractionState` | 三阶段运镜 |
+| 614 | `resize` | 三阶段运镜 |
+| 623 | `startLoop` | 三阶段运镜 |
+| 668 | `updateStats` | 三阶段运镜 |
+| 690 | `degradeQuality` | 三阶段运镜 |
+| 707 | `exposeDebug` | 三阶段运镜 |
 
 
 ### UI（src/ui/ui.js）
@@ -696,6 +697,17 @@
   - 每 1 秒检查登录门/`.rb-shell`/错误层；15 秒后若 `#loadingPct` 仍为 0%，在加载层插入提示；
   - 两个按钮：清除缓存并重试、进入纯报销模式（`?fallback=1`）。
 - 验收：生产 `?fallback=1` 登录 heyuexin0010，三列报销台与账号 chip 正常，3D 画布隐藏；版本 v22.8、APK v1.0.14。
+
+## 6.16 场景初始化失败自动进入报销台（v22.9 起）
+
+- 现象：员工手机进入后显示“场景初始化失败，请查看控制台日志。”+ `ERR`，不是 0% 卡死。
+- 根因：`main.js` 底部 `app.boot().catch` 仅更新加载文案；异常发生在场景装配阶段（WebGLRenderer 已创建），未命中 v22.7 的 WebGL 创建失败分支。
+- `main.js` 修改：
+  - 新增 `GoodworkApp.enterReimburseFallback(reason)`：设置 `window.__GW_FALLBACK__`，隐藏 `#loading` 与 `#scene`，`body.is-reimburse`，创建/复用 `ReimburseBoard`，`open()` 后 toast 提示纯数据模式。
+  - WebGLRenderer catch 调用该方法；移除未定义的 `openCloudAttachmentFromUrl()` 调用。
+  - `app.boot().catch` 调用该方法，替代仅显示“场景初始化失败 ERR”。
+- 验收：生产环境 WebGL 被禁用，控制台出现 `Error creating WebGL context`，仍自动进入三列报销台；页面无“场景初始化失败”，账号显示“贺粤新 · 成员”。
+- 发布：v22.9、部署 `dep_6b1ba847b9f2232c7386bf36`、APK v1.0.15（versionCode 16）。
 - 日期字段加宽到 176px、输入框 100% 居中，避免中文日期溢出。
 - 账号 chip 去重，解决右上角出现两个账号。
 
@@ -741,3 +753,4 @@
 | 支付截图金额识别优化（v22.5） | 本文件 6.13、CODE_STATE 4.12 |
 | 正式启用前数据清理与本地重置（v22.6） | 本文件 6.14、CODE_STATE 4.13 |
 | iPhone 加载卡死修复（v22.7—v22.8） | 本文件 6.15、CODE_STATE 4.14 |
+| 场景初始化失败自动进入报销台（v22.9） | 本文件 6.16、CODE_STATE 4.15 |
