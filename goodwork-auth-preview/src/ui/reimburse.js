@@ -1838,6 +1838,9 @@ export class ReimburseBoard {
       : `${task.riskReason || riskDefaultReason}${task.riskSource === 'manual' ? ' · 人工补录' : ''}${task.riskReview === 'confirmed' ? ' · 已确认' : ''}`;
     const showRiskPanel = isAdmin ? hasAttachments : (riskMeta && riskLevel !== 'match');
     const canSelect = isAdmin && task.status === 'pending' && ['submitted', 'approved'].includes(task.serverStatus);
+    // 管理员可编辑任意记录；成员可编辑自己的草稿与已提交待审批的申请（已审批/已报销不可改）
+    const canEditTask = isAdmin || !task.serverStatus || ['draft', 'submitted'].includes(task.serverStatus);
+    const canDeleteTask = isAdmin || !task.serverStatus || task.serverStatus === 'draft';
     const selected = this.selectedTaskIds.has(task.id);
     return `
       <article class="rb-card rb-card--${task.status} ${collapsed ? 'is-collapsed' : ''} ${selected ? 'is-selected' : ''}" data-id="${esc(task.id)}" data-card-id="${esc(task.id)}" tabindex="0" aria-expanded="${!collapsed}" aria-label="${esc(task.applicant)} ${esc(task.department)} ${money(task.amount)}，点击${collapsed ? '展开' : '折叠'}详情">
@@ -1914,9 +1917,10 @@ export class ReimburseBoard {
             ${window.__AUTH_USER__ && window.__AUTH_USER__.role === 'admin' && task.legacyUnclaimed
               ? `<button type="button" class="rb-card-action" data-rb="auth-reassign" data-id="${esc(task.id)}" title="认领归属" style="padding:2px 8px;font-size:12px;width:auto">认领</button>` : ''}
             <button type="button" class="rb-card-action rb-card-toggle" data-rb="toggle-card" data-id="${esc(task.id)}" aria-label="${collapsed ? '展开报销详情' : '折叠报销详情'}" title="${collapsed ? '展开' : '折叠'}">${ICON.chevronDown}</button>
-            ${!(window.__AUTH_USER__ && window.__AUTH_USER__.role !== 'admin' && task.serverStatus !== 'draft')
-              ? `<button type="button" class="rb-card-action" data-rb="edit-task" data-id="${esc(task.id)}" aria-label="编辑此报销">${ICON.edit}</button>
-                 <button type="button" class="rb-card-action danger" data-rb="delete-task" data-id="${esc(task.id)}" aria-label="删除此报销">${ICON.trash}</button>` : ''}
+            ${canEditTask
+              ? `<button type="button" class="rb-card-action" data-rb="edit-task" data-id="${esc(task.id)}" aria-label="编辑此报销">${ICON.edit}</button>` : ''}
+            ${canDeleteTask
+              ? `<button type="button" class="rb-card-action danger" data-rb="delete-task" data-id="${esc(task.id)}" aria-label="删除此报销">${ICON.trash}</button>` : ''}
           </div>
         </footer>
       </article>
@@ -2065,7 +2069,10 @@ export class ReimburseBoard {
     const statusOptions = STATUS_LIST.map((s) => `<option value="${s.id}" ${d.status === s.id ? 'selected' : ''}>${s.label}</option>`).join('');
     const memberLocked = !!(authUser && authUser.role !== 'admin');
     const applicantValue = memberLocked ? (authUser.name || '') : d.applicant;
-    const employeeList = [...new Set([...EMPLOYEE_NAMES, ...this.tasks.map((t) => t.applicant)])].filter(Boolean);
+    const accountNames = (this.cloud?.users || [])
+      .filter((u) => u.status === 'active')
+      .map((u) => u.name);
+    const employeeList = [...new Set([...accountNames, ...EMPLOYEE_NAMES, ...this.tasks.map((t) => t.applicant)])].filter(Boolean);
     const deptLocked = restricted && deptList.length <= 1;
     const limitHint = restricted ? applyLimitHint(authUser) + (editingHistorical ? ' 当前记录为历史分类，仅可保持原值。' : '') : '';
     return `
@@ -2361,6 +2368,7 @@ export class ReimburseBoard {
         hasInvoice: !!d.hasInvoice,
         content,
         status: STATUS_MAP[d.status] ? d.status : 'pending',
+        serverStatus: original ? original.serverStatus : undefined,
         highValuePart: highValue,
         crossMonth: highValue ? !!d.crossMonth : null,
         stockingCost: highValue ? !!d.stockingCost : null,

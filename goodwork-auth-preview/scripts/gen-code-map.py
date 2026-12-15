@@ -19,7 +19,7 @@ SCHEMA = str(Path(ROOT).parent / 'cloudbase-staging/schema.sql')
 BASE_SCHEMA = str(Path(ROOT).parent / 'cloudbase-staging/base-schema.sql')
 
 # 发布后手动更新这两个部署 ID
-PROD_DEP = 'dep_6b1ba847b9f2232c7386bf36'
+PROD_DEP = 'dep_6b20f4f96e59e8e97de46146'
 PREVIEW_DEP = 'dep_6b0b0483a98b2da956ad9321'
 
 # 从 boot.js 读取 BUILD，避免版本号写死
@@ -513,6 +513,26 @@ code_map = f'''# GOODWORK 代码地图（CODE_MAP）
 - 日期字段加宽到 176px、输入框 100% 居中，避免中文日期溢出。
 - 账号 chip 去重，解决右上角出现两个账号。
 
+## 6.17 员工可改待审批申请 + 管理员代报归属修复（v22.10 起）
+
+- 需求：员工可以修改“已提交、仍在待审批”的本人申请；管理员代报时选择其他报销人员，申请人必须显示为所选员工，并归属到该员工账号。
+- 前端（`src/ui/reimburse.js`）：
+  - 卡片按钮拆分为 `canEditTask / canDeleteTask`：管理员可编辑任意记录；成员可编辑本人 `draft / submitted`（及尚未上云的本地记录）；`approved / reimbursed / rejected` 仍不可编辑。
+  - 编辑保存时保留原 `serverStatus`，保存后卡片继续显示“待审批”，不会误显示为草稿。
+  - 报销人员下拉合并管理员可见的真实账号姓名（`this.cloud.users`）、内置名单与历史申请人，减少手输姓名不一致。
+- 同步层（`src/core/authCloudSync.js`）：
+  - `create / update` 请求补传 `applicant`；字段变更比较纳入 `applicant`，管理员改报销人员会真正写回云端。
+  - `pullNow()` 缓存管理员可见账号列表 `users`，供下拉使用。
+- 云函数（`cloudbase-staging/functions/api/index.js`）：
+  - 新增 `resolveApplicant()`：管理员代报按姓名或用户名匹配 `goodwork_users`（仅 `active`），写入目标员工 `applicant` 与 `applicant_uid`；查不到账号时保留输入姓名、`applicant_uid=null`、`legacy_unclaimed=true`，不再落到管理员名下。
+  - `create`：成员仍强制本人姓名与 UID；管理员使用代报解析结果，INSERT 增加 `legacy_unclaimed` 列。
+  - `update`：先按 ID 读原记录，管理员可改任意 `draft/submitted` 并同步归属；成员仅可改本人记录，`applicant` 不可改；员工范围校验复用原部门/分类。
+  - `attach / submit / cancel`：管理员可对代报记录上传附件、提交与撤销；成员仍限本人；附件允许在 `submitted` 状态补传（编辑时新增附件）。
+  - `risk-save`：管理员可对代报记录写入金额核对结果，员工仍限本人。
+- 验收：离线 mock 云函数覆盖管理员代报（写入贺粤新/uid）、成员改本人 submitted、成员改他人被拒、管理员补传附件/提交/金额核对；生产发布后由管理员与员工账号各跑一遍。
+- 已知边界：报销人员姓名查不到对应账号时，记录标记“历史待认领”，需管理员在卡片上“认领”归属；管理员代报不套用目标员工的部门/分类限制。
+- 发布：v22.10、APK v1.0.16（versionCode 17）。
+
 ## 7. 改动协议（每次必须执行）
 
 1. **确认版本**：账号菜单 `BUILD`、`CODE_STATE.md`、当前部署 ID 三者一致。
@@ -530,8 +550,8 @@ code_map = f'''# GOODWORK 代码地图（CODE_MAP）
 - 任务列表 `list` 最多返回 200 条，暂无分页。
 - 删除任务只删数据库登记，云存储对象文件保留。
 - “已补充附件”列是旧版遗留，服务端不会产生 `supplemented` 状态。
-- 管理员不能编辑他人单据（`update` 按 `applicant_uid` 过滤）。
 - 驳回 `rejected` 为终态，当前不能重新提交。
+- 管理员代报时若姓名查不到账号，记录落入“历史待认领”，需手动认领；代报不套用目标员工的部门/分类限制。
 
 ## 9. Word 文档章节映射
 
@@ -556,6 +576,7 @@ code_map = f'''# GOODWORK 代码地图（CODE_MAP）
 | 正式启用前数据清理与本地重置（v22.6） | 本文件 6.14、CODE_STATE 4.13 |
 | iPhone 加载卡死修复（v22.7—v22.8） | 本文件 6.15、CODE_STATE 4.14 |
 | 场景初始化失败自动进入报销台（v22.9） | 本文件 6.16、CODE_STATE 4.15 |
+| 员工可改待审批申请 + 管理员代报归属（v22.10） | 本文件 6.17、CODE_STATE 4.16 |
 '''
 
 # ---------------- CODE_STATE ----------------
@@ -587,7 +608,7 @@ state = f'''# GOODWORK 代码状态快照（CODE_STATE）
 | 预览环境 | ready-puma-d4gmuy5yeca0a8f3c |
 | 云函数 | `api` · Node.js 18.15 · 256MB · 20s |
 | 存储桶 | `tasks` |
-| 安卓安装包 | `/workspace/GOODWORK-Android-v1.0.15.apk`（包名 cn.goodwork.finance · versionCode 16 · 资源内置，非薄壳，含 OCR 模型） |
+| 安卓安装包 | `/workspace/GOODWORK-Android-v1.0.16.apk`（包名 cn.goodwork.finance · versionCode 17 · 资源内置，非薄壳，含 OCR 模型） |
 | 安卓下载地址 | https://37l9gib3n8sziipttw9.traesite.cn/download/GOODWORK.apk |
 | 安卓构建工程 | `/workspace/goodwork-apk`（Capacitor 7；`build-apk.sh` 一键出包） |
 | 安卓签名证书 | `/workspace/GOODWORK-release.jks`（alias `goodwork`，密码由管理员单独保管） |
@@ -739,6 +760,14 @@ state = f'''# GOODWORK 代码状态快照（CODE_STATE）
   - `app.boot().catch` 改为调用该方法，不再停留“场景初始化失败 ERR”。
 - 验证：生产环境在 WebGL 被禁用的浏览器中，控制台报 `Error creating WebGL context`，应用自动进入三列报销台，页面无“场景初始化失败”，账号 chip 正常；v22.9 + APK v1.0.15。
 
+## 4.16 员工可改待审批申请 + 管理员代报归属（v22.10 起）
+
+- 员工编辑范围：本人 `submitted`（待审批）与 `draft` 可编辑；`approved / reimbursed / rejected` 仍只读；删除按钮仍只对草稿开放。
+- 管理员代报：`create` 按所选姓名解析 `goodwork_users`，写入员工姓名与 `applicant_uid`；员工列表因此能立即看到该笔；查不到账号则 `legacy_unclaimed=true`，由管理员后续认领。
+- 管理员编辑：`update` 允许任意 `draft/submitted`，可改报销人员并同步归属；`attach/submit/cancel/risk-save` 增加管理员分支，代报后的附件、提交、金额核对不再失败。
+- 前端：编辑保存保留 `serverStatus`；报销人员下拉使用真实账号姓名；`create/update` 请求与变更比较均包含 `applicant`。
+- 验证：离线 mock 覆盖管理员代报写入贺粤新/uid、成员改本人 submitted、成员改他人被拒、管理员补传附件/提交/金额核对；v22.10 + APK v1.0.16。
+
 ## 5. 已知代码限制
 
 | 限制 | 影响 | 相关文件 |
@@ -748,7 +777,7 @@ state = f'''# GOODWORK 代码状态快照（CODE_STATE）
 | list 上限 200 | 数据多时看不全 | 云函数 list |
 | 删除不清理云存储对象 | 存储缓慢增长 | 云函数 remove |
 | `supplemented` 为遗留列 | 该列长期为空 | reimburseConfig / 看板 |
-| 管理员不能编辑他人单据 | 按钮可能可点但保存失败 | 云函数 update |
+| 管理员代报姓名未匹配账号 | 记录落在“历史待认领”，需手动认领 | 云函数 create/update |
 | OCR 只处理图片 | PDF/文档附件不参与金额核对 | receiptOcr.js |
 | 手写/模糊件会“未识别” | 不自动填金额，需管理员补录 | receiptOcr.js / risk-review |
 | OCR 在客户端执行 | 结果属于辅助风控，不替代人工复核 | receiptOcr.js |

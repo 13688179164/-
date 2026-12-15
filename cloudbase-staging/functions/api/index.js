@@ -142,6 +142,26 @@ function appliedAtIso(value) {
   return Number.isNaN(d.getTime()) ? null : d.toISOString();
 }
 
+// 管理员代报：按姓名/用户名解析目标员工账号。
+// 查不到账号时保留输入姓名，归属留空并标记历史待认领，避免落到管理员本人名下。
+async function resolveApplicant(actor, rawName) {
+  const name = text(rawName, 40);
+  if (!name) {
+    return { applicant: actor.name, applicantUid: actor.auth_uid, legacyUnclaimed: false };
+  }
+  const rows = await q(
+    `select auth_uid, name from goodwork_users
+     where status = 'active' and (name = $1 or username = $1)
+     order by case when name = $1 then 0 else 1 end
+     limit 1`,
+    [name]
+  );
+  if (!rows.length) {
+    return { applicant: name, applicantUid: null, legacyUnclaimed: true };
+  }
+  return { applicant: rows[0].name, applicantUid: rows[0].auth_uid, legacyUnclaimed: false };
+}
+
 async function audit(actor, action, targetId, fromStatus, toStatus, detail) {
   await q(
     `insert into goodwork_audit
@@ -230,16 +250,25 @@ exports.main = async (event) => {
         : `GW-RB-${Math.random().toString(36).slice(2, 10)}`;
       const appliedAt = appliedAtIso(event.appliedAt);
       if (!appliedAt) return fail('VALIDATION', '日期格式不正确');
+      let applicant = user.name;
+      let applicantUid = user.auth_uid;
+      let legacyUnclaimed = false;
+      if (user.role === 'admin') {
+        const target = await resolveApplicant(user, event.applicant);
+        applicant = target.applicant;
+        applicantUid = target.applicantUid;
+        legacyUnclaimed = target.legacyUnclaimed;
+      }
       const rows = await q(
         `insert into goodwork_tasks
           (id, applicant, amount, department, category, applied_at, content, status,
-           has_invoice, applicant_uid, writer_device_id, created_at, updated_at)
-         values ($1,$2,$3,$4,$5,$6,$7,'draft',$8,$9,$10,now(),now())
+           has_invoice, applicant_uid, legacy_unclaimed, writer_device_id, created_at, updated_at)
+         values ($1,$2,$3,$4,$5,$6,$7,'draft',$8,$9,$10,$11,now(),now())
          returning id, status, amount, applied_at`,
-        [id, user.name, amount, department, category, appliedAt, content,
-          !!event.hasInvoice, user.auth_uid, 'web']
+        [id, applicant, amount, department, category, appliedAt, content,
+          !!event.hasInvoice, applicantUid, legacyUnclaimed, 'web']
       );
-      await audit(user, 'create', id, null, 'draft', { amount, category });
+      await audit(user, 'create', id, null, 'draft', { amount, category, applicant });
       return { ok: true, task: rows[0] };
     }
 
@@ -251,28 +280,47 @@ exports.main = async (event) => {
       if (!appliedAt) return fail('VALIDATION', '日期格式不正确');
       const department = text(event.department, 40);
       const category = text(event.category, 40);
+      if (!department || !category) return fail('VALIDATION', '部门与分类不能为空');
+      const current = await q(
+        `select id, applicant, applicant_uid, status, department, category, legacy_unclaimed
+         from goodwork_tasks where id=$1`,
+        [id]
+      );
+      if (!current.length) return fail('NOT_FOUND', '报销记录不存在');
+      const row = current[0];
+      if (!['draft', 'submitted'].includes(row.status)) {
+        return fail('INVALID_STATE', '当前状态不允许修改');
+      }
+      // 管理员可修改任意人的待审批申请；成员只能修改自己的
+      if (user.role !== 'admin' && row.applicant_uid !== user.auth_uid) {
+        return fail('FORBIDDEN', '只能修改自己的报销申请');
+      }
       if (applyLimitOf(user)) {
-        const current = await q(
-          `select department, category from goodwork_tasks
-           where id=$1 and applicant_uid=$2 and status in ('draft','submitted')`,
-          [id, user.auth_uid]
-        );
-        if (!current.length) return fail('INVALID_STATE', '当前状态不允许修改');
-        const limitError = checkApplyLimit(user, department, category, current[0]);
+        const limitError = checkApplyLimit(user, department, category, row);
         if (limitError) return fail('FORBIDDEN', limitError);
+      }
+      let applicant = row.applicant;
+      let applicantUid = row.applicant_uid;
+      let legacyUnclaimed = !!row.legacy_unclaimed;
+      if (user.role === 'admin' && event.applicant !== undefined) {
+        const target = await resolveApplicant(user, event.applicant);
+        applicant = target.applicant;
+        applicantUid = target.applicantUid;
+        legacyUnclaimed = target.legacyUnclaimed;
       }
       const rows = await q(
         `update goodwork_tasks
          set amount=$1, department=$2, category=$3, content=$4, has_invoice=$5,
-             applied_at=$6, updated_at=now(), version=version+1
-         where id=$7 and applicant_uid=$8 and status in ('draft','submitted')
-         returning id, status`,
+             applied_at=$6, applicant=$7, applicant_uid=$8, legacy_unclaimed=$9,
+             updated_at=now(), version=version+1
+         where id=$10 and status in ('draft','submitted')
+         returning id, status, applicant, applicant_uid`,
         [amount, department, category, text(event.content, 1000),
           !!event.hasInvoice, appliedAt,
-          id, user.auth_uid]
+          applicant, applicantUid, legacyUnclaimed, id]
       );
       if (!rows.length) return fail('INVALID_STATE', '当前状态不允许修改');
-      await audit(user, 'update', id, rows[0].status, rows[0].status, {});
+      await audit(user, 'update', id, row.status, row.status, { applicant });
       return { ok: true, task: rows[0] };
     }
 
@@ -307,15 +355,23 @@ exports.main = async (event) => {
       const fileID = text(event.fileID, 500);
       const size = Math.max(0, Math.min(Number(event.size) || 0, 10 * 1024 * 1024));
       if (!id || !fileID) return fail('VALIDATION', '附件信息不完整');
-      const own = await q('select id from goodwork_tasks where id = $1 and applicant_uid = $2 and status = $3', [id, user.auth_uid, 'draft']);
-      if (!own.length) return fail('INVALID_STATE', '只能在草稿状态上传附件');
+      const tasks = await q('select id, status, applicant_uid from goodwork_tasks where id = $1', [id]);
+      if (!tasks.length) return fail('NOT_FOUND', '报销记录不存在');
+      const task = tasks[0];
+      if (user.role !== 'admin' && task.applicant_uid !== user.auth_uid) {
+        return fail('FORBIDDEN', '只能为自己的报销上传附件');
+      }
+      // 员工修改已提交的申请时也允许补传附件
+      if (!['draft', 'submitted'].includes(task.status)) {
+        return fail('INVALID_STATE', '当前状态不允许上传附件');
+      }
       const attId = `att-${Math.random().toString(36).slice(2, 10)}`;
       await q(
         `insert into goodwork_attachments (id, task_id, name, size, mime_type, cloud_file_id, uploader_uid, storage_path)
          values ($1,$2,$3,$4,$5,$6,$7,$8)`,
         [attId, id, name, size, mime, fileID, user.auth_uid, fileID]
       );
-      await audit(user, 'attach', id, 'draft', 'draft', { name });
+      await audit(user, 'attach', id, task.status, task.status, { name });
       return { ok: true, attachment: { id: attId, name } };
     }
 
@@ -324,13 +380,22 @@ exports.main = async (event) => {
       if (!id) return fail('VALIDATION', '缺少任务 ID');
       const from = action === 'submit' ? 'draft' : 'submitted';
       const to = action === 'submit' ? 'submitted' : 'cancelled';
-      const rows = await q(
-        `update goodwork_tasks
-         set status = $1, updated_at = now(), version = version + 1
-         where id = $2 and applicant_uid = $3 and status = $4
-         returning id, status`,
-        [to, id, user.auth_uid, from]
-      );
+      // 管理员可提交/撤销代报记录，成员只能操作自己的
+      const rows = user.role === 'admin'
+        ? await q(
+          `update goodwork_tasks
+           set status = $1, updated_at = now(), version = version + 1
+           where id = $2 and status = $3
+           returning id, status`,
+          [to, id, from]
+        )
+        : await q(
+          `update goodwork_tasks
+           set status = $1, updated_at = now(), version = version + 1
+           where id = $2 and applicant_uid = $3 and status = $4
+           returning id, status`,
+          [to, id, user.auth_uid, from]
+        );
       if (!rows.length) return fail('INVALID_STATE', '当前状态不允许此操作');
       await audit(user, action, id, from, to, {});
       return { ok: true, task: rows[0] };
@@ -392,10 +457,15 @@ exports.main = async (event) => {
     if (action === 'risk-save') {
       const id = text(event.taskId, 60);
       if (!id) return fail('VALIDATION', '缺少任务 ID');
-      const own = await q(
-        'select id, amount, status, risk_review from goodwork_tasks where id=$1 and applicant_uid=$2',
-        [id, user.auth_uid]
-      );
+      const own = user.role === 'admin'
+        ? await q(
+          'select id, amount, status, risk_review from goodwork_tasks where id=$1',
+          [id]
+        )
+        : await q(
+          'select id, amount, status, risk_review from goodwork_tasks where id=$1 and applicant_uid=$2',
+          [id, user.auth_uid]
+        );
       if (!own.length) return fail('NOT_FOUND', '报销记录不存在');
       if (!['submitted', 'approved'].includes(own[0].status)) {
         return fail('INVALID_STATE', '仅已提交的报销可以核对附件金额');

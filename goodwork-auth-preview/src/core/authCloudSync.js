@@ -85,6 +85,7 @@ export class AuthCloudSync {
     this.applying = false;
     this.errorDetail = '';
     this.user = null;
+    this.users = [];
     this._remote = new Map();
     this._pushTimer = null;
     this._pollTimer = null;
@@ -226,6 +227,8 @@ export class AuthCloudSync {
   async pullNow({ silent = true } = {}) {
     if (this.applying || !this.connected) return false;
     const out = await this.api('list', {});
+    // 管理员可见账号列表：报销人员下拉用真实账号姓名，避免输入不一致导致归属丢失
+    if (Array.isArray(out.users)) this.users = out.users;
     const byTask = new Map();
     for (const a of out.attachments || []) {
       if (!byTask.has(a.task_id)) byTask.set(a.task_id, []);
@@ -379,6 +382,7 @@ export class AuthCloudSync {
           try {
             await this.api('create', {
               clientId: t.id,
+              applicant: t.applicant,
               amount: t.amount,
               department: t.department,
               category: t.category,
@@ -413,6 +417,7 @@ export class AuthCloudSync {
         // 字段修改：仅草稿/待审批允许
         if (['draft', 'submitted'].includes(rs)) {
           const changed = Number(remote.amount) !== Number(t.amount)
+            || (remote.applicant || '') !== (t.applicant || '')
             || remote.department !== t.department
             || remote.category !== t.category
             || (remote.content || '') !== (t.content || '')
@@ -420,7 +425,7 @@ export class AuthCloudSync {
             || String(remote.applied_at || '').slice(0, 16) !== String(t.appliedAt || '').slice(0, 16);
           if (changed) {
             await this.api('update', {
-              taskId: t.id, amount: t.amount, department: t.department,
+              taskId: t.id, applicant: t.applicant, amount: t.amount, department: t.department,
               category: t.category, appliedAt: withStoreOffset(t.appliedAt), content: t.content,
               hasInvoice: t.hasInvoice,
             });

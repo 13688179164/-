@@ -1,6 +1,6 @@
 # GOODWORK 代码状态快照（CODE_STATE）
 
-> 快照日期：2026-12-11 · 系统版本：**v22.9** · 构建：`BUILD = 'v22.9'`
+> 快照日期：2026-12-15 · 系统版本：**v22.10** · 构建：`BUILD = 'v22.10'`
 > 用途：判断“文档/索引”是否与当前代码一致；发现漂移时先更新本文件，再改业务代码。
 
 ## 1. 当前部署
@@ -8,14 +8,14 @@
 | 项目 | 值 |
 |---|---|
 | 生产站点 | https://37l9gib3n8sziipttw9.traesite.cn |
-| 生产部署 ID | `dep_6b1ba847b9f2232c7386bf36` |
+| 生产部署 ID | `dep_6b20f4f96e59e8e97de46146` |
 | 预览站点 | https://37m3azrfslbooai6pa4.traesite.cn |
 | 预览部署 ID | `dep_6b0b0483a98b2da956ad9321` |
 | 生产环境 | attractive-starfish-d0bp2e865971（上海） |
 | 预览环境 | ready-puma-d4gmuy5yeca0a8f3c |
 | 云函数 | `api` · Node.js 18.15 · 256MB · 20s |
 | 存储桶 | `tasks` |
-| 安卓安装包 | `/workspace/GOODWORK-Android-v1.0.15.apk`（包名 cn.goodwork.finance · versionCode 16 · 资源内置，非薄壳，含 OCR 模型） |
+| 安卓安装包 | `/workspace/GOODWORK-Android-v1.0.16.apk`（包名 cn.goodwork.finance · versionCode 17 · 资源内置，非薄壳，含 OCR 模型） |
 | 安卓下载地址 | https://37l9gib3n8sziipttw9.traesite.cn/download/GOODWORK.apk |
 | 安卓构建工程 | `/workspace/goodwork-apk`（Capacitor 7；`build-apk.sh` 一键出包） |
 | 安卓签名证书 | `/workspace/GOODWORK-release.jks`（alias `goodwork`，密码由管理员单独保管） |
@@ -24,20 +24,20 @@
 
 | 文件 | 行数 | SHA-256（前 16 位） |
 |---|---|---|
-| index.html | 260 | `55ccde264852ce7f` |
-| src/auth/boot.js | 250 | `fefc96525f4530e2` |
-| src/main.js | 764 | `eb1c1dbba57f08e2` |
-| src/ui/reimburse.js | 5831 | `95b93166764385f1` |
-| src/core/authCloudSync.js | 576 | `53753da8bb02b6d1` |
+| index.html | 260 | `9c7806744198fe9e` |
+| src/auth/boot.js | 250 | `1d3c8d12070e2d9e` |
+| src/main.js | 764 | `78e585ba8e200ea4` |
+| src/ui/reimburse.js | 5839 | `6d9d53ab83076dae` |
+| src/core/authCloudSync.js | 581 | `c1645ade39393192` |
 | src/core/receiptOcr.js | 446 | `4e51996ca1868ca1` |
 | src/core/selfcheck.js | 234 | `28bfbb9946a70706` |
 | src/core/env.js | 23 | `5c294d19cd801d2c` |
 | src/core/reimburseConfig.js | 243 | `1ce0bf0fbad691c9` |
 | src/core/pwa.js | 341 | `00706f1fb7992e37` |
 | src/core/env.js | 23 | `5c294d19cd801d2c` |
-| sw.js | 114 | `125e96ced679549e` |
+| sw.js | 114 | `f4689876916fb7d8` |
 | manifest.json | 37 | `0e2798bb73693395` |
-| cloudbase-staging/functions/api/index.js | 524 | `e80df6db45421d36` |
+| cloudbase-staging/functions/api/index.js | 594 | `96a097d9fbf77e21` |
 | cloudbase-staging/schema.sql | 65 | `29e4a8aea9a77660` |
 | cloudbase-staging/base-schema.sql | 51 | `3de88211999d1a85` |
 
@@ -48,13 +48,13 @@
 
 | 位置 | 当前值 |
 |---|---|
-| `index.html` → `boot.js` | `?v=20261211v1` |
-| `boot.js` → `main.js` | `?v=20261211v1` |
-| `main.js` → `reimburse.js` | `?v=20261207v6` |
+| `index.html` → `boot.js` | `?v=20261215v1` |
+| `boot.js` → `main.js` | `?v=20261215v1` |
+| `main.js` → `reimburse.js` | `?v=20261215v1` |
 | `reimburse.js` → `receiptOcr.js` | `?v=20261207v5` |
-| `boot.js` 的 `BUILD` | `v22.9` |
+| `boot.js` 的 `BUILD` | `v22.10` |
 | `index.html` → `pwa.js` | `?v=20261129v4` |
-| `sw.js` 的 `CACHE` | `gw-shell-v22-9-20261211a` |
+| `sw.js` 的 `CACHE` | `gw-shell-v22-10-20261215a` |
 
 发布新版本时，这五处必须一起改，否则浏览器会混合加载新旧模块。
 
@@ -183,6 +183,14 @@
   - `app.boot().catch` 改为调用该方法，不再停留“场景初始化失败 ERR”。
 - 验证：生产环境在 WebGL 被禁用的浏览器中，控制台报 `Error creating WebGL context`，应用自动进入三列报销台，页面无“场景初始化失败”，账号 chip 正常；v22.9 + APK v1.0.15。
 
+## 4.16 员工可改待审批申请 + 管理员代报归属（v22.10 起）
+
+- 员工编辑范围：本人 `submitted`（待审批）与 `draft` 可编辑；`approved / reimbursed / rejected` 仍只读；删除按钮仍只对草稿开放。
+- 管理员代报：`create` 按所选姓名解析 `goodwork_users`，写入员工姓名与 `applicant_uid`；员工列表因此能立即看到该笔；查不到账号则 `legacy_unclaimed=true`，由管理员后续认领。
+- 管理员编辑：`update` 允许任意 `draft/submitted`，可改报销人员并同步归属；`attach/submit/cancel/risk-save` 增加管理员分支，代报后的附件、提交、金额核对不再失败。
+- 前端：编辑保存保留 `serverStatus`；报销人员下拉使用真实账号姓名；`create/update` 请求与变更比较均包含 `applicant`。
+- 验证：离线 mock 覆盖管理员代报写入贺粤新/uid、成员改本人 submitted、成员改他人被拒、管理员补传附件/提交/金额核对；v22.10 + APK v1.0.16。
+
 ## 5. 已知代码限制
 
 | 限制 | 影响 | 相关文件 |
@@ -192,7 +200,7 @@
 | list 上限 200 | 数据多时看不全 | 云函数 list |
 | 删除不清理云存储对象 | 存储缓慢增长 | 云函数 remove |
 | `supplemented` 为遗留列 | 该列长期为空 | reimburseConfig / 看板 |
-| 管理员不能编辑他人单据 | 按钮可能可点但保存失败 | 云函数 update |
+| 管理员代报姓名未匹配账号 | 记录落在“历史待认领”，需手动认领 | 云函数 create/update |
 | OCR 只处理图片 | PDF/文档附件不参与金额核对 | receiptOcr.js |
 | 手写/模糊件会“未识别” | 不自动填金额，需管理员补录 | receiptOcr.js / risk-review |
 | OCR 在客户端执行 | 结果属于辅助风控，不替代人工复核 | receiptOcr.js |
