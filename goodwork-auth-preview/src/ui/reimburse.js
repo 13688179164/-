@@ -308,8 +308,8 @@ export class ReimburseBoard {
     this.filterApplicant = 'all';
     this.filterInvoice = 'all';
     this.filterRisk = 'all';
-    this.filterStart = this.viewDate;
-    this.filterEnd = this.viewDate;
+    this.filterStart = monthStartKey();
+    this.filterEnd = toDateKey();
     this.riskRunning = new Set();
     this.selectedTaskIds = new Set();
     this.batchBusy = false;
@@ -1383,8 +1383,8 @@ export class ReimburseBoard {
     this.openFlag = true;
     this.closing = false;
     this.viewDate = toDateKey();
-    this.filterStart = this.viewDate;
-    this.filterEnd = this.viewDate;
+    this.filterStart = monthStartKey();
+    this.filterEnd = toDateKey();
     this.filterApplicant = 'all';
     this.filterInvoice = 'all';
     this.lastPct = 0;
@@ -1474,9 +1474,9 @@ export class ReimburseBoard {
       case 'filter-reset':
         this.filterApplicant = 'all';
         this.filterInvoice = 'all';
-        this.viewDate = toDateKey();
-        this.filterStart = this.viewDate;
-        this.filterEnd = this.viewDate;
+        this.filterRisk = 'all';
+        this.filterStart = monthStartKey();
+        this.filterEnd = toDateKey();
         this.renderAll();
         break;
       case 'toggle-card': this.toggleCardById(el.dataset.id); break;
@@ -1542,12 +1542,15 @@ export class ReimburseBoard {
 
   /* ---------------- 渲染：整体 ---------------- */
 
+  isDefaultRange() {
+    return this.filterStart === monthStartKey() && this.filterEnd === toDateKey();
+  }
+
   filtersActive() {
-    return this.filterApplicant !== 'all'
-      || this.filterInvoice !== 'all'
-      || this.filterRisk !== 'all'
-      || this.filterStart !== this.filterEnd
-      || this.filterStart !== this.viewDate;
+    if (this.filterApplicant !== 'all' || this.filterInvoice !== 'all' || this.filterRisk !== 'all') return true;
+    // 默认视图为“本月”；单日视图（今日/历史日报）也不标记为筛选
+    if (this.filterStart === this.filterEnd) return this.filterStart !== this.viewDate;
+    return !this.isDefaultRange();
   }
 
   scopeLabel() {
@@ -1594,7 +1597,9 @@ export class ReimburseBoard {
     const scope = this.scopeLabel();
     this.el.dayKicker.textContent = this.filtersActive()
       ? (scope === '今日' ? '今天 / TODAY' : '筛选范围 / RANGE')
-      : (this.viewDate === toDateKey() ? '今天 / TODAY' : '历史日报 / ARCHIVE');
+      : (this.isDefaultRange()
+        ? '本月 / MONTH'
+        : (this.viewDate === toDateKey() ? '今天 / TODAY' : '历史日报 / ARCHIVE'));
     this.renderFilters();
     this.renderCards(previous);
     this.renderBatchBar();
@@ -2013,7 +2018,7 @@ export class ReimburseBoard {
         department,
         category: allowedCats[0] || categoriesFor(department)[0],
         appliedAt: `${this.viewDate}T${time}`,
-        hasInvoice: true,
+        hasInvoice: false,
         content: '',
         status: 'pending',
         highValuePart: false,
@@ -2101,7 +2106,7 @@ export class ReimburseBoard {
         </label>
         <label class="rb-field">
           <span>是否有发票 <em>INVOICE</em></span>
-          <div class="rb-toggle" role="group" aria-label="是否有发票">
+          <div class="rb-toggle rb-toggle--invoice" role="group" aria-label="是否有发票">
             <button type="button" class="${d.hasInvoice ? 'is-active' : ''}" data-toggle-field="hasInvoice" data-toggle-value="true">有发票</button>
             <button type="button" class="${!d.hasInvoice ? 'is-active' : ''}" data-toggle-field="hasInvoice" data-toggle-value="false">无发票</button>
           </div>

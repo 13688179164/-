@@ -19,7 +19,7 @@ SCHEMA = str(Path(ROOT).parent / 'cloudbase-staging/schema.sql')
 BASE_SCHEMA = str(Path(ROOT).parent / 'cloudbase-staging/base-schema.sql')
 
 # 发布后手动更新这两个部署 ID
-PROD_DEP = 'dep_6b20f4f96e59e8e97de46146'
+PROD_DEP = 'dep_6b220a0416277c6ded9e590b'
 PREVIEW_DEP = 'dep_6b0b0483a98b2da956ad9321'
 
 # 从 boot.js 读取 BUILD，避免版本号写死
@@ -533,6 +533,14 @@ code_map = f'''# GOODWORK 代码地图（CODE_MAP）
 - 已知边界：报销人员姓名查不到对应账号时，记录标记“历史待认领”，需管理员在卡片上“认领”归属；管理员代报不套用目标员工的部门/分类限制。
 - 发布：v22.10、APK v1.0.16（versionCode 17）。
 
+## 6.18 默认无发票 + 发票选项金光 + 默认本月视图（v22.11 起）
+
+- 新建报销：`openDrawer()` 的默认值由 `hasInvoice: true` 改为 `false`，表单默认选中“无发票”。
+- 发票切换：标签容器增加 `rb-toggle--invoice`，淡金色边框 + 呼吸光晕，选中项金色渐变、内描边与文字微光；`prefers-reduced-motion` 下关闭动画。
+- 默认视图：构造器与 `open()` 的 `filterStart/filterEnd` 改为「本月 1 日 → 今天」；`filter-reset` 也回到本月。
+- 判定：新增 `isDefaultRange()`；默认本月与单日视图不再被 `filtersActive()` 视为筛选，筛选栏不高亮，顶部标题显示“本月 / MONTH”。
+- 发布：v22.11、APK v1.0.17（versionCode 18）。
+
 ## 7. 改动协议（每次必须执行）
 
 1. **确认版本**：账号菜单 `BUILD`、`CODE_STATE.md`、当前部署 ID 三者一致。
@@ -577,6 +585,7 @@ code_map = f'''# GOODWORK 代码地图（CODE_MAP）
 | iPhone 加载卡死修复（v22.7—v22.8） | 本文件 6.15、CODE_STATE 4.14 |
 | 场景初始化失败自动进入报销台（v22.9） | 本文件 6.16、CODE_STATE 4.15 |
 | 员工可改待审批申请 + 管理员代报归属（v22.10） | 本文件 6.17、CODE_STATE 4.16 |
+| 默认无发票 + 发票金光 + 默认本月（v22.11） | 本文件 6.18、CODE_STATE 4.17 |
 '''
 
 # ---------------- CODE_STATE ----------------
@@ -608,7 +617,7 @@ state = f'''# GOODWORK 代码状态快照（CODE_STATE）
 | 预览环境 | ready-puma-d4gmuy5yeca0a8f3c |
 | 云函数 | `api` · Node.js 18.15 · 256MB · 20s |
 | 存储桶 | `tasks` |
-| 安卓安装包 | `/workspace/GOODWORK-Android-v1.0.16.apk`（包名 cn.goodwork.finance · versionCode 17 · 资源内置，非薄壳，含 OCR 模型） |
+| 安卓安装包 | `/workspace/GOODWORK-Android-v1.0.17.apk`（包名 cn.goodwork.finance · versionCode 18 · 资源内置，非薄壳，含 OCR 模型） |
 | 安卓下载地址 | https://37l9gib3n8sziipttw9.traesite.cn/download/GOODWORK.apk |
 | 安卓构建工程 | `/workspace/goodwork-apk`（Capacitor 7；`build-apk.sh` 一键出包） |
 | 安卓签名证书 | `/workspace/GOODWORK-release.jks`（alias `goodwork`，密码由管理员单独保管） |
@@ -767,6 +776,14 @@ state = f'''# GOODWORK 代码状态快照（CODE_STATE）
 - 管理员编辑：`update` 允许任意 `draft/submitted`，可改报销人员并同步归属；`attach/submit/cancel/risk-save` 增加管理员分支，代报后的附件、提交、金额核对不再失败。
 - 前端：编辑保存保留 `serverStatus`；报销人员下拉使用真实账号姓名；`create/update` 请求与变更比较均包含 `applicant`。
 - 验证：离线 mock 覆盖管理员代报写入贺粤新/uid、成员改本人 submitted、成员改他人被拒、管理员补传附件/提交/金额核对；v22.10 + APK v1.0.16。
+
+## 4.17 默认无发票 + 发票选项金光 + 默认本月视图（v22.11 起）
+
+- 新建报销默认“无发票”，不再默认“有发票”。
+- 有无发票切换加金色光晕（`rb-toggle--invoice`），选中项金色渐变，整体更显眼但不抢主按钮。
+- 进入报销台默认显示本月（本月 1 日至今天），顶部标题显示“本月 / MONTH”；“重置”也回到本月。
+- 默认本月与单日视图不计入“筛选”，筛选栏不显示高亮。
+- 验证：新建表单默认无发票且切换有金光；登录进入后看板与统计均为本月数据；v22.11 + APK v1.0.17。
 
 ## 5. 已知代码限制
 

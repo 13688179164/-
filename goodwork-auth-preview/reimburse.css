@@ -1059,6 +1059,26 @@ body.is-reimburse-drag .rb-card { cursor: grabbing; }
 .rb-toggle button:hover { color: #e2d9c8; background: rgba(216, 180, 119, 0.06); }
 .rb-toggle button.is-active { background: rgba(216, 180, 119, 0.16); color: var(--rb-gold-2); box-shadow: inset 0 0 0 1px rgba(216, 180, 119, 0.2); }
 
+/* 有无发票：默认“无发票”，用淡金光让选项更醒目 */
+.rb-toggle--invoice {
+  border-color: rgba(216, 180, 119, 0.34);
+  box-shadow: 0 0 10px rgba(216, 180, 119, 0.14), inset 0 0 12px rgba(216, 180, 119, 0.06);
+  animation: rb-invoice-glow 3.4s ease-in-out infinite;
+}
+.rb-toggle--invoice button.is-active {
+  background: linear-gradient(180deg, rgba(216, 180, 119, 0.26), rgba(216, 180, 119, 0.13));
+  color: var(--rb-gold-2);
+  box-shadow: inset 0 0 0 1px rgba(216, 180, 119, 0.48), 0 0 10px rgba(216, 180, 119, 0.22);
+  text-shadow: 0 0 8px rgba(240, 220, 170, 0.45);
+}
+@keyframes rb-invoice-glow {
+  0%, 100% { box-shadow: 0 0 8px rgba(216, 180, 119, 0.12), inset 0 0 10px rgba(216, 180, 119, 0.05); }
+  50% { box-shadow: 0 0 16px rgba(216, 180, 119, 0.3), inset 0 0 16px rgba(216, 180, 119, 0.12); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .rb-toggle--invoice { animation: none; }
+}
+
 .rb-section-label {
   display: flex;
   align-items: center;
