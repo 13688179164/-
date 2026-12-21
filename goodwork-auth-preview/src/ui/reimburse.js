@@ -334,6 +334,9 @@ export class ReimburseBoard {
     this.invoiceFilterEnd = '';
     this.statementOpen = false;
     this.statementMonth = currentMonthValue();
+    this.summaryOpen = false;
+    this.summaryThumbToken = 0;
+    this.summaryPreviewUrls = [];
     this.cloudOpen = false;
     this.cloudBusy = false;
     this.applyingCloud = false;
@@ -772,7 +775,7 @@ export class ReimburseBoard {
               <button type="button" class="rb-btn ghost" data-rb="report">${ICON.report}<span>统计报告</span></button>
               <button type="button" class="rb-btn primary" data-rb="export">${ICON.excel}<span>导出 Excel</span></button>
               ${this.canViewAll()
-                ? `<button type="button" class="rb-btn ghost rb-summary-btn" data-rb="summary-export">${ICON.report}<span>报销小结</span></button>`
+                ? `<button type="button" class="rb-btn ghost rb-summary-btn" data-rb="summary">${ICON.report}<span>报销小结</span></button>`
                 : ''}
             </div>
             <div class="rb-folder-row">
@@ -903,6 +906,22 @@ export class ReimburseBoard {
             </div>
           </header>
           <div class="rb-report-body" id="rbReportBody"></div>
+        </div>
+      </div>
+
+      <div class="rb-modal rb-summary-modal" id="rbSummaryModal" aria-hidden="true">
+        <div class="rb-summary-sheet">
+          <header class="rb-report-head">
+            <div>
+              <span class="rb-export-kicker">REIMBURSEMENT SUMMARY / 最近 5 天</span>
+              <h2>报销小结</h2>
+              <p id="rbSummaryMeta"></p>
+            </div>
+            <div class="rb-report-head-actions">
+              <button type="button" class="rb-icon-btn" data-rb="summary-close" aria-label="关闭报销小结">${ICON.close}</button>
+            </div>
+          </header>
+          <div class="rb-summary-body" id="rbSummaryBody"></div>
         </div>
       </div>
 
@@ -1112,6 +1131,9 @@ export class ReimburseBoard {
       report: $('#rbReportModal', shell),
       reportBody: $('#rbReportBody', shell),
       reportRange: $('#rbReportRange', shell),
+      summary: $('#rbSummaryModal', shell),
+      summaryMeta: $('#rbSummaryMeta', shell),
+      summaryBody: $('#rbSummaryBody', shell),
       confirm: $('#rbConfirmModal', shell),
       confirmText: $('#rbConfirmText', shell),
       preview: $('#rbPreviewModal', shell),
@@ -1199,6 +1221,12 @@ export class ReimburseBoard {
       if (downloadAttach) {
         e.preventDefault();
         this.downloadAttachment(downloadAttach.dataset.downloadAttach);
+        return;
+      }
+      const summaryAttach = e.target.closest('[data-summary-attach]');
+      if (summaryAttach) {
+        e.preventDefault();
+        this.openAttachmentPreview(summaryAttach.dataset.taskId, summaryAttach.dataset.attachId);
         return;
       }
       // 点击卡片主体折叠 / 展开
@@ -1372,6 +1400,7 @@ export class ReimburseBoard {
       if (this.statementOpen) { this.closeStatement(); return; }
       if (this.invoiceOpen) { this.closeInvoice(); return; }
       if ($('#rbPreviewModal', this.root).classList.contains('is-open')) { this.closePreview(); return; }
+      if (this.summaryOpen) { this.closeSummary(); return; }
       if (this.el.confirm.classList.contains('is-open')) { this.closeConfirm(); return; }
       if (this.reportOpen) { this.closeReport(); return; }
       if (this.drawerOpen) { this.closeDrawer(); return; }
@@ -1409,6 +1438,7 @@ export class ReimburseBoard {
     this.closeDrawer(true);
     this.closeReport(true);
     this.closeStatement(true);
+    this.closeSummary(true);
     this.closeInvoice(true);
     this.closeCloudModal(true);
     this.closeConfirm(true);
@@ -1534,7 +1564,8 @@ export class ReimburseBoard {
         break;
       case 'invoice-mark': this.markInvoiceReceived(el.dataset.id); break;
       case 'export': this.exportExcel(false); break;
-      case 'summary-export': this.exportSummaryReport(); break;
+      case 'summary': this.openSummary(); break;
+      case 'summary-close': this.closeSummary(); break;
       case 'folder': this.folderAction(); break;
       case 'confirm-cancel': this.closeConfirm(); break;
       case 'confirm-delete': this.confirmDelete(); break;
@@ -3446,7 +3477,7 @@ export class ReimburseBoard {
   syncModalBodyClass() {
     document.body.classList.toggle(
       'is-reimburse-modal',
-      this.reportOpen || this.invoiceOpen || this.statementOpen || this.cloudOpen
+      this.reportOpen || this.invoiceOpen || this.statementOpen || this.cloudOpen || this.summaryOpen
         || this.el.preview.classList.contains('is-open')
     );
   }
@@ -5819,18 +5850,11 @@ export class ReimburseBoard {
 
   /* ---------------- 报销小结（最近 5 天，仅管理员 / 甘文康 / 李古月） ---------------- */
 
-  async exportSummaryReport() {
-    if (!this.canViewAll()) {
-      this.toast('无导出权限', '仅管理员与指定查询账号可以导出报销小结。', 'error');
-      return;
-    }
-    if (this.exporting) return;
+  summarySource() {
     const end = toDateKey();
     const start = addDays(end, -4);
-    // 需要重点提醒的部门/分类
     const flagTargets = ['门店运维', '其他', '投放充值款', '备货产品'];
     const matchesOf = (t) => [...new Set([t.department, t.category].filter((v) => flagTargets.includes(v)))];
-    const isFlagged = (t) => matchesOf(t).length > 0;
     const list = this.tasks
       .filter((t) => {
         const key = dateKeyOf(t.appliedAt);
@@ -5841,213 +5865,179 @@ export class ReimburseBoard {
         if (byName !== 0) return byName;
         return String(a.appliedAt).localeCompare(String(b.appliedAt));
       });
-    if (!list.length) {
-      this.toast('没有可汇总的数据', `最近 5 天（${start} 至 ${end}）没有金额大于 ¥100 的报销申请。`);
-      return;
-    }
-    const statusLabel = (s) => ({
-      draft: '草稿', submitted: '待审批', approved: '待报销',
-      reimbursed: '已报销', rejected: '已驳回', cancelled: '已撤销',
-    }[s] || STATUS_LABEL[s] || s || '—');
-    const byApplicant = new Map();
+    const groups = new Map();
     list.forEach((t) => {
       const key = t.applicant || '未填写';
-      if (!byApplicant.has(key)) byApplicant.set(key, []);
-      byApplicant.get(key).push(t);
+      if (!groups.has(key)) groups.set(key, []);
+      groups.get(key).push(t);
     });
-    const totalAmount = list.reduce((s, t) => s + Number(t.amount || 0), 0);
-    const flaggedCount = list.filter(isFlagged).length;
-    const rangeText = `${start} 至 ${end}`;
-    const fileName = `GOODWORK报销小结_${start}_至_${end}.xlsx`;
-    this.exporting = true;
-    const btn = $('[data-rb="summary-export"]', this.root);
-    if (btn) btn.disabled = true;
-    try {
-      let blob;
-      try {
-        const ExcelJS = await this.loadExcelJS();
-        const wb = new ExcelJS.Workbook();
-        wb.creator = 'GOODWORK FINANCE OS';
-        wb.created = new Date();
-        const ws = wb.addWorksheet('报销小结');
-        ws.columns = [
-          { width: 18 }, { width: 12 }, { width: 16 }, { width: 14 }, { width: 46 },
-          { width: 13 }, { width: 10 }, { width: 12 }, { width: 28 },
-        ];
-        const thin = { style: 'thin', color: { argb: 'FFD9DEE7' } };
-        const border = { top: thin, bottom: thin, left: thin, right: thin };
-        const moneyFmt = '#,##0.00';
-        const headerFill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FF111C2B' } };
-        const headerFont = { name: 'Microsoft YaHei', size: 10, bold: true, color: { argb: 'FFE9DFC9' } };
-        const bodyFont = { name: 'Microsoft YaHei', size: 9, color: { argb: 'FF2A3442' } };
-        const flagFill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FFFFE0B2' } };
-        const flagFont = { name: 'Microsoft YaHei', size: 9, bold: true, color: { argb: 'FF9A3412' } };
-        const groupFill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FFF4EDE0' } };
-        const groupFont = { name: 'Microsoft YaHei', size: 9, bold: true, color: { argb: 'FF6B5327' } };
-        const styleRow = (row, count, options = {}) => {
-          for (let c = 1; c <= count; c += 1) {
-            const cell = row.getCell(c);
-            cell.font = options.font || bodyFont;
-            cell.border = border;
-            cell.alignment = {
-              vertical: 'middle',
-              wrapText: true,
-              horizontal: options.center?.includes(c) ? 'center' : 'left',
-            };
-          }
-          for (const c of options.money || []) {
-            const cell = row.getCell(c);
-            cell.numFmt = moneyFmt;
-            cell.alignment = { vertical: 'middle', horizontal: 'right' };
-          }
-        };
+    return { start, end, list, groups, matchesOf };
+  }
 
-        const titleRow = ws.addRow(['GOODWORK 报销小结（最近 5 天）']);
-        ws.mergeCells(`A${titleRow.number}:I${titleRow.number}`);
-        titleRow.height = 34;
-        for (let c = 1; c <= 9; c += 1) {
-          const cell = titleRow.getCell(c);
-          cell.fill = headerFill;
-          cell.border = border;
-        }
-        titleRow.getCell(1).font = { name: 'Microsoft YaHei', size: 16, bold: true, color: { argb: 'FFF0DCAA' } };
-        titleRow.getCell(1).alignment = { vertical: 'middle', horizontal: 'left' };
+  openSummary() {
+    if (!this.canViewAll()) {
+      this.toast('无查看权限', '仅管理员与指定查询账号可以查看报销小结。', 'error');
+      return;
+    }
+    const data = this.summarySource();
+    const total = data.list.reduce((s, t) => s + Number(t.amount || 0), 0);
+    this.el.summaryMeta.textContent = data.list.length
+      ? `${data.start} 至 ${data.end} · 金额 > ¥100 · ${data.list.length} 笔 · ¥${money(total)}`
+      : `${data.start} 至 ${data.end} · 金额 > ¥100 · 暂无符合条件的数据`;
+    this.el.summaryBody.innerHTML = this.summaryHtml(data);
+    this.summaryOpen = true;
+    this.el.summary.classList.add('is-open');
+    this.el.summary.setAttribute('aria-hidden', 'false');
+    this.syncModalBodyClass();
+    this.el.summaryBody.scrollTop = 0;
+    this.hydrateSummaryThumbs();
+  }
 
-        const metaRow = ws.addRow([
-          `统计区间：${rangeText} · 金额门槛：> ¥100.00 · 共 ${list.length} 笔 / ¥${money(totalAmount)} · 重点分类 ${flaggedCount} 笔 · 生成时间：${localTimestamp()}`,
-        ]);
-        ws.mergeCells(`A${metaRow.number}:I${metaRow.number}`);
-        metaRow.getCell(1).font = { name: 'Microsoft YaHei', size: 9, color: { argb: 'FF6B5B3E' } };
-        metaRow.getCell(1).alignment = { vertical: 'middle', wrapText: true };
+  closeSummary() {
+    if (!this.summaryOpen) return;
+    this.summaryOpen = false;
+    this.summaryThumbToken += 1;
+    this.el.summary.classList.remove('is-open');
+    this.el.summary.setAttribute('aria-hidden', 'true');
+    this.summaryPreviewUrls.forEach((u) => { try { URL.revokeObjectURL(u); } catch { /* noop */ } });
+    this.summaryPreviewUrls = [];
+    this.syncModalBodyClass();
+  }
 
-        const noteRow = ws.addRow(['重点提醒分类：门店运维 / 其他 / 投放充值款 / 备货产品（以橙色底纹标出，请在审批与报销时重点核对）']);
-        ws.mergeCells(`A${noteRow.number}:I${noteRow.number}`);
-        for (let c = 1; c <= 9; c += 1) noteRow.getCell(c).fill = flagFill;
-        noteRow.getCell(1).font = flagFont;
-        noteRow.getCell(1).alignment = { vertical: 'middle', wrapText: true };
+  summaryStatusLabel(s) {
+    return {
+      draft: '草稿', submitted: '待审批', approved: '待报销',
+      reimbursed: '已报销', rejected: '已驳回', cancelled: '已撤销',
+    }[s] || STATUS_LABEL[s] || s || '—';
+  }
 
-        ws.addRow([]);
-        const summaryLabelRow = ws.addRow(['申请人汇总']);
-        ws.mergeCells(`A${summaryLabelRow.number}:D${summaryLabelRow.number}`);
-        for (let c = 1; c <= 4; c += 1) summaryLabelRow.getCell(c).fill = groupFill;
-        summaryLabelRow.getCell(1).font = groupFont;
+  summaryHtml(data) {
+    const { start, end, list, groups, matchesOf } = data;
+    if (!list.length) {
+      return `<div class="rb-report-empty">
+        <span>SUMMARY / 最近 5 天</span>
+        <h3>暂无符合条件的报销</h3>
+        <p>统计区间 ${start} 至 ${end}，未找到金额大于 ¥100 的报销申请。</p>
+      </div>`;
+    }
+    const total = list.reduce((s, t) => s + Number(t.amount || 0), 0);
+    const flagged = list.filter((t) => matchesOf(t).length > 0);
+    const attachCount = list.reduce((s, t) => s + (t.attachments?.length || 0), 0);
+    const personSum = [...groups.entries()].map(([name, items]) => ({
+      name,
+      count: items.length,
+      amount: items.reduce((s, t) => s + Number(t.amount || 0), 0),
+      flagCount: items.filter((t) => matchesOf(t).length > 0).length,
+    }));
 
-        const summaryHead = ws.addRow(['申请人', '笔数', '合计金额（元）', '重点分类笔数']);
-        styleRow(summaryHead, 4, { font: headerFont, center: [1, 2, 3, 4] });
-        for (let c = 1; c <= 4; c += 1) summaryHead.getCell(c).fill = headerFill;
+    const metrics = `<div class="rb-report-metrics rb-summary-metrics">
+      <div class="rb-report-metric hero"><span>合计金额</span><b>¥${money(total)}</b><small>金额 > ¥100</small></div>
+      <div class="rb-report-metric"><span>申请笔数</span><b>${list.length}</b><small>最近 5 天</small></div>
+      <div class="rb-report-metric"><span>申请人</span><b>${groups.size}</b><small>按人汇总</small></div>
+      <div class="rb-report-metric"><span>重点分类</span><b>${flagged.length}</b><small>橙色标出</small></div>
+      <div class="rb-report-metric"><span>附件</span><b>${attachCount}</b><small>可直接查看</small></div>
+    </div>`;
 
-        [...byApplicant.entries()].forEach(([applicant, items]) => {
-          const sum = items.reduce((s, t) => s + Number(t.amount || 0), 0);
-          const flagCount = items.filter(isFlagged).length;
-          const row = ws.addRow([applicant, items.length, sum, flagCount]);
-          styleRow(row, 4, { center: [1, 2, 4], money: [3] });
-          if (flagCount > 0) {
-            row.getCell(4).font = flagFont;
-            row.getCell(4).fill = flagFill;
-          }
-        });
-        const summaryTotal = ws.addRow(['合计', list.length, totalAmount, flaggedCount]);
-        styleRow(summaryTotal, 4, { font: { name: 'Microsoft YaHei', size: 9, bold: true, color: { argb: 'FF2A3442' } }, center: [1, 2, 4], money: [3] });
-        summaryTotal.getCell(1).fill = groupFill;
+    const people = `<div class="rb-summary-people">
+      ${personSum.map((p) => `<div class="rb-summary-person-card">
+        <span class="rb-avatar">${esc(String(p.name).slice(0, 1) || '?')}</span>
+        <div class="rb-summary-person-copy">
+          <b>${esc(p.name)}</b>
+          <span>${p.count} 笔${p.flagCount ? ` · <em>重点 ${p.flagCount} 笔</em>` : ''}</span>
+        </div>
+        <strong>¥${money(p.amount)}</strong>
+      </div>`).join('')}
+    </div>`;
 
-        ws.addRow([]);
-        const detailHead = ws.addRow(['日期', '申请人', '部门', '分类', '报销内容', '金额（元）', '发票', '状态', '重点提醒']);
-        styleRow(detailHead, 9, { font: headerFont, center: [1, 2, 3, 4, 6, 7, 8, 9] });
-        for (let c = 1; c <= 9; c += 1) detailHead.getCell(c).fill = headerFill;
+    const groupsHtml = [...groups.entries()].map(([name, items]) => {
+      const sum = items.reduce((s, t) => s + Number(t.amount || 0), 0);
+      const flagCount = items.filter((t) => matchesOf(t).length > 0).length;
+      const rows = items.map((t) => {
+        const matched = matchesOf(t);
+        return `<article class="rb-summary-item ${matched.length ? 'is-flag' : ''}">
+          <div class="rb-summary-item-main">
+            <div class="rb-summary-item-top">
+              <span class="rb-summary-date">${formatDateTime(t.appliedAt)}</span>
+              <span class="rb-badge rb-badge--file">${esc(t.department || '—')} · ${esc(t.category || '—')}</span>
+              ${matched.length ? '<span class="rb-summary-flag">重点提醒</span>' : ''}
+              <span class="rb-badge ${t.hasInvoice ? 'rb-badge--ok' : 'rb-badge--warn'}">${t.hasInvoice ? '有发票' : '无发票'}</span>
+              <span class="rb-badge rb-badge--warn">${this.summaryStatusLabel(t.serverStatus)}</span>
+              <b class="rb-summary-amount">¥${money(t.amount)}</b>
+            </div>
+            <p class="rb-summary-content">${esc(t.content || '未填写报销内容')}</p>
+          </div>
+          ${this.summaryAttachmentsHtml(t)}
+        </article>`;
+      }).join('');
+      return `<section class="rb-summary-group">
+        <header class="rb-summary-group-head">
+          <div class="rb-card-person">
+            <span class="rb-avatar">${esc(String(name).slice(0, 1) || '?')}</span>
+            <div><b>${esc(name)}</b><span>${items.length} 笔 · 重点 ${flagCount} 笔</span></div>
+          </div>
+          <strong>¥${money(sum)}</strong>
+        </header>
+        <div class="rb-summary-items">${rows}</div>
+      </section>`;
+    }).join('');
 
-        [...byApplicant.entries()].forEach(([applicant, items]) => {
-          const sum = items.reduce((s, t) => s + Number(t.amount || 0), 0);
-          const groupRow = ws.addRow([`【${applicant}】 共 ${items.length} 笔 · ¥${money(sum)}`]);
-          ws.mergeCells(`A${groupRow.number}:I${groupRow.number}`);
-          groupRow.height = 22;
-          for (let c = 1; c <= 9; c += 1) {
-            const cell = groupRow.getCell(c);
-            cell.fill = groupFill;
-            cell.border = border;
-          }
-          groupRow.getCell(1).font = groupFont;
-          groupRow.getCell(1).alignment = { vertical: 'middle', horizontal: 'left' };
+    return `${metrics}
+      <div class="rb-report-section">
+        <div class="rb-report-section-head"><div><span>PEOPLE / 申请人</span><h3>申请人汇总</h3></div><p>${groups.size} 人 · ${list.length} 笔</p></div>
+        ${people}
+      </div>
+      <div class="rb-report-section">
+        <div class="rb-report-section-head"><div><span>DETAILS / 明细</span><h3>按申请人查看报销内容</h3></div><p>点击附件缩略图可直接查看原件</p></div>
+        ${groupsHtml}
+      </div>
+      <div class="rb-report-foot">统计口径：最近 5 天（${start} 至 ${end}）且金额 > ¥100；门店运维 / 其他 / 投放充值款 / 备货产品以橙色标出。</div>`;
+  }
 
-          items.forEach((t) => {
-            const matched = matchesOf(t);
-            const row = ws.addRow([
-              formatDateTime(t.appliedAt),
-              t.applicant || '未填写',
-              t.department || '—',
-              t.category || '—',
-              t.content || '—',
-              Number(t.amount) || 0,
-              t.hasInvoice ? '有' : '无',
-              statusLabel(t.serverStatus),
-              matched.length ? `重点提醒：${matched.join(' / ')}` : '—',
-            ]);
-            styleRow(row, 9, { center: [1, 2, 3, 4, 6, 7, 8], money: [6] });
-            if (matched.length) {
-              for (let c = 1; c <= 9; c += 1) row.getCell(c).fill = flagFill;
-              [4, 9].forEach((c) => { row.getCell(c).font = flagFont; });
-              row.getCell(9).alignment = { vertical: 'middle', horizontal: 'left', wrapText: true };
-            }
-          });
-        });
-
-        const grandTotal = ws.addRow(['合计', '', '', '', `${list.length} 笔`, totalAmount, '', '', `重点分类 ${flaggedCount} 笔`]);
-        styleRow(grandTotal, 9, { font: { name: 'Microsoft YaHei', size: 9, bold: true, color: { argb: 'FF2A3442' } }, center: [5, 9], money: [6] });
-        grandTotal.getCell(1).fill = groupFill;
-
-        const buffer = await wb.xlsx.writeBuffer();
-        blob = new Blob([buffer], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
-      } catch (excelJsErr) {
-        // ExcelJS 不可用时退回普通 Excel，至少保留文字提醒
-        console.warn('报销小结 ExcelJS 生成失败，回退普通 Excel', excelJsErr);
-        const XLSX = await this.loadXLSX();
-        const aoa = [
-          ['GOODWORK 报销小结（最近 5 天）'],
-          [`统计区间：${rangeText} · 金额门槛：> ¥100.00 · 共 ${list.length} 笔 / ¥${money(totalAmount)} · 重点分类 ${flaggedCount} 笔`],
-          ['重点提醒分类：门店运维 / 其他 / 投放充值款 / 备货产品'],
-          [],
-          ['申请人汇总'],
-          ['申请人', '笔数', '合计金额（元）', '重点分类笔数'],
-        ];
-        [...byApplicant.entries()].forEach(([applicant, items]) => {
-          aoa.push([
-            applicant, items.length,
-            items.reduce((s, t) => s + Number(t.amount || 0), 0),
-            items.filter(isFlagged).length,
-          ]);
-        });
-        aoa.push(['合计', list.length, totalAmount, flaggedCount]);
-        aoa.push([]);
-        aoa.push(['日期', '申请人', '部门', '分类', '报销内容', '金额（元）', '发票', '状态', '重点提醒']);
-        list.forEach((t) => {
-          const matched = matchesOf(t);
-          aoa.push([
-            formatDateTime(t.appliedAt), t.applicant || '未填写', t.department || '—', t.category || '—',
-            t.content || '—', Number(t.amount) || 0, t.hasInvoice ? '有' : '无',
-            statusLabel(t.serverStatus), matched.length ? `重点提醒：${matched.join(' / ')}` : '—',
-          ]);
-        });
-        const ws = XLSX.utils.aoa_to_sheet(aoa);
-        ws['!cols'] = [{ wch: 18 }, { wch: 12 }, { wch: 16 }, { wch: 14 }, { wch: 46 }, { wch: 13 }, { wch: 10 }, { wch: 12 }, { wch: 28 }];
-        const wb = XLSX.utils.book_new();
-        XLSX.utils.book_append_sheet(wb, ws, '报销小结');
-        const buffer = XLSX.write(wb, { bookType: 'xlsx', type: 'array' });
-        blob = new Blob([buffer], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
+  summaryAttachmentsHtml(task) {
+    const files = task.attachments || [];
+    if (!files.length) return '<div class="rb-summary-files is-empty">无附件</div>';
+    const shown = files.slice(0, 4);
+    const rest = files.length - shown.length;
+    const buttons = shown.map((a) => {
+      const common = `data-summary-attach data-task-id="${esc(task.id)}" data-attach-id="${esc(a.id)}" title="查看附件 ${esc(a.name || '附件')}"`;
+      if (isImageAttachment(a)) {
+        return `<button type="button" class="rb-summary-thumb" ${common}>
+          <img data-summary-img data-task-id="${esc(task.id)}" data-attach-id="${esc(a.id)}" alt="${esc(a.name || '附件')}" />
+          <span class="rb-summary-thumb-loading">加载中</span>
+        </button>`;
       }
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      a.href = url;
-      a.download = fileName;
-      document.body.appendChild(a);
-      a.click();
-      a.remove();
-      setTimeout(() => URL.revokeObjectURL(url), 5000);
-      this.toast('报销小结已导出', `最近 5 天 ${list.length} 笔 · ${byApplicant.size} 人 · 重点分类 ${flaggedCount} 笔。`, 'ok');
-    } catch (err) {
-      console.error(err);
-      this.toast('报销小结导出失败', err?.message || '请稍后重试。');
-    } finally {
-      this.exporting = false;
-      if (btn) btn.disabled = false;
+      return `<button type="button" class="rb-summary-file" ${common}>
+        <span class="rb-summary-file-icon">${ICON.file}</span><span>${esc(a.name || '附件')}</span>
+      </button>`;
+    }).join('');
+    return `<div class="rb-summary-files">${buttons}${rest > 0 ? `<span class="rb-summary-more">+${rest}</span>` : ''}</div>`;
+  }
+
+  async hydrateSummaryThumbs() {
+    const token = ++this.summaryThumbToken;
+    const nodes = $$('[data-summary-img]', this.el.summaryBody);
+    for (const img of nodes) {
+      if (token !== this.summaryThumbToken || !this.summaryOpen) return;
+      const task = this.tasks.find((t) => t.id === img.dataset.taskId);
+      const meta = task?.attachments?.find((a) => a.id === img.dataset.attachId);
+      const wrap = img.closest('.rb-summary-thumb');
+      const markMissing = () => {
+        wrap?.classList.add('is-missing');
+        const hint = wrap?.querySelector('.rb-summary-thumb-loading');
+        if (hint) hint.textContent = '无法加载';
+      };
+      if (!meta) { markMissing(); continue; }
+      try {
+        const blob = await this.ensureAttachmentBlob(meta);
+        if (token !== this.summaryThumbToken || !this.summaryOpen) return;
+        if (!blob) { markMissing(); continue; }
+        const url = URL.createObjectURL(blob);
+        this.summaryPreviewUrls.push(url);
+        img.src = url;
+        wrap?.classList.add('is-ready');
+      } catch {
+        markMissing();
+      }
     }
   }
 

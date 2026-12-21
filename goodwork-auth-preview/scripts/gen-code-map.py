@@ -19,7 +19,7 @@ SCHEMA = str(Path(ROOT).parent / 'cloudbase-staging/schema.sql')
 BASE_SCHEMA = str(Path(ROOT).parent / 'cloudbase-staging/base-schema.sql')
 
 # 发布后手动更新这两个部署 ID
-PROD_DEP = 'dep_6b28d83184b0d49e1d6e087e'
+PROD_DEP = 'dep_6b28db150b1454b066573cb7'
 PREVIEW_DEP = 'dep_6b0b0483a98b2da956ad9321'
 
 # 从 boot.js 读取 BUILD，避免版本号写死
@@ -549,6 +549,17 @@ code_map = f'''# GOODWORK 代码地图（CODE_MAP）
 - 报表结构（ExcelJS，失败自动回退 XLSX）：申请人汇总（笔数/合计/重点分类笔数）+ 按申请人分组的明细（日期、申请人、部门、分类、报销内容、金额、发票、状态、重点提醒）。
 - 特殊提醒颜色：部门或分类命中「门店运维 / 其他 / 投放充值款 / 备货产品」时整行橙色底纹，分类与提醒列加粗橙字，并标注“重点提醒：xxx”。
 - 发布：v22.12、APK v1.0.18（versionCode 19）。
+- v22.13 起改为看板内网页视图，不再导出 Excel，见 6.20。
+
+## 6.20 报销小结改为网页视图（v22.13 起）
+
+- v22.12 的“报销小结”是 Excel 导出；本版改为点击按钮后在看板内打开网页，不下载文件。
+- 新增 `#rbSummaryModal`：标题、统计区间（最近 5 天、金额 > ¥100）、合计金额 / 笔数 / 申请人数 / 重点分类数 / 附件数。
+- 内容：申请人汇总卡片 + 按申请人分组的明细；每条显示时间、部门·分类、重点提醒、发票、状态、金额与报销内容。
+- 附件：图片直接显示缩略图（本机缓存优先，缺失时自动云端下载），PDF/文档显示文件名；点击缩略图或文件直接打开原有附件预览弹层，可查看原件或下载。
+- 交互：关闭时释放缩略图 ObjectURL；Esc 先关附件预览、再关小结；权限仍仅管理员、甘文康、李古月。
+- 验收：本地 mock 5 条（3 条重点分类、4 张缩略图），浏览器实测 `RESULT PASS items=5 flags=3 thumbs=4`，无控制台错误。
+- 发布：v22.13、APK v1.0.19（versionCode 20）。
 
 ## 7. 改动协议（每次必须执行）
 
@@ -597,6 +608,7 @@ code_map = f'''# GOODWORK 代码地图（CODE_MAP）
 | 员工可改待审批申请 + 管理员代报归属（v22.10） | 本文件 6.17、CODE_STATE 4.16 |
 | 默认无发票 + 发票金光 + 默认本月（v22.11） | 本文件 6.18、CODE_STATE 4.17 |
 | 查询全部权限 + 报销小结导出（v22.12） | 本文件 6.19、CODE_STATE 4.18 |
+| 报销小结改为网页视图（v22.13） | 本文件 6.20、CODE_STATE 4.19 |
 '''
 
 # ---------------- CODE_STATE ----------------
@@ -628,7 +640,7 @@ state = f'''# GOODWORK 代码状态快照（CODE_STATE）
 | 预览环境 | ready-puma-d4gmuy5yeca0a8f3c |
 | 云函数 | `api` · Node.js 18.15 · 256MB · 20s |
 | 存储桶 | `tasks` |
-| 安卓安装包 | `/workspace/GOODWORK-Android-v1.0.18.apk`（包名 cn.goodwork.finance · versionCode 19 · 资源内置，非薄壳，含 OCR 模型） |
+| 安卓安装包 | `/workspace/GOODWORK-Android-v1.0.19.apk`（包名 cn.goodwork.finance · versionCode 20 · 资源内置，非薄壳，含 OCR 模型） |
 | 安卓下载地址 | https://37l9gib3n8sziipttw9.traesite.cn/download/GOODWORK.apk |
 | 安卓构建工程 | `/workspace/goodwork-apk`（Capacitor 7；`build-apk.sh` 一键出包） |
 | 安卓签名证书 | `/workspace/GOODWORK-release.jks`（alias `goodwork`，密码由管理员单独保管） |
@@ -803,6 +815,14 @@ state = f'''# GOODWORK 代码状态快照（CODE_STATE）
 - 新增“报销小结”导出（仅管理员 + 上述两个账号）：固定最近 5 天、金额 > ¥100；含申请人汇总与按人分组的明细。
 - 门店运维 / 其他 / 投放充值款 / 备货产品：整行橙色底纹 + “重点提醒”列，便于优先核对。
 - 验证：离线 mock 云函数确认甘文康 `viewAll=true` 且 `list` 无 UID 过滤、普通成员仍过滤；v22.12 + APK v1.0.18。
+
+## 4.19 报销小结改为网页视图（v22.13 起）
+
+- “报销小结”不再导出 Excel，改为在看板内打开网页弹层，最近 5 天、金额 > ¥100。
+- 指标：合计金额、笔数、申请人数、重点分类数、附件数；申请人汇总卡片 + 按人分组明细。
+- 附件：图片显示缩略图，点击直接打开预览；PDF/文档显示文件名并可点击查看。
+- 门店运维 / 其他 / 投放充值款 / 备货产品：橙色边条、底纹与“重点提醒”标签。
+- 验证：本地 mock 5 条数据浏览器实测通过（5 条明细、3 条重点、4 张缩略图）；v22.13 + APK v1.0.19。
 
 ## 5. 已知代码限制
 
