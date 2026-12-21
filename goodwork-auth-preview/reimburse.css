@@ -387,7 +387,9 @@ body.is-reimburse .loading { display: none !important; }
 .rb-presets button:hover { color: var(--rb-gold-2); background: rgba(216, 180, 119, 0.1); }
 .rb-presets button.is-active { color: var(--rb-gold-2); border-color: rgba(216, 180, 119, 0.35); background: rgba(216, 180, 119, 0.1); }
 
-.rb-export-actions { display: flex; gap: 6px; }
+.rb-export-actions { display: flex; gap: 6px; flex-wrap: wrap; }
+.rb-summary-btn { border-color: rgba(216, 180, 119, 0.42); color: var(--rb-gold-2); background: rgba(216, 180, 119, 0.08); }
+.rb-summary-btn:hover { border-color: rgba(216, 180, 119, 0.66); background: rgba(216, 180, 119, 0.16); color: #ffe9bd; }
 
 .rb-btn {
   min-height: 34px;

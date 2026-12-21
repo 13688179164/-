@@ -179,6 +179,7 @@ export class AuthCloudSync {
     return {
       id: t.id,
       applicant: t.applicant || '',
+      applicantUid: t.applicant_uid || '',
       amount: Number(t.amount) || 0,
       department: t.department || '其他',
       category: t.category || '其他',

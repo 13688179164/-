@@ -2,7 +2,7 @@ import cloudbase from '../../vendor/cloudbase-v3.esm.js';
 import { resolveEnv } from '../core/env.js?v=20261129v2';
 
 const ENV = resolveEnv();
-const BUILD = 'v22.11';
+const BUILD = 'v22.12';
 window.__GW_BUILD__ = BUILD;
 const app = cloudbase.init({ env: ENV });
 const auth = app.auth();
@@ -68,9 +68,9 @@ function injectGate() {
 }
 
 async function boot() {
-  const MAIN_URL = '../main.js?v=20261216v1';
-  const REIMBURSE_URL = '../ui/reimburse.js?v=20261216v1';
-  const AUTH_CLOUD_URL = '../core/authCloudSync.js?v=20261216v1';
+  const MAIN_URL = '../main.js?v=20261221v1';
+  const REIMBURSE_URL = '../ui/reimburse.js?v=20261221v1';
+  const AUTH_CLOUD_URL = '../core/authCloudSync.js?v=20261221v1';
 
   async function clearCacheAndReload() {
     try {

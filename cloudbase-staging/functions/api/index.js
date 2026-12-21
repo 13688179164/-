@@ -90,6 +90,16 @@ function applyLimitOf(user) {
   return EMPLOYEE_APPLY_LIMITS[user.name] || EMPLOYEE_APPLY_LIMITS[user.username] || null;
 }
 
+// 可查看全部报销记录的账号（按姓名匹配；管理员天然拥有）。
+// 仅扩大查询范围，不授予审批、报销、改归属等管理员操作。
+const VIEW_ALL_NAMES = ['甘文康', '李古月'];
+
+function canViewAll(user) {
+  if (!user) return false;
+  if (user.role === 'admin') return true;
+  return VIEW_ALL_NAMES.includes(user.name);
+}
+
 function checkApplyLimit(user, department, category, previous) {
   const rule = applyLimitOf(user);
   if (!rule) return null;
@@ -174,7 +184,7 @@ async function audit(actor, action, targetId, fromStatus, toStatus, detail) {
 async function listTasks(user, status) {
   const params = [];
   let where = '1=1';
-  if (user.role !== 'admin') {
+  if (!canViewAll(user)) {
     params.push(user.auth_uid);
     where += ` and applicant_uid = $${params.length}`;
   }
@@ -228,7 +238,16 @@ exports.main = async (event) => {
 
     if (action === 'profile') {
       await q('update goodwork_users set last_login_at = now() where auth_uid = $1', [user.auth_uid]);
-      return { ok: true, user: { username: user.username, name: user.name, role: user.role } };
+      return {
+        ok: true,
+        user: {
+          uid: user.auth_uid,
+          username: user.username,
+          name: user.name,
+          role: user.role,
+          viewAll: canViewAll(user),
+        },
+      };
     }
 
     if (action === 'list') {

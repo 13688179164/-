@@ -771,6 +771,9 @@ export class ReimburseBoard {
             <div class="rb-export-actions">
               <button type="button" class="rb-btn ghost" data-rb="report">${ICON.report}<span>统计报告</span></button>
               <button type="button" class="rb-btn primary" data-rb="export">${ICON.excel}<span>导出 Excel</span></button>
+              ${this.canViewAll()
+                ? `<button type="button" class="rb-btn ghost rb-summary-btn" data-rb="summary-export">${ICON.report}<span>报销小结</span></button>`
+                : ''}
             </div>
             <div class="rb-folder-row">
               <div class="rb-folder-info">
@@ -1531,6 +1534,7 @@ export class ReimburseBoard {
         break;
       case 'invoice-mark': this.markInvoiceReceived(el.dataset.id); break;
       case 'export': this.exportExcel(false); break;
+      case 'summary-export': this.exportSummaryReport(); break;
       case 'folder': this.folderAction(); break;
       case 'confirm-cancel': this.closeConfirm(); break;
       case 'confirm-delete': this.confirmDelete(); break;
@@ -1810,6 +1814,20 @@ export class ReimburseBoard {
     });
   }
 
+  // 可查看全部报销的账号（管理员 + 甘文康 / 李古月，服务端下发 viewAll）
+  canViewAll() {
+    const u = window.__AUTH_USER__;
+    return !!(u && (u.role === 'admin' || u.viewAll));
+  }
+
+  // 是否为当前登录人自己的申请：优先用账号 UID，旧数据回退到姓名
+  isOwnTask(task) {
+    const u = window.__AUTH_USER__;
+    if (!u) return true;
+    if (task?.applicantUid && u.uid) return task.applicantUid === u.uid;
+    return !!(task?.applicant && u.name && task.applicant === u.name);
+  }
+
   cardHtml(task) {
     const files = task.attachments.length;
     const high = task.highValuePart;
@@ -1817,6 +1835,7 @@ export class ReimburseBoard {
     const cleanContent = esc(task.content).slice(0, 150);
     const collapsed = !!task.collapsed;
     const isAdmin = !!(window.__AUTH_USER__ && window.__AUTH_USER__.role === 'admin');
+    const isOwn = this.isOwnTask(task);
     const ignoredRisk = task.riskReview === 'ignored';
     const riskLevel = ignoredRisk ? '' : (task.riskLevel || '');
     const riskMeta = RISK_META[riskLevel];
@@ -1843,9 +1862,9 @@ export class ReimburseBoard {
       : `${task.riskReason || riskDefaultReason}${task.riskSource === 'manual' ? ' · 人工补录' : ''}${task.riskReview === 'confirmed' ? ' · 已确认' : ''}`;
     const showRiskPanel = isAdmin ? hasAttachments : (riskMeta && riskLevel !== 'match');
     const canSelect = isAdmin && task.status === 'pending' && ['submitted', 'approved'].includes(task.serverStatus);
-    // 管理员可编辑任意记录；成员可编辑自己的草稿与已提交待审批的申请（已审批/已报销不可改）
-    const canEditTask = isAdmin || !task.serverStatus || ['draft', 'submitted'].includes(task.serverStatus);
-    const canDeleteTask = isAdmin || !task.serverStatus || task.serverStatus === 'draft';
+    // 管理员可编辑任意记录；成员/查询账号只能编辑自己的草稿与已提交待审批的申请
+    const canEditTask = isAdmin || (isOwn && (!task.serverStatus || ['draft', 'submitted'].includes(task.serverStatus)));
+    const canDeleteTask = isAdmin || (isOwn && (!task.serverStatus || task.serverStatus === 'draft'));
     const selected = this.selectedTaskIds.has(task.id);
     return `
       <article class="rb-card rb-card--${task.status} ${collapsed ? 'is-collapsed' : ''} ${selected ? 'is-selected' : ''}" data-id="${esc(task.id)}" data-card-id="${esc(task.id)}" tabindex="0" aria-expanded="${!collapsed}" aria-label="${esc(task.applicant)} ${esc(task.department)} ${money(task.amount)}，点击${collapsed ? '展开' : '折叠'}详情">
@@ -1917,7 +1936,7 @@ export class ReimburseBoard {
                  <button type="button" class="rb-card-action" data-rb="auth-reject" data-id="${esc(task.id)}" title="驳回" style="padding:2px 8px;font-size:12px;width:auto">驳回</button>` : ''}
             ${window.__AUTH_USER__ && window.__AUTH_USER__.role === 'admin' && task.serverStatus === 'approved'
               ? `<button type="button" class="rb-card-action" data-rb="auth-reimburse" data-id="${esc(task.id)}" title="标记已报销" style="padding:2px 8px;font-size:12px;width:auto">标记已报销</button>` : ''}
-            ${window.__AUTH_USER__ && window.__AUTH_USER__.role !== 'admin' && task.serverStatus === 'submitted'
+            ${window.__AUTH_USER__ && window.__AUTH_USER__.role !== 'admin' && isOwn && task.serverStatus === 'submitted'
               ? `<button type="button" class="rb-card-action" data-rb="auth-cancel" data-id="${esc(task.id)}" title="撤销申请" style="padding:2px 8px;font-size:12px;width:auto">撤销</button>` : ''}
             ${window.__AUTH_USER__ && window.__AUTH_USER__.role === 'admin' && task.legacyUnclaimed
               ? `<button type="button" class="rb-card-action" data-rb="auth-reassign" data-id="${esc(task.id)}" title="认领归属" style="padding:2px 8px;font-size:12px;width:auto">认领</button>` : ''}
@@ -2001,6 +2020,11 @@ export class ReimburseBoard {
     if (editing) {
       const task = this.tasks.find((t) => t.id === taskId);
       if (!task) return;
+      const authUser = window.__AUTH_USER__;
+      if (authUser && authUser.role !== 'admin' && !this.isOwnTask(task)) {
+        this.toast('不能编辑', '只能编辑自己的报销申请。', 'error');
+        return;
+      }
       this.draft = JSON.parse(JSON.stringify(task));
       this.draftExisting = this.draft.attachments.map((a) => ({ ...a }));
       this.draft.attachments = [];
@@ -2760,6 +2784,11 @@ export class ReimburseBoard {
   openDeleteConfirm(id) {
     const task = this.tasks.find((t) => t.id === id);
     if (!task) return;
+    const authUser = window.__AUTH_USER__;
+    if (authUser && authUser.role !== 'admin' && !this.isOwnTask(task)) {
+      this.toast('不能删除', '只能删除自己的报销申请。', 'error');
+      return;
+    }
     this.confirmId = id;
     const isAdmin = !!(window.__AUTH_USER__ && window.__AUTH_USER__.role === 'admin');
     this.el.confirmText.innerHTML = isAdmin
@@ -2781,6 +2810,11 @@ export class ReimburseBoard {
     const task = this.tasks.find((t) => t.id === id);
     if (task && window.__AUTH_USER__) {
       const isAdmin = window.__AUTH_USER__.role === 'admin';
+      if (!isAdmin && !this.isOwnTask(task)) {
+        this.toast('不能删除', '只能删除自己的报销申请。', 'error');
+        this.closeConfirm(true);
+        return;
+      }
       try {
         if (isAdmin) {
           await this.cloud.deleteTask(id);
@@ -5780,6 +5814,240 @@ export class ReimburseBoard {
     } finally {
       this.exporting = false;
       btns.forEach((b) => { b.disabled = false; });
+    }
+  }
+
+  /* ---------------- 报销小结（最近 5 天，仅管理员 / 甘文康 / 李古月） ---------------- */
+
+  async exportSummaryReport() {
+    if (!this.canViewAll()) {
+      this.toast('无导出权限', '仅管理员与指定查询账号可以导出报销小结。', 'error');
+      return;
+    }
+    if (this.exporting) return;
+    const end = toDateKey();
+    const start = addDays(end, -4);
+    // 需要重点提醒的部门/分类
+    const flagTargets = ['门店运维', '其他', '投放充值款', '备货产品'];
+    const matchesOf = (t) => [...new Set([t.department, t.category].filter((v) => flagTargets.includes(v)))];
+    const isFlagged = (t) => matchesOf(t).length > 0;
+    const list = this.tasks
+      .filter((t) => {
+        const key = dateKeyOf(t.appliedAt);
+        return key >= start && key <= end && Number(t.amount) > 100;
+      })
+      .sort((a, b) => {
+        const byName = String(a.applicant || '').localeCompare(String(b.applicant || ''), 'zh-CN');
+        if (byName !== 0) return byName;
+        return String(a.appliedAt).localeCompare(String(b.appliedAt));
+      });
+    if (!list.length) {
+      this.toast('没有可汇总的数据', `最近 5 天（${start} 至 ${end}）没有金额大于 ¥100 的报销申请。`);
+      return;
+    }
+    const statusLabel = (s) => ({
+      draft: '草稿', submitted: '待审批', approved: '待报销',
+      reimbursed: '已报销', rejected: '已驳回', cancelled: '已撤销',
+    }[s] || STATUS_LABEL[s] || s || '—');
+    const byApplicant = new Map();
+    list.forEach((t) => {
+      const key = t.applicant || '未填写';
+      if (!byApplicant.has(key)) byApplicant.set(key, []);
+      byApplicant.get(key).push(t);
+    });
+    const totalAmount = list.reduce((s, t) => s + Number(t.amount || 0), 0);
+    const flaggedCount = list.filter(isFlagged).length;
+    const rangeText = `${start} 至 ${end}`;
+    const fileName = `GOODWORK报销小结_${start}_至_${end}.xlsx`;
+    this.exporting = true;
+    const btn = $('[data-rb="summary-export"]', this.root);
+    if (btn) btn.disabled = true;
+    try {
+      let blob;
+      try {
+        const ExcelJS = await this.loadExcelJS();
+        const wb = new ExcelJS.Workbook();
+        wb.creator = 'GOODWORK FINANCE OS';
+        wb.created = new Date();
+        const ws = wb.addWorksheet('报销小结');
+        ws.columns = [
+          { width: 18 }, { width: 12 }, { width: 16 }, { width: 14 }, { width: 46 },
+          { width: 13 }, { width: 10 }, { width: 12 }, { width: 28 },
+        ];
+        const thin = { style: 'thin', color: { argb: 'FFD9DEE7' } };
+        const border = { top: thin, bottom: thin, left: thin, right: thin };
+        const moneyFmt = '#,##0.00';
+        const headerFill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FF111C2B' } };
+        const headerFont = { name: 'Microsoft YaHei', size: 10, bold: true, color: { argb: 'FFE9DFC9' } };
+        const bodyFont = { name: 'Microsoft YaHei', size: 9, color: { argb: 'FF2A3442' } };
+        const flagFill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FFFFE0B2' } };
+        const flagFont = { name: 'Microsoft YaHei', size: 9, bold: true, color: { argb: 'FF9A3412' } };
+        const groupFill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FFF4EDE0' } };
+        const groupFont = { name: 'Microsoft YaHei', size: 9, bold: true, color: { argb: 'FF6B5327' } };
+        const styleRow = (row, count, options = {}) => {
+          for (let c = 1; c <= count; c += 1) {
+            const cell = row.getCell(c);
+            cell.font = options.font || bodyFont;
+            cell.border = border;
+            cell.alignment = {
+              vertical: 'middle',
+              wrapText: true,
+              horizontal: options.center?.includes(c) ? 'center' : 'left',
+            };
+          }
+          for (const c of options.money || []) {
+            const cell = row.getCell(c);
+            cell.numFmt = moneyFmt;
+            cell.alignment = { vertical: 'middle', horizontal: 'right' };
+          }
+        };
+
+        const titleRow = ws.addRow(['GOODWORK 报销小结（最近 5 天）']);
+        ws.mergeCells(`A${titleRow.number}:I${titleRow.number}`);
+        titleRow.height = 34;
+        for (let c = 1; c <= 9; c += 1) {
+          const cell = titleRow.getCell(c);
+          cell.fill = headerFill;
+          cell.border = border;
+        }
+        titleRow.getCell(1).font = { name: 'Microsoft YaHei', size: 16, bold: true, color: { argb: 'FFF0DCAA' } };
+        titleRow.getCell(1).alignment = { vertical: 'middle', horizontal: 'left' };
+
+        const metaRow = ws.addRow([
+          `统计区间：${rangeText} · 金额门槛：> ¥100.00 · 共 ${list.length} 笔 / ¥${money(totalAmount)} · 重点分类 ${flaggedCount} 笔 · 生成时间：${localTimestamp()}`,
+        ]);
+        ws.mergeCells(`A${metaRow.number}:I${metaRow.number}`);
+        metaRow.getCell(1).font = { name: 'Microsoft YaHei', size: 9, color: { argb: 'FF6B5B3E' } };
+        metaRow.getCell(1).alignment = { vertical: 'middle', wrapText: true };
+
+        const noteRow = ws.addRow(['重点提醒分类：门店运维 / 其他 / 投放充值款 / 备货产品（以橙色底纹标出，请在审批与报销时重点核对）']);
+        ws.mergeCells(`A${noteRow.number}:I${noteRow.number}`);
+        for (let c = 1; c <= 9; c += 1) noteRow.getCell(c).fill = flagFill;
+        noteRow.getCell(1).font = flagFont;
+        noteRow.getCell(1).alignment = { vertical: 'middle', wrapText: true };
+
+        ws.addRow([]);
+        const summaryLabelRow = ws.addRow(['申请人汇总']);
+        ws.mergeCells(`A${summaryLabelRow.number}:D${summaryLabelRow.number}`);
+        for (let c = 1; c <= 4; c += 1) summaryLabelRow.getCell(c).fill = groupFill;
+        summaryLabelRow.getCell(1).font = groupFont;
+
+        const summaryHead = ws.addRow(['申请人', '笔数', '合计金额（元）', '重点分类笔数']);
+        styleRow(summaryHead, 4, { font: headerFont, center: [1, 2, 3, 4] });
+        for (let c = 1; c <= 4; c += 1) summaryHead.getCell(c).fill = headerFill;
+
+        [...byApplicant.entries()].forEach(([applicant, items]) => {
+          const sum = items.reduce((s, t) => s + Number(t.amount || 0), 0);
+          const flagCount = items.filter(isFlagged).length;
+          const row = ws.addRow([applicant, items.length, sum, flagCount]);
+          styleRow(row, 4, { center: [1, 2, 4], money: [3] });
+          if (flagCount > 0) {
+            row.getCell(4).font = flagFont;
+            row.getCell(4).fill = flagFill;
+          }
+        });
+        const summaryTotal = ws.addRow(['合计', list.length, totalAmount, flaggedCount]);
+        styleRow(summaryTotal, 4, { font: { name: 'Microsoft YaHei', size: 9, bold: true, color: { argb: 'FF2A3442' } }, center: [1, 2, 4], money: [3] });
+        summaryTotal.getCell(1).fill = groupFill;
+
+        ws.addRow([]);
+        const detailHead = ws.addRow(['日期', '申请人', '部门', '分类', '报销内容', '金额（元）', '发票', '状态', '重点提醒']);
+        styleRow(detailHead, 9, { font: headerFont, center: [1, 2, 3, 4, 6, 7, 8, 9] });
+        for (let c = 1; c <= 9; c += 1) detailHead.getCell(c).fill = headerFill;
+
+        [...byApplicant.entries()].forEach(([applicant, items]) => {
+          const sum = items.reduce((s, t) => s + Number(t.amount || 0), 0);
+          const groupRow = ws.addRow([`【${applicant}】 共 ${items.length} 笔 · ¥${money(sum)}`]);
+          ws.mergeCells(`A${groupRow.number}:I${groupRow.number}`);
+          groupRow.height = 22;
+          for (let c = 1; c <= 9; c += 1) {
+            const cell = groupRow.getCell(c);
+            cell.fill = groupFill;
+            cell.border = border;
+          }
+          groupRow.getCell(1).font = groupFont;
+          groupRow.getCell(1).alignment = { vertical: 'middle', horizontal: 'left' };
+
+          items.forEach((t) => {
+            const matched = matchesOf(t);
+            const row = ws.addRow([
+              formatDateTime(t.appliedAt),
+              t.applicant || '未填写',
+              t.department || '—',
+              t.category || '—',
+              t.content || '—',
+              Number(t.amount) || 0,
+              t.hasInvoice ? '有' : '无',
+              statusLabel(t.serverStatus),
+              matched.length ? `重点提醒：${matched.join(' / ')}` : '—',
+            ]);
+            styleRow(row, 9, { center: [1, 2, 3, 4, 6, 7, 8], money: [6] });
+            if (matched.length) {
+              for (let c = 1; c <= 9; c += 1) row.getCell(c).fill = flagFill;
+              [4, 9].forEach((c) => { row.getCell(c).font = flagFont; });
+              row.getCell(9).alignment = { vertical: 'middle', horizontal: 'left', wrapText: true };
+            }
+          });
+        });
+
+        const grandTotal = ws.addRow(['合计', '', '', '', `${list.length} 笔`, totalAmount, '', '', `重点分类 ${flaggedCount} 笔`]);
+        styleRow(grandTotal, 9, { font: { name: 'Microsoft YaHei', size: 9, bold: true, color: { argb: 'FF2A3442' } }, center: [5, 9], money: [6] });
+        grandTotal.getCell(1).fill = groupFill;
+
+        const buffer = await wb.xlsx.writeBuffer();
+        blob = new Blob([buffer], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
+      } catch (excelJsErr) {
+        // ExcelJS 不可用时退回普通 Excel，至少保留文字提醒
+        console.warn('报销小结 ExcelJS 生成失败，回退普通 Excel', excelJsErr);
+        const XLSX = await this.loadXLSX();
+        const aoa = [
+          ['GOODWORK 报销小结（最近 5 天）'],
+          [`统计区间：${rangeText} · 金额门槛：> ¥100.00 · 共 ${list.length} 笔 / ¥${money(totalAmount)} · 重点分类 ${flaggedCount} 笔`],
+          ['重点提醒分类：门店运维 / 其他 / 投放充值款 / 备货产品'],
+          [],
+          ['申请人汇总'],
+          ['申请人', '笔数', '合计金额（元）', '重点分类笔数'],
+        ];
+        [...byApplicant.entries()].forEach(([applicant, items]) => {
+          aoa.push([
+            applicant, items.length,
+            items.reduce((s, t) => s + Number(t.amount || 0), 0),
+            items.filter(isFlagged).length,
+          ]);
+        });
+        aoa.push(['合计', list.length, totalAmount, flaggedCount]);
+        aoa.push([]);
+        aoa.push(['日期', '申请人', '部门', '分类', '报销内容', '金额（元）', '发票', '状态', '重点提醒']);
+        list.forEach((t) => {
+          const matched = matchesOf(t);
+          aoa.push([
+            formatDateTime(t.appliedAt), t.applicant || '未填写', t.department || '—', t.category || '—',
+            t.content || '—', Number(t.amount) || 0, t.hasInvoice ? '有' : '无',
+            statusLabel(t.serverStatus), matched.length ? `重点提醒：${matched.join(' / ')}` : '—',
+          ]);
+        });
+        const ws = XLSX.utils.aoa_to_sheet(aoa);
+        ws['!cols'] = [{ wch: 18 }, { wch: 12 }, { wch: 16 }, { wch: 14 }, { wch: 46 }, { wch: 13 }, { wch: 10 }, { wch: 12 }, { wch: 28 }];
+        const wb = XLSX.utils.book_new();
+        XLSX.utils.book_append_sheet(wb, ws, '报销小结');
+        const buffer = XLSX.write(wb, { bookType: 'xlsx', type: 'array' });
+        blob = new Blob([buffer], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
+      }
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = fileName;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 5000);
+      this.toast('报销小结已导出', `最近 5 天 ${list.length} 笔 · ${byApplicant.size} 人 · 重点分类 ${flaggedCount} 笔。`, 'ok');
+    } catch (err) {
+      console.error(err);
+      this.toast('报销小结导出失败', err?.message || '请稍后重试。');
+    } finally {
+      this.exporting = false;
+      if (btn) btn.disabled = false;
     }
   }
 

@@ -19,7 +19,7 @@ SCHEMA = str(Path(ROOT).parent / 'cloudbase-staging/schema.sql')
 BASE_SCHEMA = str(Path(ROOT).parent / 'cloudbase-staging/base-schema.sql')
 
 # 发布后手动更新这两个部署 ID
-PROD_DEP = 'dep_6b220a0416277c6ded9e590b'
+PROD_DEP = 'dep_6b28d83184b0d49e1d6e087e'
 PREVIEW_DEP = 'dep_6b0b0483a98b2da956ad9321'
 
 # 从 boot.js 读取 BUILD，避免版本号写死
@@ -541,6 +541,15 @@ code_map = f'''# GOODWORK 代码地图（CODE_MAP）
 - 判定：新增 `isDefaultRange()`；默认本月与单日视图不再被 `filtersActive()` 视为筛选，筛选栏不高亮，顶部标题显示“本月 / MONTH”。
 - 发布：v22.11、APK v1.0.17（versionCode 18）。
 
+## 6.19 查询全部权限 + 报销小结导出（v22.12 起）
+
+- 查询全部：云函数新增 `VIEW_ALL_NAMES = ['甘文康', '李古月']` 与 `canViewAll()`；`list` 对这两个账号不再按 `applicant_uid` 过滤，可看到全部报销；`profile` 下发 `uid` 与 `viewAll`。仅扩大查询范围，审批/报销/改归属/风险核对等仍是管理员专属。
+- 前端权限：新增 `canViewAll()` 与 `isOwnTask()`；卡片编辑、删除、撤销只对自己（管理员除外），删除确认与编辑入口增加二次校验，避免查询账号误改他人单据。
+- 报销小结导出：导出卡片新增“报销小结”按钮，仅管理员与拥有 `viewAll` 的账号可见可导出；范围固定最近 5 天（今天往前 4 天），只统计金额 > ¥100 的申请。
+- 报表结构（ExcelJS，失败自动回退 XLSX）：申请人汇总（笔数/合计/重点分类笔数）+ 按申请人分组的明细（日期、申请人、部门、分类、报销内容、金额、发票、状态、重点提醒）。
+- 特殊提醒颜色：部门或分类命中「门店运维 / 其他 / 投放充值款 / 备货产品」时整行橙色底纹，分类与提醒列加粗橙字，并标注“重点提醒：xxx”。
+- 发布：v22.12、APK v1.0.18（versionCode 19）。
+
 ## 7. 改动协议（每次必须执行）
 
 1. **确认版本**：账号菜单 `BUILD`、`CODE_STATE.md`、当前部署 ID 三者一致。
@@ -560,6 +569,7 @@ code_map = f'''# GOODWORK 代码地图（CODE_MAP）
 - “已补充附件”列是旧版遗留，服务端不会产生 `supplemented` 状态。
 - 驳回 `rejected` 为终态，当前不能重新提交。
 - 管理员代报时若姓名查不到账号，记录落入“历史待认领”，需手动认领；代报不套用目标员工的部门/分类限制。
+- “查看全部”账号按姓名硬编码在云函数（甘文康 / 李古月），改名或新增需重新部署云函数。
 
 ## 9. Word 文档章节映射
 
@@ -586,6 +596,7 @@ code_map = f'''# GOODWORK 代码地图（CODE_MAP）
 | 场景初始化失败自动进入报销台（v22.9） | 本文件 6.16、CODE_STATE 4.15 |
 | 员工可改待审批申请 + 管理员代报归属（v22.10） | 本文件 6.17、CODE_STATE 4.16 |
 | 默认无发票 + 发票金光 + 默认本月（v22.11） | 本文件 6.18、CODE_STATE 4.17 |
+| 查询全部权限 + 报销小结导出（v22.12） | 本文件 6.19、CODE_STATE 4.18 |
 '''
 
 # ---------------- CODE_STATE ----------------
@@ -617,7 +628,7 @@ state = f'''# GOODWORK 代码状态快照（CODE_STATE）
 | 预览环境 | ready-puma-d4gmuy5yeca0a8f3c |
 | 云函数 | `api` · Node.js 18.15 · 256MB · 20s |
 | 存储桶 | `tasks` |
-| 安卓安装包 | `/workspace/GOODWORK-Android-v1.0.17.apk`（包名 cn.goodwork.finance · versionCode 18 · 资源内置，非薄壳，含 OCR 模型） |
+| 安卓安装包 | `/workspace/GOODWORK-Android-v1.0.18.apk`（包名 cn.goodwork.finance · versionCode 19 · 资源内置，非薄壳，含 OCR 模型） |
 | 安卓下载地址 | https://37l9gib3n8sziipttw9.traesite.cn/download/GOODWORK.apk |
 | 安卓构建工程 | `/workspace/goodwork-apk`（Capacitor 7；`build-apk.sh` 一键出包） |
 | 安卓签名证书 | `/workspace/GOODWORK-release.jks`（alias `goodwork`，密码由管理员单独保管） |
@@ -784,6 +795,14 @@ state = f'''# GOODWORK 代码状态快照（CODE_STATE）
 - 进入报销台默认显示本月（本月 1 日至今天），顶部标题显示“本月 / MONTH”；“重置”也回到本月。
 - 默认本月与单日视图不计入“筛选”，筛选栏不显示高亮。
 - 验证：新建表单默认无发票且切换有金光；登录进入后看板与统计均为本月数据；v22.11 + APK v1.0.17。
+
+## 4.18 查询全部权限 + 报销小结导出（v22.12 起）
+
+- 甘文康、李古月账号可在报销台查看全部人的申请；服务端 `list` 不再按 `applicant_uid` 过滤，`profile` 返回 `uid` 与 `viewAll`。
+- 这两个账号仍不能审批、标记已报销、改归属或核对风险；编辑/删除/撤销只作用于本人单据。
+- 新增“报销小结”导出（仅管理员 + 上述两个账号）：固定最近 5 天、金额 > ¥100；含申请人汇总与按人分组的明细。
+- 门店运维 / 其他 / 投放充值款 / 备货产品：整行橙色底纹 + “重点提醒”列，便于优先核对。
+- 验证：离线 mock 云函数确认甘文康 `viewAll=true` 且 `list` 无 UID 过滤、普通成员仍过滤；v22.12 + APK v1.0.18。
 
 ## 5. 已知代码限制
 
