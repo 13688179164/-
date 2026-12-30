@@ -1,0 +1,1455 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>2026年下半年财务会计与税收政策解读报告</title>
+<style>
+  :root{
+    --ink:#1b1b19;
+    --ink-2:#3a3731;
+    --muted:#6e685d;
+    --faint:#918a7c;
+    --paper:#f8f6f0;
+    --paper-2:#f1ede3;
+    --paper-3:#e9e3d5;
+    --rule:#d9d2c2;
+    --rule-2:#c9c0ac;
+    --accent:#9a2b2b;
+    --accent-soft:#f3e6e3;
+    --navy:#1f3b4d;
+    --navy-soft:#e7edf0;
+    --gold:#a8823f;
+    --serif:"Songti SC","STSong","SimSun","Noto Serif CJK SC","Source Han Serif SC",serif;
+    --sans:"PingFang SC","Hiragino Sans GB","Microsoft YaHei","Noto Sans CJK SC","Source Han Sans SC",sans-serif;
+  }
+  *{box-sizing:border-box;}
+  html{scroll-behavior:smooth;}
+  body{
+    margin:0;
+    background:var(--paper);
+    color:var(--ink);
+    font-family:var(--sans);
+    font-size:16px;
+    line-height:1.85;
+    -webkit-font-smoothing:antialiased;
+    text-rendering:optimizeLegibility;
+  }
+  a{color:var(--accent);text-decoration:none;border-bottom:1px solid rgba(154,43,43,.28);}
+  a:hover{border-bottom-color:var(--accent);background:rgba(154,43,43,.05);}
+  .wrap{max-width:1060px;margin:0 auto;padding:0 32px;}
+
+  /* ---------- 顶部导航 ---------- */
+  .topbar{
+    position:sticky;top:0;z-index:50;
+    background:rgba(248,246,240,.94);
+    backdrop-filter:blur(10px);
+    border-bottom:1px solid var(--rule);
+  }
+  .topbar .wrap{display:flex;align-items:center;justify-content:space-between;height:52px;gap:20px;}
+  .brand{font-family:var(--serif);font-size:15px;letter-spacing:.08em;color:var(--ink);white-space:nowrap;}
+  .brand b{color:var(--accent);font-weight:700;}
+  .nav{display:flex;gap:13px;overflow:auto;white-space:nowrap;scrollbar-width:none;}
+  .nav::-webkit-scrollbar{display:none;}
+  .nav a{font-size:12px;color:var(--muted);border-bottom:none;letter-spacing:.02em;}
+  .nav a:hover{color:var(--accent);background:none;}
+  .print-btn{
+    flex:0 0 auto;font-family:var(--sans);font-size:12px;letter-spacing:.06em;
+    color:var(--ink-2);background:transparent;border:1px solid var(--rule-2);
+    padding:6px 12px;cursor:pointer;border-radius:2px;
+  }
+  .print-btn:hover{border-color:var(--accent);color:var(--accent);}
+
+  /* ---------- 封面 ---------- */
+  .cover{
+    position:relative;overflow:hidden;
+    min-height:calc(100vh - 52px);
+    display:flex;align-items:center;
+    border-bottom:1px solid var(--rule);
+  }
+  .cover::before{
+    content:"2026";
+    position:absolute;right:-40px;top:50%;transform:translateY(-50%);
+    font-family:var(--serif);font-size:clamp(180px,32vw,420px);
+    line-height:1;color:rgba(31,59,77,.045);letter-spacing:-.04em;
+    pointer-events:none;
+  }
+  .cover-inner{position:relative;z-index:2;width:100%;padding:72px 32px 56px;}
+  .eyebrow{
+    display:flex;align-items:center;gap:14px;
+    font-size:11.5px;letter-spacing:.28em;color:var(--accent);
+    text-transform:uppercase;margin-bottom:34px;
+  }
+  .eyebrow::before{content:"";width:46px;height:1px;background:var(--accent);}
+  h1.cover-title{
+    font-family:var(--serif);font-weight:700;
+    font-size:clamp(34px,5.2vw,62px);line-height:1.28;letter-spacing:.01em;
+    margin:0 0 8px;color:var(--ink);
+  }
+  h1.cover-title .light{display:block;font-size:.52em;font-weight:400;color:var(--ink-2);letter-spacing:.06em;margin-top:18px;}
+  .cover-rule{width:88px;height:3px;background:var(--accent);margin:38px 0 30px;}
+  .cover-sub{max-width:660px;font-size:17px;line-height:1.9;color:var(--muted);margin:0 0 46px;}
+  .cover-meta{
+    display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:22px;
+    border-top:1px solid var(--rule);padding-top:24px;max-width:820px;
+  }
+  .cover-meta div span{display:block;font-size:11px;letter-spacing:.16em;color:var(--faint);margin-bottom:5px;}
+  .cover-meta div strong{font-family:var(--serif);font-size:15px;font-weight:600;color:var(--ink-2);}
+  .cover-foot{position:absolute;left:0;right:0;bottom:26px;font-size:11.5px;color:var(--faint);letter-spacing:.04em;}
+
+  /* ---------- 通用区块 ---------- */
+  section.sec{padding:76px 0 20px;border-bottom:1px solid var(--rule);}
+  section.sec:last-of-type{border-bottom:none;}
+  .sec-head{display:flex;align-items:flex-start;gap:20px;margin-bottom:34px;}
+  .sec-num{
+    font-family:var(--serif);font-size:13px;font-weight:600;color:var(--accent);
+    letter-spacing:.12em;padding-top:9px;white-space:nowrap;
+  }
+  .sec-head h2{
+    font-family:var(--serif);font-size:clamp(24px,3vw,33px);line-height:1.42;
+    font-weight:700;margin:0;color:var(--ink);letter-spacing:.01em;
+  }
+  .sec-head .dek{display:block;font-family:var(--sans);font-size:13.5px;font-weight:400;color:var(--muted);margin-top:8px;letter-spacing:.02em;}
+  h3.sub{
+    font-family:var(--serif);font-size:20px;font-weight:700;color:var(--ink);
+    margin:46px 0 14px;padding-left:13px;border-left:3px solid var(--accent);line-height:1.5;
+  }
+  h4{font-family:var(--sans);font-size:15px;font-weight:700;color:var(--ink-2);margin:26px 0 8px;letter-spacing:.02em;}
+  p{margin:0 0 14px;text-align:justify;}
+  .lead{font-size:17px;color:var(--ink-2);line-height:1.95;}
+  .small{font-size:13px;color:var(--muted);line-height:1.8;}
+  strong.hl{background:linear-gradient(transparent 62%,rgba(168,130,63,.22) 62%);font-weight:600;}
+
+  /* ---------- 摘要卡 ---------- */
+  .summary{
+    background:#fff;border:1px solid var(--rule);
+    padding:40px 42px;margin-top:8px;position:relative;
+  }
+  .summary::before{
+    content:"摘要";position:absolute;top:-11px;left:34px;background:var(--paper);
+    padding:0 12px;font-family:var(--serif);font-size:13px;letter-spacing:.2em;color:var(--accent);
+  }
+  .summary ol{margin:0;padding-left:22px;}
+  .summary li{margin-bottom:14px;padding-left:6px;}
+  .summary li:last-child{margin-bottom:0;}
+  .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:1px;background:var(--rule);border:1px solid var(--rule);margin:30px 0 6px;}
+  .stat{background:#fff;padding:22px 18px;}
+  .stat b{display:block;font-family:var(--serif);font-size:30px;line-height:1.1;color:var(--accent);letter-spacing:-.01em;}
+  .stat span{display:block;font-size:12.5px;color:var(--muted);margin-top:8px;line-height:1.65;}
+
+  /* ---------- 政策卡 ---------- */
+  .policy{
+    background:#fff;border:1px solid var(--rule);border-top:3px solid var(--accent);
+    padding:34px 38px 30px;margin:30px 0 34px;
+  }
+  .policy.navy{border-top-color:var(--navy);}
+  .policy-head{margin-bottom:20px;}
+  .doc-no{
+    display:inline-block;font-size:11.5px;letter-spacing:.06em;color:var(--accent);
+    border:1px solid rgba(154,43,43,.35);padding:2px 9px;margin-bottom:12px;background:rgba(154,43,43,.035);
+  }
+  .policy h3.p-title{
+    font-family:var(--serif);font-size:22px;line-height:1.5;margin:0 0 12px;font-weight:700;color:var(--ink);
+  }
+  .meta-row{display:flex;flex-wrap:wrap;gap:8px 18px;font-size:12.5px;color:var(--muted);border-top:1px dashed var(--rule);padding-top:12px;}
+  .meta-row span b{color:var(--ink-2);font-weight:600;}
+  .tag{display:inline-block;font-size:11px;letter-spacing:.05em;padding:2px 8px;background:var(--paper-2);color:var(--ink-2);margin-right:6px;}
+  .tag.red{background:var(--accent-soft);color:var(--accent);}
+  .tag.navy{background:var(--navy-soft);color:var(--navy);}
+
+  /* ---------- 要点框 ---------- */
+  .keybox{background:var(--paper-2);border-left:3px solid var(--gold);padding:20px 24px;margin:20px 0 24px;}
+  .keybox h5{margin:0 0 10px;font-size:12px;letter-spacing:.18em;color:var(--gold);font-weight:700;}
+  .keybox ul{margin:0;padding-left:19px;}
+  .keybox li{margin-bottom:7px;}
+  .keybox li:last-child{margin-bottom:0;}
+
+  /* ---------- 举例框 ---------- */
+  .example{background:#fcfbf7;border:1px solid var(--rule);padding:24px 26px;margin:24px 0;position:relative;}
+  .example::before{
+    content:"例";position:absolute;top:-12px;left:20px;width:24px;height:24px;
+    background:var(--navy);color:#fff;font-family:var(--serif);font-size:13px;
+    display:flex;align-items:center;justify-content:center;
+  }
+  .example h5{margin:0 0 8px;font-size:13.5px;color:var(--navy);letter-spacing:.04em;font-weight:700;}
+  .example p:last-child{margin-bottom:0;}
+  .calc{width:100%;border-collapse:collapse;margin:14px 0 6px;font-size:13.5px;}
+  .calc th,.calc td{border-bottom:1px solid var(--rule);padding:9px 10px;text-align:left;vertical-align:top;}
+  .calc th{background:var(--paper-2);font-weight:600;color:var(--ink-2);font-size:12.5px;letter-spacing:.03em;}
+  .calc td.n{font-family:"SF Mono","Menlo","Consolas",monospace;font-size:13px;white-space:nowrap;}
+  .calc tr:last-child td{border-bottom:none;font-weight:600;background:rgba(31,59,77,.035);}
+
+  /* ---------- 影响框 ---------- */
+  .impact{background:var(--navy-soft);padding:20px 24px;margin:22px 0;border-left:3px solid var(--navy);}
+  .impact h5{margin:0 0 9px;font-size:12px;letter-spacing:.18em;color:var(--navy);font-weight:700;}
+  .impact ul{margin:0;padding-left:19px;}
+  .impact li{margin-bottom:7px;}
+  .impact li:last-child{margin-bottom:0;}
+
+  /* ---------- 提示框 ---------- */
+  .warn{background:#fbf3ee;border:1px solid #e8cfc4;padding:18px 22px;margin:22px 0;font-size:14.5px;}
+  .warn b{color:var(--accent);}
+
+  /* ---------- 表格 ---------- */
+  .tbl-wrap{overflow-x:auto;margin:24px 0;}
+  table.tbl{width:100%;border-collapse:collapse;font-size:13.5px;background:#fff;border:1px solid var(--rule);}
+  table.tbl th,table.tbl td{border-bottom:1px solid var(--rule);padding:12px 14px;text-align:left;vertical-align:top;}
+  table.tbl th{background:var(--paper-2);font-size:12px;letter-spacing:.06em;color:var(--ink-2);font-weight:700;white-space:nowrap;}
+  table.tbl tr:last-child td{border-bottom:none;}
+  table.tbl td.c{white-space:nowrap;}
+  table.tbl tr:hover td{background:#fdfcf9;}
+  .dot{letter-spacing:.14em;white-space:nowrap;font-size:12px;}
+  .dot.h{color:var(--accent);}
+  .dot.m{color:var(--gold);}
+  .dot.l{color:var(--faint);}
+
+  /* ---------- 时间轴 ---------- */
+  .timeline{position:relative;margin:30px 0 10px;padding-left:26px;}
+  .timeline::before{content:"";position:absolute;left:4px;top:8px;bottom:8px;width:1px;background:var(--rule-2);}
+  .tl-item{position:relative;margin-bottom:26px;}
+  .tl-item::before{
+    content:"";position:absolute;left:-26px;top:8px;width:9px;height:9px;border-radius:50%;
+    background:var(--paper);border:2px solid var(--accent);
+  }
+  .tl-item.minor::before{border-color:var(--rule-2);}
+  .tl-date{font-family:"SF Mono","Menlo",monospace;font-size:12px;color:var(--accent);letter-spacing:.04em;margin-bottom:3px;}
+  .tl-title{font-family:var(--serif);font-size:16.5px;font-weight:700;color:var(--ink);margin-bottom:2px;}
+  .tl-desc{font-size:13.5px;color:var(--muted);}
+
+  /* ---------- 目录 ---------- */
+  .toc{display:grid;grid-template-columns:repeat(2,1fr);gap:0 40px;margin:26px 0 10px;}
+  .toc a{display:flex;gap:14px;padding:11px 0;border-bottom:1px solid var(--rule);color:var(--ink-2);font-size:14.5px;border-bottom-color:var(--rule);}
+  .toc a:hover{color:var(--accent);background:none;}
+  .toc a i{font-family:var(--serif);font-style:normal;color:var(--faint);font-size:12px;min-width:20px;}
+
+  /* ---------- 索引 ---------- */
+  .index-table{font-size:12.5px;}
+  .index-table td{line-height:1.6;}
+  .index-table th:last-child,.index-table td:last-child{white-space:nowrap;width:58px;text-align:center;}
+  .index-table a{word-break:break-all;}
+
+  /* ---------- 结尾 ---------- */
+  .disclaimer{margin:60px 0 0;padding:26px 28px;background:var(--paper-2);border-top:2px solid var(--rule-2);font-size:12.5px;color:var(--muted);line-height:1.9;}
+  .disclaimer b{color:var(--ink-2);}
+  footer.end{padding:34px 0 64px;text-align:center;font-size:11.5px;color:var(--faint);letter-spacing:.14em;}
+
+  /* ---------- 响应式 ---------- */
+  @media (max-width:860px){
+    .wrap{padding:0 20px;}
+    .cover-inner{padding:56px 20px 44px;}
+    .cover-meta{grid-template-columns:repeat(2,1fr);}
+    .stats{grid-template-columns:repeat(2,1fr);}
+    .toc{grid-template-columns:1fr;}
+    .summary{padding:30px 24px;}
+    .policy{padding:26px 22px;}
+    .nav{display:none;}
+  }
+  @media (max-width:520px){
+    .cover-meta{grid-template-columns:1fr;}
+    .stats{grid-template-columns:1fr;}
+    body{font-size:15px;}
+  }
+
+  /* ---------- 打印 ---------- */
+  @page{size:A4;margin:16mm 15mm;}
+  @media print{
+    body{background:#fff;font-size:10.5pt;line-height:1.7;}
+    .topbar,.print-btn,.cover-foot{display:none!important;}
+    .cover{min-height:auto;padding:0;border-bottom:none;page-break-after:always;}
+    .cover-inner{padding:40mm 0 0;}
+    .cover::before{display:none;}
+    section.sec{padding:18pt 0 6pt;}
+    .policy,.example,.keybox,.impact,.warn,table,tr{page-break-inside:avoid;}
+    .sec-head{page-break-after:avoid;}
+    h3.sub{page-break-after:avoid;}
+    a{color:var(--ink);border-bottom:none;}
+    .summary::before{background:#fff;}
+    .wrap{max-width:none;padding:0;}
+  }
+</style>
+</head>
+<body>
+
+<!-- ================= 顶部导航 ================= -->
+<div class="topbar">
+  <div class="wrap">
+    <div class="brand">财税政策研究 <b>/</b> 2026 H2</div>
+    <nav class="nav">
+      <a href="#summary">摘要</a>
+      <a href="#overview">全景</a>
+      <a href="#vat1">增值税</a>
+      <a href="#consumption">消费税</a>
+      <a href="#deed">契税</a>
+      <a href="#iit">个税</a>
+      <a href="#cit">所得税</a>
+      <a href="#export">出口退税</a>
+      <a href="#land">土地税</a>
+      <a href="#cas">会计准则</a>
+      <a href="#plan">会计规划</a>
+      <a href="#law">征管法</a>
+      <a href="#action">行动</a>
+      <a href="#index">索引</a>
+    </nav>
+    <button class="print-btn" onclick="window.print()">打印 / PDF</button>
+  </div>
+</div>
+
+<!-- ================= 封面 ================= -->
+<header class="cover">
+  <div class="wrap cover-inner">
+    <div class="eyebrow">Policy Brief · 财务会计与税收</div>
+    <h1 class="cover-title">
+      2026年下半年<br>财务会计与税收政策解读
+      <span class="light">十二项关键变化 · 专业拆解 · 实务示例</span>
+    </h1>
+    <div class="cover-rule"></div>
+    <p class="cover-sub">
+      从增值税法落地后的征管闭环，到消费税征收环节后移；从限售股与外籍股息的个人所得税规则重写，到会计准则与国际准则的再一次对标。本报告以政策原文为依据，逐项说明“改了什么、为什么改、对企业意味着什么”。
+    </p>
+    <div class="cover-meta">
+      <div><span>观察区间</span><strong>2026年7月—12月</strong></div>
+      <div><span>索引文件</span><strong>14 份（含 1 份草案）</strong></div>
+      <div><span>编制日期</span><strong>2026年12月30日</strong></div>
+      <div><span>适用对象</span><strong>财务负责人 / 税务 / 会计</strong></div>
+    </div>
+    <div class="cover-foot">依据财政部、国家税务总局、全国人大、中国政府网等公开文件整理 · 文号与链接均可点击查看原文</div>
+  </div>
+</header>
+
+<main class="wrap">
+
+<!-- ================= 摘要 ================= -->
+<section class="sec" id="summary">
+  <div class="sec-head">
+    <div class="sec-num">00</div>
+    <h2>摘要：三句话看懂这半年<span class="dek">如果只有五分钟，读这一页</span></h2>
+  </div>
+
+  <div class="summary">
+    <ol class="lead">
+      <li><strong>增值税进入“补丁期”，征管闭环补上了自然人这一环。</strong>25号公告把“非应税交易”的进项抵扣边界逐条列明；28号公告将自然人提供研发、软件、设计、咨询、广播影视制作、文化、教育七类服务的增值税，改为由付款的境内单位代扣代缴，2026年11月1日起施行、12月1日首次申报。</li>
+      <li><strong>税制结构出现“消费端迁移”。</strong>消费税把小汽车、摩托车、游艇、贵重首饰及珠宝玉石整体推到零售环节，2027年1月1日起执行；新能源汽车出口退税率则自2027年4月1日起由13%降至9%。一个加税、一个退坡，指向同一件事：税制正在从“生产激励”转向“消费与中性”。</li>
+      <li><strong>会计与征管基础设施同步升级。</strong>《企业会计准则解释第20号》对标国际准则，重写金融资产合同现金流量特征与外币不可兑换性的处理；《会计改革与发展“十五五”规划》提出“中国特色、国际领先”；税收征管法修订草案首次审议，电子凭证、平台信息、支付账户全面进入征管视野。</li>
+    </ol>
+  </div>
+
+  <div class="stats">
+    <div class="stat"><b>7 类</b><span>自然人服务纳入增值税代扣代缴，付款单位成为扣缴义务人</span></div>
+    <div class="stat"><b>5 年</b><span>集成电路、工业母机企业非货币性资产交换所得可分期计入</span></div>
+    <div class="stat"><b>13%→9%</b><span>新能源汽车出口退税率，2027年4月1日起下调</span></div>
+    <div class="stat"><b>2027.1.1</b><span>消费税零售环节征收、契税新口径同步生效</span></div>
+  </div>
+
+  <p class="small" style="margin-top:18px;">
+    阅读提示：每项政策均按“政策要点—举例—影响与应对”展开；示例为便于理解作了简化，具体适用请以原文及主管税务机关口径为准。文末附全部文件索引与原文链接。
+  </p>
+</section>
+
+<!-- ================= 目录 ================= -->
+<section class="sec" id="toc">
+  <div class="sec-head">
+    <div class="sec-num">目录</div>
+    <h2>报告结构<span class="dek">按“税种—会计—征管—行动”顺序编排</span></h2>
+  </div>
+  <div class="toc">
+    <a href="#overview"><i>01</i>政策全景：三条主线与一张时间表</a>
+    <a href="#vat1"><i>02</i>增值税（上）：非应税交易的进项边界</a>
+    <a href="#vat2"><i>03</i>增值税（下）：付款单位代扣代缴自然人增值税</a>
+    <a href="#consumption"><i>04</i>消费税：征收环节后移，价格体系要重算</a>
+    <a href="#deed"><i>05</i>契税：把“实物配建”和“配套费”算清楚</a>
+    <a href="#iit"><i>06</i>个人所得税：两个“取消”</a>
+    <a href="#cit"><i>07</i>企业所得税：集成电路、工业母机的递延红利</a>
+    <a href="#export"><i>08</i>出口退税：新能源汽车退坡的信号</a>
+    <a href="#land"><i>09</i>城镇土地使用税：能源企业的“台阶”</a>
+    <a href="#cas"><i>10</i>会计准则解释第20号：两个国际对标</a>
+    <a href="#plan"><i>11</i>会计“十五五”规划：从跟跑到领跑</a>
+    <a href="#law"><i>12</i>税收征管法修订草案：合规前置化</a>
+    <a href="#action"><i>13</i>行动清单：把政策变成动作</a>
+    <a href="#index"><i>14</i>政策文件索引</a>
+  </div>
+</section>
+
+<!-- ================= 01 全景 ================= -->
+<section class="sec" id="overview">
+  <div class="sec-head">
+    <div class="sec-num">01</div>
+    <h2>政策全景：三条主线与一张时间表<span class="dek">这半年的政策不是零散的“打补丁”，而是三条逻辑同时推进</span></h2>
+  </div>
+
+  <h3 class="sub">主线一：增值税从“立法”走向“征管闭环”</h3>
+  <p>2026年1月1日，《增值税法》及《增值税法实施条例》施行，第一大税种完成从“暂行条例”到“法律”的跨越。上半年的配套文件主要解决“税制要素怎么落地”，下半年的25号、28号公告则转向更难的题：<strong class="hl">进项抵扣的边界在哪里，自然人这一端的税怎么收</strong>。</p>
+
+  <h3 class="sub">主线二：税制结构向“消费端”与“中性”微调</h3>
+  <p>消费税把四类消费品推到零售环节征收，改变的不只是纳税人，还有计税依据、资金占用和定价逻辑；新能源汽车出口退税率下调、电子烟设备取消退税，则是出口政策从“规模激励”转向“结构中性”的明确信号。</p>
+
+  <h3 class="sub">主线三：会计与征管基础设施同步升级</h3>
+  <p>会计准则解释第20号解决的是“金融资产怎么分类、外币汇率怎么估”的技术难题；会计“十五五”规划给出的是五年能力建设路线图；税收征管法修订草案则把电子凭证、平台数据、支付账户写进了未来的执法工具箱。三者共同构成企业合规的“底层操作系统”。</p>
+
+  <h3 class="sub">时间表：从发布到生效</h3>
+  <div class="timeline">
+    <div class="tl-item">
+      <div class="tl-date">2026-06-04</div>
+      <div class="tl-title">《企业会计准则解释第20号》印发（财会〔2026〕7号）</div>
+      <div class="tl-desc">金融资产合同现金流量特征评估、货币缺乏可兑换性时的汇率估计与披露；公布之日起施行。</div>
+    </div>
+    <div class="tl-item">
+      <div class="tl-date">2026-07-31</div>
+      <div class="tl-title">集成电路、工业母机企业非货币性资产交换企业所得税政策（2026年第23号）</div>
+      <div class="tl-desc">所得可在不超过5年内分期均匀计入，执行期2026年1月1日至2028年12月31日。</div>
+    </div>
+    <div class="tl-item">
+      <div class="tl-date">2026-08-27</div>
+      <div class="tl-title">明确非应税交易等增值税有关事项（2026年第25号）</div>
+      <div class="tl-desc">列明可抵扣与不得抵扣的“非应税交易”情形，2026年9月1日起施行。</div>
+    </div>
+    <div class="tl-item">
+      <div class="tl-date">2026-08-28</div>
+      <div class="tl-title">规范转让上市公司限售股个人所得税（2026年第26号）</div>
+      <div class="tl-desc">20%税率、15%核定成本、次年6月30日前清算，公布之日起实施。</div>
+    </div>
+    <div class="tl-item">
+      <div class="tl-date">2026-09-01</div>
+      <div class="tl-title">外籍个人股息红利个人所得税（2026年第27号）</div>
+      <div class="tl-desc">取消免税，按20%征税，外商投资企业代扣代缴。</div>
+    </div>
+    <div class="tl-item">
+      <div class="tl-date">2026-09-03</div>
+      <div class="tl-title">《境内单位代扣代缴自然人增值税管理办法》（2026年第28号）</div>
+      <div class="tl-desc">11月1日起施行，12月1日首次扣缴申报；覆盖七类服务。</div>
+    </div>
+    <div class="tl-item">
+      <div class="tl-date">2026-10-12</div>
+      <div class="tl-title">调整部分产品出口退税政策（2026年第29号）</div>
+      <div class="tl-desc">2027年4月1日起，新能源汽车退税率13%→9%，电子烟设备等取消退税。</div>
+    </div>
+    <div class="tl-item">
+      <div class="tl-date">2026-10-23</div>
+      <div class="tl-title">《会计改革与发展“十五五”规划》印发（财会〔2026〕13号）</div>
+      <div class="tl-desc">提出建设“中国特色、国际领先”的会计体系，部署七大体系任务。</div>
+    </div>
+    <div class="tl-item">
+      <div class="tl-date">2026-11-02</div>
+      <div class="tl-title">税收征收管理法修订草案首次审议</div>
+      <div class="tl-desc">6章100条，新增13条、删除7条、修改75条；11月6日起公开征求意见。</div>
+    </div>
+    <div class="tl-item">
+      <div class="tl-date">2026-12-13</div>
+      <div class="tl-title">调整消费税征收环节等有关事项（2026年第31号）</div>
+      <div class="tl-desc">小汽车、摩托车、游艇、贵重首饰及珠宝玉石改为零售环节征收，2027年1月1日实施。</div>
+    </div>
+    <div class="tl-item">
+      <div class="tl-date">2026-12-23</div>
+      <div class="tl-title">明确契税有关事项（2026年第33号）</div>
+      <div class="tl-desc">配套费、实物配建、利息与违约金计入规则明确，2027年1月1日起施行。</div>
+    </div>
+    <div class="tl-item minor">
+      <div class="tl-date">2027-01-01 / 2027-04-01 / 2027-09-01</div>
+      <div class="tl-title">三个关键生效节点</div>
+      <div class="tl-desc">消费税与契税生效；新能源汽车出口退税新税率；城镇土地使用税优惠到期、恢复全额。</div>
+    </div>
+  </div>
+
+  <h3 class="sub">影响矩阵：谁最需要马上行动</h3>
+  <div class="tbl-wrap">
+    <table class="tbl">
+      <thead>
+        <tr><th>政策</th><th>直接受影响主体</th><th>财务影响</th><th>紧迫度</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>28号 · 代扣代缴自然人增值税</td><td>所有向自然人采购七类服务的单位</td><td>现金流、进项抵扣、税前扣除凭证</td><td class="c"><span class="dot h">●●●</span></td></tr>
+        <tr><td>31号 · 消费税零售环节</td><td>汽车、摩托车、游艇、珠宝经销商及厂家</td><td>计税依据、资金占用、定价</td><td class="c"><span class="dot h">●●●</span></td></tr>
+        <tr><td>26号 · 限售股个税</td><td>持股高管、原始股东、拟上市企业</td><td>20%税负、预扣现金流</td><td class="c"><span class="dot h">●●●</span></td></tr>
+        <tr><td>27号 · 外籍个人股息</td><td>外商投资企业、外籍股东</td><td>分配环节税负由0升至20%</td><td class="c"><span class="dot h">●●●</span></td></tr>
+        <tr><td>33号 · 契税</td><td>房企、城投、产业园区</td><td>拿地成本、申报时点</td><td class="c"><span class="dot m">●●○</span></td></tr>
+        <tr><td>23号 · 非货币性资产交换</td><td>集成电路、工业母机企业</td><td>所得税递延、重组现金流</td><td class="c"><span class="dot m">●●○</span></td></tr>
+        <tr><td>29号 · 出口退税</td><td>新能源汽车、电子烟出口企业</td><td>毛利、定价、海外布局</td><td class="c"><span class="dot m">●●○</span></td></tr>
+        <tr><td>22号 · 城镇土地使用税</td><td>电力、油气等能源资源企业</td><td>2027年9月起税负跳升</td><td class="c"><span class="dot m">●●○</span></td></tr>
+        <tr><td>解释20号 · 会计准则</td><td>金融企业、有境外经营的企业</td><td>金融资产分类、汇兑损益、披露</td><td class="c"><span class="dot m">●●○</span></td></tr>
+        <tr><td>征管法修订草案</td><td>全部纳税人、平台企业</td><td>合规成本、证据链、争议解决</td><td class="c"><span class="dot l">●○○</span></td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p class="small">紧迫度按“生效时间×影响面×不可逆性”综合判断，仅供排序参考。</p>
+</section>
+
+<!-- ================= 02 增值税上 ================= -->
+<section class="sec" id="vat1">
+  <div class="sec-head">
+    <div class="sec-num">02</div>
+    <h2>增值税（上）：非应税交易的进项边界<span class="dek">25号公告解决的是一道老题：不征增值税的业务，进项到底能不能抵</span></h2>
+  </div>
+
+  <div class="policy">
+    <div class="policy-head">
+      <div class="doc-no">财政部 税务总局公告2026年第25号</div>
+      <h3 class="p-title">《关于明确非应税交易等增值税有关事项的公告》</h3>
+      <div class="meta-row">
+        <span><b>发布：</b>2026年8月27日</span>
+        <span><b>施行：</b>2026年9月1日</span>
+        <span><b>上位法：</b>增值税法、增值税法实施条例</span>
+        <span><b>关键词：</b>进项抵扣、非应税交易、股权转让</span>
+      </div>
+    </div>
+
+    <p>增值税法实施条例第二十二条提出“不得抵扣非应税交易”的概念，但哪些属于、哪些不属于，实务中争议很大。25号公告用“正反两张清单”把边界固定下来：<strong class="hl">第一张清单明确“可以抵”，第二张清单明确“不得抵”</strong>；两张清单之外的情形，仍按实施条例第二十二条的原则判断。</p>
+
+    <div class="keybox">
+      <h5>政策要点</h5>
+      <ul>
+        <li><b>可以抵扣的六种情形：</b>作为被保险人获得保险赔付；接受货币性或非货币性资产捐赠；因合同未履行且未发生应税交易而取得违约金等收入；无偿提供服务（不含无偿转让金融商品）；转让因自身应税交易产生的应收账款等债权（不含证券）；按政策取得且与销售货物、服务、无形资产、不动产的收入或数量不直接挂钩的财政补贴。</li>
+        <li><b>不得抵扣的四种情形：</b>销售不属于境内应税交易的货物、服务、无形资产、不动产；有偿转让股权（不含证券）；持有股权取得的股息红利、持有股份公司普通股取得的股息红利；货物期货交易（不含实物交割环节）。</li>
+        <li><b>配套口径：</b>农产品销售发票限于农业生产者销售自产农产品开具的免税普通发票；第一道门票收入仅指进入首道大门收取的门票；资产重组接收方再转让金融商品，买入价按转让方原买入价确定。</li>
+        <li><b>折扣开票：</b>价款与折扣额须在同一张发票“金额”栏分别注明，方可按折扣后金额计税；仅在备注栏注明折扣的，不得扣减。</li>
+      </ul>
+    </div>
+
+    <div class="example">
+      <h5>示例一：收到违约金，抵不抵进项？</h5>
+      <p>A公司向B公司采购设备，合同总价113万元（含税）。后因B公司未履约，合同解除，B公司向A公司支付违约金11.3万元。A公司此前已就该项目支付咨询费，取得增值税专用发票，进项税额6万元。</p>
+      <p>合同未履行、未发生应税交易，违约金不属于增值税应税交易，A公司无需开具发票、无需申报销项；同时属于25号公告第一条第（三）项情形，<b>对应的6万元进项税额可以正常抵扣</b>，无需转出。</p>
+    </div>
+
+    <div class="example">
+      <h5>示例二：转让子公司股权，进项为什么要转出？</h5>
+      <p>C集团转让一家非上市子公司100%股权，取得价款1亿元。为本次交易支付法律、审计、评估费用合计106万元（含税），取得6%增值税专用发票，进项税额6万元。</p>
+      <table class="calc">
+        <tr><th>项目</th><th>金额</th><th>处理</th></tr>
+        <tr><td>股权转让价款</td><td class="n">100,000,000 元</td><td>不征增值税</td></tr>
+        <tr><td>中介费用进项税额</td><td class="n">60,000 元</td><td>属不得抵扣非应税交易，<b>转出</b></td></tr>
+        <tr><td>计入交易成本</td><td class="n">1,060,000 元</td><td>含税金额资本化或费用化</td></tr>
+      </table>
+      <p>这是25号公告最容易被忽略的变化：股权转让本身不缴增值税，但它是“不得抵扣非应税交易”，为交易发生的进项不能抵。企业需要在中介费入账时就把这一层判断做进去。</p>
+    </div>
+
+    <div class="example">
+      <h5>示例三：财政补贴，看“挂钩”不看“名目”</h5>
+      <p>D公司取得两笔政府补助：一是按销售新能源汽车数量给予的补贴，每辆2万元；二是用于建设研发中心的专项补助，与销量、收入不挂钩。</p>
+      <p>第一笔与销售数量直接挂钩，属于销售价款的一部分，应计入销售额计算销项；第二笔属于25号公告第一条第（六）项情形，不征增值税，<b>对应进项可以抵扣</b>。判断标准是“是否与收入或数量直接挂钩”，而不是补助文件的名称。</p>
+    </div>
+
+    <div class="impact">
+      <h5>影响与应对</h5>
+      <ul>
+        <li><b>建立“非应税交易”台账。</b>按业务类型标记：保险赔付、捐赠、违约金、无偿服务、应收账款转让、财政补贴、股权转让、股息红利、货物期货，逐项判断进项去留。</li>
+        <li><b>改造进项转出计算。</b>对既用于应税交易、又用于不得抵扣非应税交易的进项，按销售额比例或其他合理方法分摊，并保留计算底稿。</li>
+        <li><b>合同条款前置。</b>股权转让、资产重组类合同应约定中介费用的税务承担；折扣销售必须在同一张发票“金额”栏体现。</li>
+        <li><b>关注追溯口径。</b>2026年1月1日至8月31日期间已发生未处理的事项，按25号公告执行，需要回头检查前三季度的申报。</li>
+      </ul>
+    </div>
+
+    <p class="small">原文链接：<a href="https://fgk.chinatax.gov.cn/zcfgk/c102416/c5252024/content.html" target="_blank" rel="noopener">国家税务总局政策法规库 · 2026年第25号</a> ｜ <a href="https://szs.mof.gov.cn/zhengcefabu/202608/t20260828_3996295.htm" target="_blank" rel="noopener">财政部税政司发布页</a></p>
+  </div>
+</section>
+
+<!-- ================= 03 增值税下 ================= -->
+<section class="sec" id="vat2">
+  <div class="sec-head">
+    <div class="sec-num">03</div>
+    <h2>增值税（下）：付款单位代扣代缴自然人增值税<span class="dek">自然人这一端的增值税，从“自己去缴”变成“付款方代扣”</span></h2>
+  </div>
+
+  <div class="policy">
+    <div class="policy-head">
+      <div class="doc-no">财政部 税务总局公告2026年第28号</div>
+      <h3 class="p-title">《境内单位代扣代缴自然人增值税管理办法》</h3>
+      <div class="meta-row">
+        <span><b>发布：</b>2026年9月3日</span>
+        <span><b>施行：</b>2026年11月1日</span>
+        <span><b>首次申报：</b>2026年12月1日</span>
+        <span><b>配套：</b>税务总局2026年第19号公告</span>
+      </div>
+    </div>
+
+    <p>过去自然人提供服务，通常由自然人自己到税务机关代开发票、缴税。实践中大量小额、高频的交易没有开票，税款流失，企业也拿不到合规的税前扣除凭证。28号公告换了一个思路：<strong class="hl">谁付款，谁扣缴</strong>。这一改变直接影响了所有向自然人采购服务的单位。</p>
+
+    <div class="keybox">
+      <h5>政策要点</h5>
+      <ul>
+        <li><b>七类服务：</b>研发服务、软件服务、设计服务、咨询服务、广播影视节目（作品）制作服务、文化服务、教育服务。具体范围按2026年第9号公告执行。</li>
+        <li><b>扣缴义务人：</b>作为应税交易购买方、支付价款的境内单位，包括企业、行政机关、事业单位、军事单位、社会组织及其他单位。</li>
+        <li><b>计算方法：</b>应扣缴增值税＝销售额×规定征收率。自然人符合小规模纳税人优惠条件的，按1%征收率计算（3%减按1%）。</li>
+        <li><b>起征点：</b>自然人与单一扣缴义务人发生交易，当次（日）销售额达到按次起征点（1,000元）的，支付时即代扣。</li>
+        <li><b>附加税费：</b>扣缴增值税时一并扣缴城建税、教育费附加、地方教育附加，符合条件的可享受“六税两费”减半。</li>
+        <li><b>凭证效力：</b>扣缴申报表及完税凭证可以作为企业所得税税前扣除凭证，但须保存交易信息、结算支付记录等真实性资料。</li>
+        <li><b>例外：</b>个体工商户不适用；互联网平台内从业人员由平台代办申报的，不适用本办法。</li>
+      </ul>
+    </div>
+
+    <div class="example">
+      <h5>示例一：一次支付1万元，扣多少？</h5>
+      <p>2026年12月1日，自然人徐某向A公司提供软件测试服务（属于软件服务），A公司当日支付价款10,000元。徐某当日无其他应税交易，可适用小规模纳税人3%减按1%政策。</p>
+      <table class="calc">
+        <tr><th>项目</th><th>计算</th><th>金额</th></tr>
+        <tr><td>销售额</td><td>—</td><td class="n">10,000 元</td></tr>
+        <tr><td>应扣缴增值税</td><td>10,000 × 1%</td><td class="n">100 元</td></tr>
+        <tr><td>实付自然人</td><td>10,000 − 100</td><td class="n">9,900 元</td></tr>
+      </table>
+      <p>注意：扣缴申报不以自然人代开发票为前提。自然人未开票的，A公司仍应代扣并申报；A公司也可以在扣缴前或扣缴后向徐某发起开票提醒。若合同约定的是含税价款，应先换算为不含税销售额，再乘以征收率。</p>
+    </div>
+
+    <div class="example">
+      <h5>示例二：大额咨询费，附加税费怎么算？</h5>
+      <p>自然人吕某为A公司提供设计服务，取得价款120,000元，应缴增值税1,200元。A公司注册地在上海市黄浦区，城建税税率7%；吕某可享受附加税费减半政策。</p>
+      <table class="calc">
+        <tr><th>税费</th><th>计算</th><th>金额</th></tr>
+        <tr><td>增值税</td><td>120,000 × 1%</td><td class="n">1,200 元</td></tr>
+        <tr><td>城市维护建设税</td><td>1,200 × 7% × 50%</td><td class="n">42 元</td></tr>
+        <tr><td>教育费附加</td><td>1,200 × 3% × 50%</td><td class="n">18 元</td></tr>
+        <tr><td>地方教育附加</td><td>1,200 × 2% × 50%</td><td class="n">12 元</td></tr>
+        <tr><td>合计扣缴</td><td>1,200 + 42 + 18 + 12</td><td class="n">1,272 元</td></tr>
+      </table>
+      <p>城建税适用税率按<b>代扣代缴地点</b>确定，而不是自然人户籍地或居住地。跨区域项目尤其要留意这一点。</p>
+    </div>
+
+    <div class="example">
+      <h5>示例三：500元没到起征点，还要不要申报？</h5>
+      <p>自然人王某向A公司提供文印晒图服务，当日取得价款500元，未达到1,000元按次起征点。A公司支付时<b>无需代扣增值税</b>，但仍应按规定办理扣缴申报（零扣缴申报）。这个细节很容易被误读为“不用管”。</p>
+    </div>
+
+    <div class="warn">
+      <b>三个高频误区：</b>①把个体工商户当成自然人——个体工商户自行申报，不适用本办法；②以为“没开发票就不用扣”——扣缴义务与开票无关；③把平台内从业人员一律纳入——平台已代办申报的，不重复扣缴。另外，合同价款建议明确“含税/不含税”及税费承担，避免代扣后双方对实付金额产生争议。
+    </div>
+
+    <div class="impact">
+      <h5>影响与应对</h5>
+      <ul>
+        <li><b>梳理供应商。</b>把咨询、设计、研发、培训、软件外包、文化活动等七类服务的自然人供应商单独建册，标注身份证号、服务类别、结算方式。</li>
+        <li><b>改造付款流程。</b>在付款审批节点增加“是否代扣”判断；对达到起征点的，按1%代扣并同步计算附加税费；对未达起征点的，做零扣缴申报。</li>
+        <li><b>凭证管理。</b>扣缴申报表、完税凭证、合同、结算记录、服务成果一并归档，作为税前扣除凭证；资料缺失的，凭证可能不被认可。</li>
+        <li><b>系统与培训。</b>电子税务局扣缴模块、财务共享系统的供应商主数据、发票提醒功能需要同步配置；业务部门要知道“请专家讲课”也可能触发扣缴。</li>
+      </ul>
+    </div>
+
+    <p class="small">原文链接：<a href="https://fgk.chinatax.gov.cn/zcfgk/c102416/c5252181/content.html" target="_blank" rel="noopener">2026年第28号公告</a> ｜ <a href="https://fgk.chinatax.gov.cn/zcfgk/c100012/c5252176/content.html" target="_blank" rel="noopener">税务总局2026年第19号（申报事项）</a> ｜ <a href="https://fgk.chinatax.gov.cn/zcfgk/c100024/c5253867/content.html" target="_blank" rel="noopener">政策即问即答</a></p>
+  </div>
+</section>
+
+<!-- ================= 04 消费税 ================= -->
+<section class="sec" id="consumption">
+  <div class="sec-head">
+    <div class="sec-num">04</div>
+    <h2>消费税：征收环节后移，价格体系要重算<span class="dek">同一辆车、同一件首饰，税可能没变，但“谁缴、按什么价缴”全变了</span></h2>
+  </div>
+
+  <div class="policy">
+    <div class="policy-head">
+      <div class="doc-no">财政部 海关总署 税务总局公告2026年第31号</div>
+      <h3 class="p-title">《关于调整消费税征收环节等有关事项的公告》</h3>
+      <div class="meta-row">
+        <span><b>发布：</b>2026年12月13日</span>
+        <span><b>实施：</b>2027年1月1日</span>
+        <span><b>涉及：</b>小汽车、摩托车、游艇、贵重首饰及珠宝玉石、烟花爆竹</span>
+        <span><b>过渡：</b>珠宝玉石至2027年2月28日</span>
+      </div>
+    </div>
+
+    <p>这是本轮税制调整中影响面最广的一项。过去消费税主要在生产（进口）环节征收，税基是出厂价；现在小汽车、摩托车、游艇、贵重首饰及珠宝玉石四类消费品改为<strong class="hl">零售环节征收，税基变成零售价</strong>。纳税人从厂家变成经销商，税基从出厂价变成零售价，资金占用和定价逻辑都要重算。</p>
+
+    <div class="keybox">
+      <h5>政策要点</h5>
+      <ul>
+        <li><b>零售环节：</b>小汽车、摩托车、游艇、贵重首饰及珠宝玉石。零售的判定：销售给需办理机动车（游艇）注册登记的单位和个人；珠宝玉石销售给经营主体以外的单位和个人。</li>
+        <li><b>生产、批发环节：</b>烟花爆竹在生产、委托加工、批发和进口环节征收，生产环节10%、批发环节5%；生产环节直接销售给非批发单位或个人、以及自用的，按15%加总计算。</li>
+        <li><b>税目调整：</b>取消木制一次性筷子税目；取消金银首饰、铂金首饰、钻石及钻石饰品、其他贵重首饰和珠宝玉石子目，统一为“贵重首饰及珠宝玉石”5%。</li>
+        <li><b>超豪华小汽车：</b>在适用税率基础上加征10%；纯电动、燃料电池等无气缸容量的超豪华小汽车，税率10%。</li>
+        <li><b>二手车：</b>销售二手小汽车、摩托车、游艇、贵重首饰及珠宝玉石，不征收消费税。</li>
+        <li><b>过渡安排：</b>制造日期在2027年1月1日前的库存，按旧规则处理；珠宝玉石零售、自用旧库存，过渡至2027年2月28日。</li>
+      </ul>
+    </div>
+
+    <div class="example">
+      <h5>示例一：2.0L乘用车，税负怎么变？</h5>
+      <p>某品牌2.0L乘用车，出厂价（不含增值税）20万元，经销商零售价（不含增值税）25万元，适用税率5%。</p>
+      <table class="calc">
+        <tr><th>环节</th><th>旧规则（生产环节）</th><th>新规则（零售环节）</th></tr>
+        <tr><td>计税依据</td><td class="n">200,000 元</td><td class="n">250,000 元</td></tr>
+        <tr><td>消费税</td><td class="n">10,000 元</td><td class="n">12,500 元</td></tr>
+        <tr><td>纳税人</td><td>汽车生产企业</td><td>汽车经销商</td></tr>
+        <tr><td>差额</td><td colspan="2" class="n">+2,500 元（+25%）</td></tr>
+      </table>
+      <p>税负上升的原因不是税率变了，而是税基从出厂价换成了零售价。经销商还要在进货时垫付消费税，资金占用明显增加。若为超豪华小汽车，零售环节还要再加征10%。</p>
+    </div>
+
+    <div class="example">
+      <h5>示例二：翡翠手镯，税负反而下降</h5>
+      <p>一只翡翠手镯（其他贵重首饰），出厂价2万元，零售价3万元。</p>
+      <table class="calc">
+        <tr><th>环节</th><th>旧规则</th><th>新规则</th></tr>
+        <tr><td>计税依据</td><td class="n">20,000 元（生产）</td><td class="n">30,000 元（零售）</td></tr>
+        <tr><td>税率</td><td class="n">10%</td><td class="n">5%</td></tr>
+        <tr><td>消费税</td><td class="n">2,000 元</td><td class="n">1,500 元</td></tr>
+      </table>
+      <p>珠宝玉石的情况与汽车相反：税率从10%降到5%，虽然税基后移到零售价，整体税负仍下降。这也解释了为什么公告给了珠宝玉石到2027年2月28日的库存过渡期。</p>
+    </div>
+
+    <div class="impact">
+      <h5>影响与应对</h5>
+      <ul>
+        <li><b>重做定价模型。</b>汽车、摩托车、游艇经销商要把消费税嵌入零售价测算；厂家要评估出厂价下调空间与渠道利润分配。</li>
+        <li><b>盘点库存与制造日期。</b>2027年1月1日前制造的车辆、游艇，按旧规则申报；制造日期以《机动车整车出厂合格证》《游艇适航证书》为准，需要提前核对。</li>
+        <li><b>改造开票与申报。</b>零售环节的发票品目、税率、计税依据要重新配置；经销商的消费税申报表、抵扣链条要打通。</li>
+        <li><b>关注二手车。</b>二手交易不征消费税，会进一步改变新车与二手车的相对价格，经销商可据此设计置换业务。</li>
+      </ul>
+    </div>
+
+    <p class="small">原文链接：<a href="https://fgk.chinatax.gov.cn/zcfgk/c102416/c5254256/content.html" target="_blank" rel="noopener">2026年第31号公告（含税目注释、进口环节调整表）</a></p>
+  </div>
+</section>
+
+<!-- ================= 05 契税 ================= -->
+<section class="sec" id="deed">
+  <div class="sec-head">
+    <div class="sec-num">05</div>
+    <h2>契税：把“实物配建”和“配套费”算清楚<span class="dek">拿地成本里那些“不算地价”的支出，现在要算进去了</span></h2>
+  </div>
+
+  <div class="policy">
+    <div class="policy-head">
+      <div class="doc-no">财政部 税务总局公告2026年第33号</div>
+      <h3 class="p-title">《关于明确契税有关事项的公告》</h3>
+      <div class="meta-row">
+        <span><b>发布：</b>2026年12月23日</span>
+        <span><b>施行：</b>2027年1月1日</span>
+        <span><b>不追溯：</b>实施前已发生事项不调整</span>
+        <span><b>关键词：</b>配套费、实物配建、违约金</span>
+      </div>
+    </div>
+
+    <p>契税本身税率不高，但计税依据一旦算错，金额并不小。33号公告把土地使用权出让环节几个长期模糊的口径统一了：<strong class="hl">哪些钱计入契税计税依据，哪些不计入，什么时候申报</strong>。</p>
+
+    <div class="keybox">
+      <h5>政策要点</h5>
+      <ul>
+        <li><b>城市基础设施配套费：</b>依法依规减免的部分不计入计税依据；因不再符合减免条件而补缴的，补缴部分要缴契税。</li>
+        <li><b>实物配建：</b>按出让合同或补充协议向政府及相关部门交付的建筑物、构筑物及其他实物，计入计税依据。无偿移交的，按建安成本与外购成本之和确定；政府收购价低于成本的，按差额确定；以易地建设费替代的，按缴费金额确定。</li>
+        <li><b>利息与违约金：</b>因分期支付土地出让金支付的利息、因逾期支付出让金支付的违约金，计入计税依据；因延期开工、延期竣工等其他原因产生的违约金，不计入。</li>
+        <li><b>划拨改作价出资：</b>经批准改为以土地使用权作价出资（入股）重新取得土地使用权的，以转增国家资本金（股本金）的金额为计税依据。</li>
+        <li><b>申报期限：</b>缴纳配套费或交付实物后不再需要办理土地权属登记的，自缴费通知发出或实物交付之日起90日内申报缴纳。</li>
+      </ul>
+    </div>
+
+    <div class="example">
+      <h5>示例：一块地的契税，从5亿变成5.95亿</h5>
+      <p>某房企以出让方式取得一宗土地：土地出让金5亿元；按出让合同无偿配建保障房，建安成本8,000万元；应缴城市基础设施配套费2,000万元，其中依法减免500万元，实际缴纳1,500万元。当地契税税率3%。</p>
+      <table class="calc">
+        <tr><th>计税依据构成</th><th>金额</th><th>说明</th></tr>
+        <tr><td>土地出让金</td><td class="n">500,000,000 元</td><td>基础地价</td></tr>
+        <tr><td>实物配建（保障房）</td><td class="n">80,000,000 元</td><td>按建安成本计入</td></tr>
+        <tr><td>城市基础设施配套费</td><td class="n">15,000,000 元</td><td>扣除依法减免的500万元</td></tr>
+        <tr><td>计税依据合计</td><td class="n">595,000,000 元</td><td>—</td></tr>
+        <tr><td>应缴契税（3%）</td><td class="n">17,850,000 元</td><td>实物配建与配套费对应契税285万元</td></tr>
+      </table>
+      <p>若两年后因项目条件变化，企业不再符合配套费减免条件，补缴500万元，则该500万元也要补缴契税15万元（500万×3%）。</p>
+    </div>
+
+    <div class="impact">
+      <h5>影响与应对</h5>
+      <ul>
+        <li><b>拿地测算要加一行。</b>投资测算模型中，把实物配建成本、不可减免的配套费、分期付款利息、逾期付款违约金纳入契税税基。</li>
+        <li><b>合同条款要写清。</b>配建义务的交付标准、政府收购价格、易地建设费的替代安排，都会影响计税依据；补充协议同样可能触发契税。</li>
+        <li><b>区分违约金性质。</b>逾期支付出让金的违约金要缴契税，延期开工、延期竣工的违约金不缴——财务在付款时要按性质分类，而不是统一计入“土地成本”。</li>
+        <li><b>申报时点管理。</b>不办理土地权属登记的情形，90日申报期限容易错过，建议在缴费或交付节点设置提醒。</li>
+      </ul>
+    </div>
+
+    <p class="small">原文链接：<a href="https://fgk.chinatax.gov.cn/zcfgk/c102416/c5254533/content.html" target="_blank" rel="noopener">2026年第33号公告</a></p>
+  </div>
+</section>
+
+<!-- ================= 06 个税 ================= -->
+<section class="sec" id="iit">
+  <div class="sec-head">
+    <div class="sec-num">06</div>
+    <h2>个人所得税：两个“取消”<span class="dek">一个取消了“不申报也能过”的空间，一个取消了外籍股息免税</span></h2>
+  </div>
+
+  <h3 class="sub">6.1 限售股：20%税率不变，征管逻辑变了</h3>
+
+  <div class="policy">
+    <div class="policy-head">
+      <div class="doc-no">财政部 税务总局 中国证监会公告2026年第26号</div>
+      <h3 class="p-title">《关于规范转让上市公司限售股个人所得税政策的公告》</h3>
+      <div class="meta-row">
+        <span><b>发布：</b>2026年8月28日</span>
+        <span><b>施行：</b>公布之日起</span>
+        <span><b>税率：</b>财产转让所得20%</span>
+        <span><b>清算：</b>次年6月30日前</span>
+      </div>
+    </div>
+
+    <p>限售股转让按“财产转让所得”20%征税，这不是新政策。26号公告真正的变化在于<strong class="hl">把“成本原值申报”变成了硬约束</strong>：上市公司初始登记时未申报成本原值的，新老划断，分别按“全额预扣”和“15%核定”处理，再由纳税人清算多退少补。</p>
+
+    <div class="keybox">
+      <h5>政策要点</h5>
+      <ul>
+        <li><b>范围扩展：</b>除财税〔2009〕167号第二条规定的限售股外，还包括解禁日后孳生、且在本公告实施后办理股权登记的送、转股。</li>
+        <li><b>成本调整：</b>限售股发生送、转、缩股的，证券登记结算公司按比例调整成本原值。</li>
+        <li><b>新登记未申报：</b>公告实施后上市公司办理初始登记未申报成本原值的，证券机构按转让收入全额、20%预扣预缴。</li>
+        <li><b>存量未申报：</b>公告实施前已完成初始登记且未申报的，可按转让收入的15%核定成本原值及合理税费，预扣预缴。</li>
+        <li><b>清算申报：</b>实际应纳税额与已扣缴税额不一致的，在转让次年6月30日前办理清算，多退少补。</li>
+        <li><b>扩围：</b>新三板挂牌公司、北交所上市公司原始股，参照执行。</li>
+      </ul>
+    </div>
+
+    <div class="example">
+      <h5>示例：100万股，三种情形三种现金流</h5>
+      <p>张某持有某上市公司首发限售股100万股，成本原值500万元；解禁后以20元/股转让，转让收入2,000万元，发生合理税费20万元。</p>
+      <table class="calc">
+        <tr><th>情形</th><th>预扣计算</th><th>预扣税额</th><th>清算结果</th></tr>
+        <tr><td>已申报成本原值</td><td>(2,000−500−20)×20%</td><td class="n">296 万元</td><td>无需补退</td></tr>
+        <tr><td>存量未申报（15%核定）</td><td>(2,000−2,000×15%)×20%</td><td class="n">340 万元</td><td>可退 44 万元</td></tr>
+        <tr><td>新登记未申报（全额预扣）</td><td>2,000×20%</td><td class="n">400 万元</td><td>可退 104 万元</td></tr>
+      </table>
+      <p>同样的交易，预扣环节最多相差104万元。对持股高管和原始股东来说，这不是税负差异，而是<b>现金流差异</b>——先按全额预扣，再等到次年6月30日前清算退税，中间可能压住上百万资金。</p>
+    </div>
+
+    <div class="impact">
+      <h5>影响与应对</h5>
+      <ul>
+        <li><b>拟上市企业：</b>在股份初始登记环节就要准备成本原值资料及中介鉴证报告，避免“新登记未申报”触发全额预扣。</li>
+        <li><b>持股个人：</b>提前测算预扣与清算的现金流；对送转股，核对证券登记结算公司的成本调整是否到位。</li>
+        <li><b>北交所/新三板：</b>原始股转让纳入同一套规则，挂牌公司需要同步完善登记资料。</li>
+      </ul>
+    </div>
+  </div>
+
+  <h3 class="sub">6.2 外籍个人股息：从“免税”到“20%”</h3>
+
+  <div class="policy">
+    <div class="policy-head">
+      <div class="doc-no">财政部 税务总局公告2026年第27号</div>
+      <h3 class="p-title">《关于外籍个人股息红利个人所得税政策有关事项的公告》</h3>
+      <div class="meta-row">
+        <span><b>发布：</b>2026年9月1日</span>
+        <span><b>施行：</b>2026年9月1日</span>
+        <span><b>税率：</b>20%</span>
+        <span><b>扣缴：</b>支付次月15日内</span>
+      </div>
+    </div>
+
+    <p>财税字〔1994〕20号第二条第（八）项曾规定，外籍个人从外商投资企业取得的股息、红利所得暂免征收个人所得税。27号公告废止了这一条款，<strong class="hl">统一按“利息、股息、红利所得”20%征税</strong>，由外商投资企业代扣代缴。</p>
+
+    <div class="keybox">
+      <h5>政策要点</h5>
+      <ul>
+        <li>外籍个人从外商投资企业取得的股息红利，按20%缴纳个人所得税。</li>
+        <li>外商投资企业支付时应当代扣代缴，于支付所得的次月15日内申报纳税。</li>
+        <li>企业未扣缴的，外籍个人应在取得所得的次年6月30日前缴纳税款；税务机关通知限期缴纳的，按期限缴纳。</li>
+        <li>自2026年9月1日起执行，财税字〔1994〕20号第二条第（八）项同时废止。</li>
+      </ul>
+    </div>
+
+    <div class="example">
+      <h5>示例：1,000万元股息，税负从0到200万元</h5>
+      <p>某外商投资企业向境外外籍个人股东分配股息1,000万元。</p>
+      <table class="calc">
+        <tr><th>项目</th><th>旧规则</th><th>新规则</th></tr>
+        <tr><td>个人所得税</td><td class="n">0 元（暂免）</td><td class="n">2,000,000 元（20%）</td></tr>
+        <tr><td>扣缴义务</td><td>无</td><td>企业代扣，次月15日内申报</td></tr>
+        <tr><td>股东实得</td><td class="n">10,000,000 元</td><td class="n">8,000,000 元</td></tr>
+      </table>
+      <p>对利润长期留存、股东分红需求较强的外商投资企业，这一变化会直接影响分配时点和分配方式的选择。外籍个人如符合税收协定待遇条件，可另行评估适用协定股息条款的可能性。</p>
+    </div>
+
+    <div class="impact">
+      <h5>影响与应对</h5>
+      <ul>
+        <li><b>分红测算：</b>把20%个税纳入可供分配利润的测算，重新评估“分红—再投资—留存”的平衡。</li>
+        <li><b>扣缴流程：</b>外商投资企业需要在支付环节完成代扣，次月15日内申报；跨境支付与外汇登记、税务备案的衔接要提前打通。</li>
+        <li><b>架构评估：</b>外籍个人直接持股与通过境外公司间接持股的税负差异需要重新测算，但应同时考虑协定待遇、反避税和外汇管理因素。</li>
+      </ul>
+    </div>
+
+    <p class="small">原文链接：<a href="https://fgk.chinatax.gov.cn/zcfgk/c102416/c5252027/content.html" target="_blank" rel="noopener">2026年第26号公告（限售股）</a> ｜ <a href="https://fgk.chinatax.gov.cn/zcfgk/c102416/c5252107/content.html" target="_blank" rel="noopener">2026年第27号公告（外籍股息）</a></p>
+  </div>
+</section>
+
+<!-- ================= 07 企业所得税 ================= -->
+<section class="sec" id="cit">
+  <div class="sec-head">
+    <div class="sec-num">07</div>
+    <h2>企业所得税：集成电路、工业母机的“递延”红利<span class="dek">不是免税，是把一次性所得摊到五年，解决重组中的现金流难题</span></h2>
+  </div>
+
+  <div class="policy">
+    <div class="policy-head">
+      <div class="doc-no">财政部 税务总局 国家发展改革委 工业和信息化部公告2026年第23号</div>
+      <h3 class="p-title">《关于集成电路企业、工业母机企业非货币性资产交换企业所得税政策的公告》</h3>
+      <div class="meta-row">
+        <span><b>发布：</b>2026年7月31日</span>
+        <span><b>执行：</b>2026年1月1日—2028年12月31日</span>
+        <span><b>分期：</b>不超过5年均匀计入</span>
+        <span><b>适用：</b>符合2023年第44号公告条件的企业</span>
+      </div>
+    </div>
+
+    <p>企业以设备、技术、厂房等非货币性资产对外交换，按税法要按公允价值确认所得，即使没有收到现金，也要交企业所得税。这对正在进行产业整合的集成电路、工业母机企业是不小的现金流压力。23号公告给出的方案是：<strong class="hl">所得可以分五年计入，损失不能分期</strong>。</p>
+
+    <div class="keybox">
+      <h5>政策要点</h5>
+      <ul>
+        <li><b>分期确认：</b>2026年1月1日至2028年12月31日期间发生的非货币性资产交换，确认的所得可在不超过5年期限内分期均匀计入应纳税所得额。</li>
+        <li><b>损失不得分期：</b>交换发生损失的，按现行规定一次性确认。</li>
+        <li><b>双方均可享受：</b>交换双方均为符合条件的集成电路、工业母机企业的，双方均可适用。</li>
+        <li><b>所得计算：</b>换入资产公允价值 − 换出资产计税基础 − 相关税费。</li>
+        <li><b>计税基础：</b>换入资产按公允价值和支付的相关税费确定。</li>
+        <li><b>混合交易：</b>同时涉及货币性资产的，仅非货币性资产交换部分适用分期；换入货币性资产的部分不得分期。</li>
+        <li><b>停止条件：</b>5年内转让所取得资产或注销的，停止分期，剩余所得在当年一次性计入。</li>
+        <li><b>择一适用：</b>符合重组、非货币性资产投资等政策的，可选择其中一项，一经选择不得改变。</li>
+      </ul>
+    </div>
+
+    <div class="example">
+      <h5>示例：4,000万元所得，分五年还是当年全额？</h5>
+      <p>某集成电路企业以一批设备交换另一企业的厂房。设备计税基础8,000万元，公允价值1.2亿元；厂房公允价值1.2亿元，无相关税费。</p>
+      <table class="calc">
+        <tr><th>项目</th><th>金额 / 处理</th></tr>
+        <tr><td>交换所得</td><td class="n">120,000,000 − 80,000,000 = 40,000,000 元</td></tr>
+        <tr><td>不适用分期</td><td class="n">当年全额计入 4,000 万元</td></tr>
+        <tr><td>适用分期</td><td class="n">每年计入 800 万元，连续 5 年</td></tr>
+        <tr><td>第3年转让厂房</td><td>停止分期，剩余2,400万元一次性计入</td></tr>
+      </table>
+      <p>如果第3年因项目调整转让了换入的厂房，前两年已确认1,600万元，尚未确认的2,400万元要在转让当年一次性计入。分期不是“永久递延”，资产处置时会“一次性结账”。</p>
+    </div>
+
+    <div class="impact">
+      <h5>影响与应对</h5>
+      <ul>
+        <li><b>重组方案设计：</b>在资产置换、产业整合交易中，把“是否适用23号公告”与“是否适用特殊性税务处理”放在一起测算，选择税负与现金流更优的路径。</li>
+        <li><b>台账管理：</b>按项目记录换出资产计税基础、换入资产公允价值、每年确认所得、剩余未确认金额，避免转让或注销时漏算。</li>
+        <li><b>资格维护：</b>适用主体须符合2023年第44号公告规定的条件，清单管理企业以发改委、工信部提供的名单为准，未列入清单的可能被核查。</li>
+      </ul>
+    </div>
+
+    <p class="small">原文链接：<a href="https://fgk.chinatax.gov.cn/zcfgk/c102416/c5251766/content.html" target="_blank" rel="noopener">2026年第23号公告</a></p>
+  </div>
+</section>
+
+<!-- ================= 08 出口退税 ================= -->
+<section class="sec" id="export">
+  <div class="sec-head">
+    <div class="sec-num">08</div>
+    <h2>出口退税：新能源汽车退坡的信号<span class="dek">13%降到9%，不是取消支持，而是把“出口激励”调回“中性”</span></h2>
+  </div>
+
+  <div class="policy">
+    <div class="policy-head">
+      <div class="doc-no">财政部 税务总局公告2026年第29号</div>
+      <h3 class="p-title">《关于调整部分产品出口退税政策的公告》</h3>
+      <div class="meta-row">
+        <span><b>发布：</b>2026年10月12日</span>
+        <span><b>执行：</b>2027年4月1日</span>
+        <span><b>调整：</b>新能源汽车退税率13%→9%</span>
+        <span><b>取消：</b>电子烟设备装置等产品出口退税</span>
+      </div>
+    </div>
+
+    <p>新能源汽车出口退税率从13%下调至9%，退税额减少约三分之一。对整车出口企业，这直接压缩毛利；对产业链，它释放的是一个更清晰的信号：<strong class="hl">出口政策正在从“规模激励”转向“结构中性”</strong>，企业需要靠产品力和本地化，而不是退税差。</p>
+
+    <div class="keybox">
+      <h5>政策要点</h5>
+      <ul>
+        <li>自2027年4月1日起，新能源汽车增值税出口退税率由13%下调至9%，具体产品清单见附件。</li>
+        <li>自2027年4月1日起，取消电子烟设备装置等产品增值税出口退税。</li>
+        <li>上述产品中征收消费税的，出口消费税政策不作调整，继续适用退（免）税。</li>
+        <li>适用退税率以出口货物报关单注明的出口日期界定。</li>
+      </ul>
+    </div>
+
+    <div class="example">
+      <h5>示例：1,000万元出口，退税少40万元</h5>
+      <p>某新能源整车企业出口一批车辆，报关单FOB价1,000万元（简化测算，假设可全额按退税率计算）。</p>
+      <table class="calc">
+        <tr><th>情形</th><th>退税率</th><th>退税额</th></tr>
+        <tr><td>2027年3月31日前出口</td><td class="n">13%</td><td class="n">1,300,000 元</td></tr>
+        <tr><td>2027年4月1日起出口</td><td class="n">9%</td><td class="n">900,000 元</td></tr>
+        <tr><td>差额</td><td class="n">−4个百分点</td><td class="n">−400,000 元</td></tr>
+      </table>
+      <p>实际退税额还要结合购进扣税法、留抵情况、征退税率差等因素，但方向明确：<b>同一批货，晚一个月出口，退税可能少40万元</b>。出口计划与报关节点的安排，会直接影响全年利润。</p>
+    </div>
+
+    <div class="impact">
+      <h5>影响与应对</h5>
+      <ul>
+        <li><b>抢出口与锁价格：</b>2027年4月1日前后的订单，需要在合同里明确价格调整机制，避免退税差由单方承担。</li>
+        <li><b>重算海外定价：</b>退税率下调4个百分点，对应出口毛利下降，企业可评估海外售价调整、本地化生产、供应链降本的空间。</li>
+        <li><b>报关日期管理：</b>退税率以报关单出口日期为准，跨期订单要提前与货代、海关确认申报节点。</li>
+        <li><b>电子烟产业链：</b>取消退税的影响更直接，相关企业需要重新评估出口模式与海外产能布局。</li>
+      </ul>
+    </div>
+
+    <p class="small">原文链接：<a href="https://fgk.chinatax.gov.cn/zcfgk/c102416/c5252906/content.html" target="_blank" rel="noopener">2026年第29号公告（含产品清单）</a></p>
+  </div>
+</section>
+
+<!-- ================= 09 土地使用税 ================= -->
+<section class="sec" id="land">
+  <div class="sec-head">
+    <div class="sec-num">09</div>
+    <h2>城镇土地使用税：能源企业的“台阶”<span class="dek">先减半一年，再恢复全额——这不是过渡，是明确的时间表</span></h2>
+  </div>
+
+  <div class="policy">
+    <div class="policy-head">
+      <div class="doc-no">财政部 税务总局公告2026年第22号</div>
+      <h3 class="p-title">《关于调整部分能源资源行业企业城镇土地使用税政策的公告》</h3>
+      <div class="meta-row">
+        <span><b>发布：</b>2026年7月</span>
+        <span><b>执行：</b>2026年9月1日</span>
+        <span><b>减半期：</b>2026年9月1日—2027年8月31日</span>
+        <span><b>恢复全额：</b>2027年9月1日</span>
+      </div>
+    </div>
+
+    <p>过去电力、油气等行业依据一批上世纪80、90年代的文件享受城镇土地使用税减免。22号公告的处理方式是：<strong class="hl">给一年减半的缓冲，然后彻底回归全额征收</strong>，同时把油气长输管道线路用地、施工临时用地明确为免征。</p>
+
+    <div class="keybox">
+      <h5>政策要点</h5>
+      <ul>
+        <li>对按（89）国税地字第013号等文件规定减免城镇土地使用税的土地，2026年9月1日至2027年8月31日按应纳税额减半征收。</li>
+        <li>自2027年9月1日起，全额征收，（89）国税地字第013号等文件同时废止。</li>
+        <li>自2026年9月1日起，企业自有或通过承租、无偿使用等方式取得并用于油气长输管道线路用地及施工临时用地的，免征城镇土地使用税。</li>
+      </ul>
+    </div>
+
+    <div class="example">
+      <h5>示例：10万平方米厂区，税负三年三步走</h5>
+      <p>某火电厂厂区土地10万平方米，当地城镇土地使用税税额标准10元/平方米/年，原按老文件享受减免。</p>
+      <table class="calc">
+        <tr><th>期间</th><th>政策</th><th>年应纳税额</th></tr>
+        <tr><td>2026年8月31日前</td><td>按老文件减免</td><td class="n">按原减免口径</td></tr>
+        <tr><td>2026-09-01 至 2027-08-31</td><td>减半征收</td><td class="n">500,000 元</td></tr>
+        <tr><td>2027-09-01 起</td><td>全额征收</td><td class="n">1,000,000 元</td></tr>
+      </table>
+      <p>对土地面积大、原减免比例高的能源企业，2027年9月起的税负跳升需要在年度预算中提前体现，而不是等到申报时才发现。</p>
+    </div>
+
+    <div class="impact">
+      <h5>影响与应对</h5>
+      <ul>
+        <li><b>重算土地税基。</b>逐宗核对土地用途、面积、原减免依据，区分“老文件减免土地”和“油气长输管道线路用地”。</li>
+        <li><b>预算前置。</b>把2027年9月起的全额税额纳入2027年预算和项目测算，尤其是电厂、油气田、管道企业。</li>
+        <li><b>资料留存。</b>油气长输管道线路用地、施工临时用地享受免征，需要保留宗地图、用途说明、施工许可等资料备查。</li>
+      </ul>
+    </div>
+
+    <p class="small">原文链接：<a href="http://szs.mof.gov.cn/zhengcefabu/202607/t20260728_3994425.htm" target="_blank" rel="noopener">财政部税政司 · 2026年第22号公告</a></p>
+  </div>
+</section>
+
+<!-- ================= 10 会计准则 ================= -->
+<section class="sec" id="cas">
+  <div class="sec-head">
+    <div class="sec-num">10</div>
+    <h2>会计准则解释第20号：两个国际对标<span class="dek">金融资产“能不能过SPPI”，外币“汇率怎么估”，都有了更细的答案</span></h2>
+  </div>
+
+  <div class="policy navy">
+    <div class="policy-head">
+      <div class="doc-no">财会〔2026〕7号</div>
+      <h3 class="p-title">《企业会计准则解释第20号》</h3>
+      <div class="meta-row">
+        <span><b>发布：</b>2026年6月4日</span>
+        <span><b>施行：</b>公布之日起</span>
+        <span><b>衔接：</b>追溯调整，累积影响数调2026年1月1日留存收益</span>
+        <span><b>对标：</b>IFRS 9、IAS 21 相关修订</span>
+      </div>
+    </div>
+
+    <p>解释第20号处理两个技术问题：一是<strong class="hl">金融资产合同现金流量特征（SPPI）的评估</strong>，特别是无追索权资产和合同挂钩工具；二是<strong class="hl">货币缺乏可兑换性时的会计处理与披露</strong>。两者都直接对标国际财务报告准则的最新修订，影响金融企业、有境外经营的企业以及发行ABS、REITs等结构化产品的企业。</p>
+
+    <h4>（一）金融资产：穿透看现金流，别被“本金+利息”的表述骗了</h4>
+    <p>对于具有无追索权特征的金融资产，企业不能只看合同是否写着“本金+利息”，而要<strong>穿透评估基础资产现金流与金融资产现金流之间的联系</strong>，并考虑次级债务、权益工具等安排的影响。如果合同条款产生了其他现金流量，或以与本金和利息不一致的方式限制了现金流，就不符合SPPI，通常要分类为以公允价值计量且其变动计入当期损益（FVTPL）。</p>
+    <p>对于合同挂钩工具（分层/瀑布结构），各分级持有人应适用合同挂钩工具的分类要求；但如果交易实质是为增强债权人信用保护而设计的借贷安排（如发起人持有次级、优先级由债权人持有且发起人无实际能力出售次级），则不适用合同挂钩工具要求，而适用一般分类要求。</p>
+
+    <div class="example">
+      <h5>示例：租赁应收款ABS，能不能过SPPI？</h5>
+      <p>某租赁公司以一批租赁应收款为基础资产发行ABS，分为优先A级、优先B级和次级，次级由发起人持有。基础资产为固定租金的设备租赁应收款，不含余值安排。</p>
+      <table class="calc">
+        <tr><th>判断点</th><th>结论</th></tr>
+        <tr><td>基础资产是否包含符合SPPI的工具</td><td>固定租金、仅本金+利息，符合</td></tr>
+        <tr><td>是否存在余值风险或市场租金挂钩的可变付款</td><td>无，不构成障碍</td></tr>
+        <tr><td>分层结构是否形成信用风险集中</td><td>优先/次级瀑布，适用合同挂钩工具要求</td></tr>
+        <tr><td>分类结果</td><td>在满足其他条件时，可按摊余成本或FVOCI分类</td></tr>
+      </table>
+      <p>如果基础资产包含余值风险，或租金与市场租金率挂钩，则基础资产现金流不等同于“本金+利息”，合同挂钩工具不符合SPPI，整体需要按FVTPL计量。这个判断会直接影响利润表的波动性。</p>
+    </div>
+
+    <h4>（二）外币：不可兑换时，汇率要“估”且有依据</h4>
+    <p>解释明确了“可兑换性”的定义和评估方法：企业应基于特定目的，评估在计量日能否通过产生可强制执行权利义务的市场或兑换机制取得另一种货币；如果只能取得金额不重大的另一种货币，则不可兑换。货币不可兑换时，即期汇率应估计为<strong>在当前主要经济状况下，市场参与者在计量日进行有序兑换交易所采用的汇率</strong>，可以采用其他目的下的可观察汇率、可兑换性恢复后的首个汇率，或其他估计方法。</p>
+
+    <div class="keybox">
+      <h5>披露要求（六项）</h5>
+      <ul>
+        <li>缺乏可兑换性的货币，以及导致不可兑换的具体限制；</li>
+        <li>受影响的交易；</li>
+        <li>受影响资产和负债的账面价值；</li>
+        <li>所使用的即期汇率，以及该汇率是否为未经调整的可观察汇率或采用其他估计方法确定；</li>
+        <li>估计方法、输入值和假设的定性与定量信息；</li>
+        <li>因货币缺乏可兑换性而面临的每类风险的定性信息，以及相关资产和负债的性质与账面价值。</li>
+      </ul>
+    </div>
+
+    <div class="example">
+      <h5>示例：A国外汇管制下的子公司报表折算</h5>
+      <p>某企业在A国设有子公司，A国本币在计量日基于“汇出股利”目的不可兑换，官方汇率长期不变，但存在其他目的下的可观察汇率。企业在折算子公司报表时，需要：①判断可兑换性（基于变现/结算净资产的目的）；②估计即期汇率（如采用其他目的下的可观察汇率并作必要调整，或可兑换性恢复后的首个汇率）；③在附注中披露限制、受影响资产负债账面价值、汇率及估计过程。</p>
+      <p>不能简单沿用官方汇率而不作披露——这会成为审计和监管问询的重点。</p>
+    </div>
+
+    <h4>（三）新旧衔接：2026年1月1日的留存收益要动</h4>
+    <p>首次执行解释第20号，应按《企业会计准则第28号》追溯调整，<strong>累积影响数调整2026年1月1日留存收益及其他相关财务报表项目，无需调整前期比较财务报表数据</strong>。2026年1月1日至解释施行日新增的、符合解释规定的业务，也应按解释进行调整。</p>
+
+    <div class="impact">
+      <h5>影响与应对</h5>
+      <ul>
+        <li><b>金融企业：</b>梳理ABS、REITs、资管产品、租赁应收款等结构化资产，逐笔判断无追索权特征、合同挂钩工具属性、基础资产是否含余值或市场租金挂钩付款。</li>
+        <li><b>走出去企业：</b>识别外汇管制国家/地区的子公司、合营企业，建立汇率估计方法与披露模板，保留可观察汇率、调整过程和假设的资料。</li>
+        <li><b>年报准备：</b>2026年年报是解释第20号的首个完整应用期，需要在报表附注中增加金融资产分类判断和外币不可兑换性披露。</li>
+        <li><b>审计沟通：</b>提前与审计师就分类结论、汇率估计方法达成一致，避免年审阶段反复调整。</li>
+      </ul>
+    </div>
+
+    <p class="small">原文链接：<a href="https://www.casc.org.cn/2026/0617/283023.shtml" target="_blank" rel="noopener">财政部会计准则委员会 · 解释第20号</a> ｜ <a href="https://czj.shenyang.gov.cn/chzc/zcfg/202606/t20260622_5044225.html" target="_blank" rel="noopener">全文（财政部门转载）</a></p>
+  </div>
+</section>
+
+<!-- ================= 11 会计规划 ================= -->
+<section class="sec" id="plan">
+  <div class="sec-head">
+    <div class="sec-num">11</div>
+    <h2>会计“十五五”规划：从跟跑到领跑<span class="dek">一份管五年的路线图，关键词是“数智化”和“国际领先”</span></h2>
+  </div>
+
+  <div class="policy navy">
+    <div class="policy-head">
+      <div class="doc-no">财会〔2026〕13号</div>
+      <h3 class="p-title">《会计改革与发展“十五五”规划》</h3>
+      <div class="meta-row">
+        <span><b>印发：</b>2026年10月23日</span>
+        <span><b>定位：</b>会计领域五年规划</span>
+        <span><b>目标：</b>建设中国特色、国际领先的会计体系</span>
+        <span><b>结构：</b>10个部分、七大体系</span>
+      </div>
+    </div>
+
+    <p>规划首次提出“建设中国特色、国际领先的会计体系”的总目标，并把它拆成七个体系：会计法治、会计人才、会计服务、会计监督、会计数智化、会计国际治理、会计知识体系。对企业和会计从业者来说，最值得关注的是<strong class="hl">数智化、分行业核算手册、可持续披露、财会监督</strong>四条线。</p>
+
+    <div class="keybox">
+      <h5>与企业最相关的五个抓手</h5>
+      <ul>
+        <li><b>会计数智化：</b>推进电子凭证、电子会计档案、数字函证等数字化底座，安全有序推动大数据、云计算、人工智能在会计领域的应用。</li>
+        <li><b>分行业核算手册：</b>在汽车制造、房地产、保险三个行业试点基础上，继续发布电力、银行等重点行业会计核算手册。</li>
+        <li><b>准则体系更新：</b>优化基本准则、42项具体准则、20项解释及相关配套制度构成的体系，建立更新维护机制。</li>
+        <li><b>可持续披露：</b>国家统一的可持续披露准则体系建设全面启动，与会计准则、审计准则协同。</li>
+        <li><b>财会监督：</b>保持“强穿透、堵漏洞、用重典、正风气”的高压态势，依法惩治财务造假和审计违法违规行为。</li>
+      </ul>
+    </div>
+
+    <div class="example">
+      <h5>示例：一家制造企业的“十五五”会计动作</h5>
+      <p>某汽车零部件企业对照规划，可以拆出三项一年内可落地的动作：①把报销、发票、入账、归档全流程电子化，确保电子凭证可作为记账、核算依据；②对照汽车制造业会计核算手册，统一成本核算口和收入确认时点；③在年报中增加可持续披露相关指标的准备工作，先做数据盘点，再谈披露。</p>
+      <p>这三项不是“规划语言”，而是能在2027年预算里列出预算科目的事情。</p>
+    </div>
+
+    <div class="impact">
+      <h5>影响与应对</h5>
+      <ul>
+        <li><b>财务负责人：</b>把“会计数智化”纳入信息化预算，优先解决电子凭证、电子档案、发票与业务系统打通。</li>
+        <li><b>会计人员：</b>能力模型从“核算型”转向“业财融合+数据+合规”，继续教育要覆盖数智化工具和可持续披露。</li>
+        <li><b>上市公司/国企：</b>关注可持续披露准则的推进节奏，提前做数据治理和内部控制衔接。</li>
+      </ul>
+    </div>
+
+    <p class="small">原文链接：<a href="https://jx.mof.gov.cn/xxgk/tongzhitonggao/202612/t20261218_4006952.htm" target="_blank" rel="noopener">财会〔2026〕13号（财政部文件）</a> ｜ <a href="https://m.mof.gov.cn/zcjd/202611/t20261118_4004927.htm" target="_blank" rel="noopener">规划解读之一</a> ｜ <a href="https://bgt.mof.gov.cn/zhuantilanmu/rdwyh/czyw/202611/t20261126_4005500.htm" target="_blank" rel="noopener">规划解读之二（企业会计准则）</a></p>
+  </div>
+
+  <h4>延伸：注册会计师法完成修改，2027年1月1日起施行</h4>
+  <p>与规划相配套的还有一部法律。2026年6月26日，十四届全国人大常委会第二十三次会议通过关于修改注册会计师法的决定，自2027年1月1日起施行。修改的重点是压实“看门人”职责：违规出具报告的罚款上限由违法所得5倍提高至10倍；没有违法所得或违法所得不足50万元的，可处500万元以下罚款；情节严重的，暂停部分或全部经营业务1至12个月，直至吊销执业许可；故意出具虚假报告被追究刑事责任的注册会计师，终身禁业。同时，事务所设立审批由“先照后证”改为“先证后照”，并增设监督管理一章。</p>
+  <p>对企业的影响是间接但真实的：审计责任与会计责任的边界更清晰，审计机构在承接高风险客户、出具意见时会更加谨慎，审计费用与审计周期可能上升；财务造假链条上的串通、配合者也将被一并追责。</p>
+  <p class="small">原文链接：<a href="http://www.npc.gov.cn/npc/c2/c30834/202606/t20260629_455883.html" target="_blank" rel="noopener">中国人大网 · 注册会计师法修改解读</a> ｜ <a href="https://www.gov.cn/yaowen/liebiao/202606/content_7073453.htm" target="_blank" rel="noopener">主席令第七十八号</a></p>
+</section>
+
+<!-- ================= 12 征管法 ================= -->
+<section class="sec" id="law">
+  <div class="sec-head">
+    <div class="sec-num">12</div>
+    <h2>税收征管法修订草案：合规前置化<span class="dek">还未生效，但它决定了未来五年税务机关“怎么查、怎么罚、怎么保护”</span></h2>
+  </div>
+
+  <div class="policy navy">
+    <div class="policy-head">
+      <div class="doc-no">立法草案 · 尚未生效</div>
+      <h3 class="p-title">《中华人民共和国税收征收管理法（修订草案）》</h3>
+      <div class="meta-row">
+        <span><b>一审：</b>2026年11月2日</span>
+        <span><b>征求意见：</b>2026年11月6日起</span>
+        <span><b>结构：</b>6章100条</span>
+        <span><b>变化：</b>新增13条、删除7条、修改75条</span>
+      </div>
+    </div>
+
+    <p>现行征管法1992年出台、2001年全面修订，距今25年。修订草案把数字经济的征管需求写进了法律：电子凭证、平台数据、支付账户、风险分析。同时，它在纳税人权益保护上也有明显进步：<strong class="hl">取消复议“清税前置”、首次明确滞纳金上限</strong>。</p>
+
+    <div class="keybox">
+      <h5>八个值得关注的变化</h5>
+      <ul>
+        <li><b>电子凭证：</b>符合国家有关规定的电子凭证可以作为记账、核算依据；电子资料与纸质资料具有同等法律效力。</li>
+        <li><b>平台信息：</b>税务机关可书面通知互联网平台企业及相关方提供平台内经营者和从业人员与纳税相关的交易、支付等情况。</li>
+        <li><b>支付账户：</b>符合法定条件时，可冻结、划拨纳税人支付账户余额，并可依法查询相关支付账户。</li>
+        <li><b>出资人追缴：</b>引入法人人格否认规则，对滥用法人独立地位和股东有限责任的出资人，可向其追缴税款。</li>
+        <li><b>限制出境：</b>主体范围由法定代表人扩大至法定代表人、主要负责人、实际控制人，同时收窄适用范围、提升审批层级。</li>
+        <li><b>争议解决：</b>取消申请行政复议“清税前置”，延长提起诉讼时限。</li>
+        <li><b>滞纳金：</b>首次明确滞纳金上限，并新增不予、免予加收滞纳金的情形。</li>
+        <li><b>罚则：</b>“偷税”改为“逃税”，列明伪造变造转移隐匿账簿凭证、转移隐匿分解收入、编造虚假计税依据等手段；对未申报造成少缴税款的较轻情形单设处罚。</li>
+      </ul>
+    </div>
+
+    <div class="example">
+      <h5>示例：一条“电子证据链”值多少钱？</h5>
+      <p>某企业被质疑一笔咨询费真实性。旧模式下，企业可能靠补合同、补发票解释；新规下，税务机关可以调取平台交易记录、支付账户流水、电子凭证，企业需要提供合同、服务成果、结算记录、沟通记录相互印证的完整链条。电子凭证可以作记账依据，但也意味着<b>每一笔电子痕迹都可能成为证据</b>。</p>
+      <p>合规的重点从“事后解释”前移到“事前留痕”。</p>
+    </div>
+
+    <div class="impact">
+      <h5>影响与应对</h5>
+      <ul>
+        <li><b>证据链：</b>建立“合同—发票—付款—成果—沟通”五件套归档规则，电子与纸质同等管理。</li>
+        <li><b>平台企业：</b>提前评估涉税信息提供义务，完善平台内经营者与从业人员的身份、交易、支付数据治理。</li>
+        <li><b>集团架构：</b>关注出资人追缴规则对控股平台、项目公司、SPV的影响，避免“公司面纱”被穿透。</li>
+        <li><b>争议解决：</b>取消清税前置后，复议与诉讼的路径更顺畅，但也要评估滞纳金与强制执行的时间成本。</li>
+      </ul>
+      <p class="small" style="margin-top:12px;">提示：修订草案尚未生效，具体条文以最终通过的法律为准；企业可据此提前做合规准备，但不宜直接作为申报依据。</p>
+    </div>
+
+    <p class="small">原文链接：<a href="http://www.npc.gov.cn/npc/c2/c30834/202612/t20261222_459302.html" target="_blank" rel="noopener">中国人大网 · 修订草案首次审议</a> ｜ <a href="https://www.chinatax.gov.cn/chinatax/n810219/n810780/c5253346/content.html" target="_blank" rel="noopener">国家税务总局 · 公开征求意见</a></p>
+  </div>
+</section>
+
+<!-- ================= 13 行动清单 ================= -->
+<section class="sec" id="action">
+  <div class="sec-head">
+    <div class="sec-num">13</div>
+    <h2>行动清单：把政策变成动作<span class="dek">按时间节点排，可以直接拆到部门和交付物</span></h2>
+  </div>
+
+  <div class="tbl-wrap">
+    <table class="tbl">
+      <thead>
+        <tr><th>时间</th><th>事项</th><th>责任部门</th><th>交付物</th></tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td class="c">2026年12月</td>
+          <td>完成首月自然人增值税代扣代缴申报；梳理七类服务的自然人供应商</td>
+          <td>税务 / 采购 / 财务共享</td>
+          <td>扣缴台账、申报表、完税凭证</td>
+        </tr>
+        <tr>
+          <td class="c">2026年12月</td>
+          <td>修订合同模板：明确含税/不含税、税费承担、代扣代缴义务</td>
+          <td>法务 / 采购</td>
+          <td>合同补充条款、供应商告知函</td>
+        </tr>
+        <tr>
+          <td class="c">2026年12月—2027年1月</td>
+          <td>盘点汽车、摩托车、游艇、珠宝库存与制造日期；重做零售定价模型</td>
+          <td>销售 / 财务 / 供应链</td>
+          <td>库存清单、定价测算表</td>
+        </tr>
+        <tr>
+          <td class="c">2027年1月</td>
+          <td>2026年年报：执行解释第20号，追溯调整留存收益，补充披露</td>
+          <td>财务报告 / 审计</td>
+          <td>追溯调整表、附注披露</td>
+        </tr>
+        <tr>
+          <td class="c">2027年1月</td>
+          <td>拿地项目按33号公告重算契税；核查配套费、实物配建、利息与违约金</td>
+          <td>投资 / 税务</td>
+          <td>契税测算表、申报计划</td>
+        </tr>
+        <tr>
+          <td class="c">2027年3月31日</td>
+          <td>个体工商户、个人独资/合伙企业经营者经营所得汇算清缴</td>
+          <td>税务</td>
+          <td>汇算申报表</td>
+        </tr>
+        <tr>
+          <td class="c">2027年4月1日</td>
+          <td>新能源汽车出口退税新税率执行；电子烟设备取消退税</td>
+          <td>出口 / 税务</td>
+          <td>订单价格调整方案、报关节点表</td>
+        </tr>
+        <tr>
+          <td class="c">2027年6月30日</td>
+          <td>限售股转让清算申报；外籍个人股息未扣缴税款的补缴</td>
+          <td>税务 / 董秘办</td>
+          <td>清算申报、完税凭证</td>
+        </tr>
+        <tr>
+          <td class="c">2027年9月1日</td>
+          <td>城镇土地使用税恢复全额；复核油气长输管道线路用地免税</td>
+          <td>税务 / 资产管理</td>
+          <td>土地税台账、预算调整</td>
+        </tr>
+        <tr>
+          <td class="c">持续</td>
+          <td>非应税交易台账、电子凭证与电子档案、扣缴资料归档</td>
+          <td>财务 / IT / 税务</td>
+          <td>台账、系统配置、归档制度</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="warn">
+    <b>三个“不要等到申报才做”的动作：</b>①股权转让、资产重组前先做进项转出测算；②拟上市企业先在股份初始登记环节准备成本原值资料；③出口订单在报价阶段就把退税率变化计入价格。这三件事的共同点是——<b>等到申报环节，已经没有调整空间</b>。
+  </div>
+</section>
+
+<!-- ================= 14 索引 ================= -->
+<section class="sec" id="index">
+  <div class="sec-head">
+    <div class="sec-num">14</div>
+    <h2>政策文件索引<span class="dek">按发布时间排序，文号与链接可直接核对原文</span></h2>
+  </div>
+
+  <div class="tbl-wrap">
+    <table class="tbl index-table">
+      <thead>
+        <tr><th>#</th><th>文号</th><th>文件名称</th><th>发布</th><th>施行</th><th>原文</th></tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>1</td>
+          <td class="c">财会〔2026〕7号</td>
+          <td>《企业会计准则解释第20号》</td>
+          <td class="c">2026-06-04</td>
+          <td class="c">公布之日</td>
+          <td><a href="https://www.casc.org.cn/2026/0617/283023.shtml" target="_blank" rel="noopener">链接</a></td>
+        </tr>
+        <tr>
+          <td>2</td>
+          <td class="c">2026年第22号</td>
+          <td>关于调整部分能源资源行业企业城镇土地使用税政策的公告</td>
+          <td class="c">2026-07</td>
+          <td class="c">2026-09-01</td>
+          <td><a href="http://szs.mof.gov.cn/zhengcefabu/202607/t20260728_3994425.htm" target="_blank" rel="noopener">链接</a></td>
+        </tr>
+        <tr>
+          <td>3</td>
+          <td class="c">2026年第23号</td>
+          <td>关于集成电路企业、工业母机企业非货币性资产交换企业所得税政策的公告</td>
+          <td class="c">2026-07-31</td>
+          <td class="c">2026-01-01</td>
+          <td><a href="https://fgk.chinatax.gov.cn/zcfgk/c102416/c5251766/content.html" target="_blank" rel="noopener">链接</a></td>
+        </tr>
+        <tr>
+          <td>4</td>
+          <td class="c">2026年第25号</td>
+          <td>关于明确非应税交易等增值税有关事项的公告</td>
+          <td class="c">2026-08-27</td>
+          <td class="c">2026-09-01</td>
+          <td><a href="https://fgk.chinatax.gov.cn/zcfgk/c102416/c5252024/content.html" target="_blank" rel="noopener">链接</a></td>
+        </tr>
+        <tr>
+          <td>5</td>
+          <td class="c">2026年第26号</td>
+          <td>关于规范转让上市公司限售股个人所得税政策的公告</td>
+          <td class="c">2026-08-28</td>
+          <td class="c">公布之日</td>
+          <td><a href="https://fgk.chinatax.gov.cn/zcfgk/c102416/c5252027/content.html" target="_blank" rel="noopener">链接</a></td>
+        </tr>
+        <tr>
+          <td>6</td>
+          <td class="c">2026年第27号</td>
+          <td>关于外籍个人股息红利个人所得税政策有关事项的公告</td>
+          <td class="c">2026-09-01</td>
+          <td class="c">2026-09-01</td>
+          <td><a href="https://fgk.chinatax.gov.cn/zcfgk/c102416/c5252107/content.html" target="_blank" rel="noopener">链接</a></td>
+        </tr>
+        <tr>
+          <td>7</td>
+          <td class="c">2026年第28号</td>
+          <td>关于发布《境内单位代扣代缴自然人增值税管理办法》的公告</td>
+          <td class="c">2026-09-03</td>
+          <td class="c">2026-11-01</td>
+          <td><a href="https://fgk.chinatax.gov.cn/zcfgk/c102416/c5252181/content.html" target="_blank" rel="noopener">链接</a></td>
+        </tr>
+        <tr>
+          <td>8</td>
+          <td class="c">税务总局2026年第19号</td>
+          <td>关于境内单位代扣代缴自然人增值税有关申报事项的公告</td>
+          <td class="c">2026-09</td>
+          <td class="c">2026-11-01</td>
+          <td><a href="https://fgk.chinatax.gov.cn/zcfgk/c100012/c5252176/content.html" target="_blank" rel="noopener">链接</a></td>
+        </tr>
+        <tr>
+          <td>9</td>
+          <td class="c">2026年第29号</td>
+          <td>关于调整部分产品出口退税政策的公告</td>
+          <td class="c">2026-10-12</td>
+          <td class="c">2027-04-01</td>
+          <td><a href="https://fgk.chinatax.gov.cn/zcfgk/c102416/c5252906/content.html" target="_blank" rel="noopener">链接</a></td>
+        </tr>
+        <tr>
+          <td>10</td>
+          <td class="c">财会〔2026〕13号</td>
+          <td>《会计改革与发展“十五五”规划》</td>
+          <td class="c">2026-10-23</td>
+          <td class="c">—</td>
+          <td><a href="https://jx.mof.gov.cn/xxgk/tongzhitonggao/202612/t20261218_4006952.htm" target="_blank" rel="noopener">链接</a></td>
+        </tr>
+        <tr>
+          <td>11</td>
+          <td class="c">立法草案</td>
+          <td>《中华人民共和国税收征收管理法（修订草案）》</td>
+          <td class="c">2026-11-02</td>
+          <td class="c">未生效</td>
+          <td><a href="http://www.npc.gov.cn/npc/c2/c30834/202612/t20261222_459302.html" target="_blank" rel="noopener">链接</a></td>
+        </tr>
+        <tr>
+          <td>12</td>
+          <td class="c">2026年第31号</td>
+          <td>关于调整消费税征收环节等有关事项的公告</td>
+          <td class="c">2026-12-13</td>
+          <td class="c">2027-01-01</td>
+          <td><a href="https://fgk.chinatax.gov.cn/zcfgk/c102416/c5254256/content.html" target="_blank" rel="noopener">链接</a></td>
+        </tr>
+        <tr>
+          <td>13</td>
+          <td class="c">2026年第32号</td>
+          <td>关于确认中国红十字会总会等群众团体2027—2029年度公益性捐赠税前扣除资格的公告</td>
+          <td class="c">2026-12-14</td>
+          <td class="c">2027年度起</td>
+          <td><a href="https://fgk.chinatax.gov.cn/zcfgk/c102416/c5254402/content.html" target="_blank" rel="noopener">链接</a></td>
+        </tr>
+        <tr>
+          <td>14</td>
+          <td class="c">2026年第33号</td>
+          <td>关于明确契税有关事项的公告</td>
+          <td class="c">2026-12-23</td>
+          <td class="c">2027-01-01</td>
+          <td><a href="https://fgk.chinatax.gov.cn/zcfgk/c102416/c5254533/content.html" target="_blank" rel="noopener">链接</a></td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <p class="small">
+    政策原文持续更新，可定期查阅：<a href="https://fgk.chinatax.gov.cn/zcfgk/c102416/listflfg.html" target="_blank" rel="noopener">国家税务总局政策法规库 · 财税文件</a>；<a href="https://szs.mof.gov.cn/zhengcefabu/" target="_blank" rel="noopener">财政部税政司 · 政策发布</a>。
+  </p>
+
+  <div class="disclaimer">
+    <b>免责声明：</b>本报告基于财政部、国家税务总局、全国人大、中国政府网等公开发布的文件整理，力求准确，但不排除文件后续修订或地方执行口径差异。文中的示例为便于理解进行了简化假设，不构成税务、会计或法律意见；企业具体适用时，应结合自身业务实质、合同安排及主管税务机关口径判断，必要时咨询专业机构。报告编制日期为2026年12月30日，后续政策变化请以官方发布为准。
+  </div>
+</section>
+
+</main>
+
+<footer class="end">
+  2026 年下半年财务会计与税收政策解读报告 · 内部研究参考
+</footer>
+
+</body>
+</html>
