@@ -45,24 +45,85 @@ function fileSafe(name) {
   return String(name || 'file').replace(/[^\w.\-\u4e00-\u9fa5]/g, '_').slice(-80);
 }
 
-function compressImage(blob) {
+const MAX_UPLOAD_PX = 1600;
+const JPEG_QUALITY = 0.82;
+// 小图直接上传：几十 KB 的截图压缩收益很低，却能省掉数百毫秒解码时间
+const SKIP_COMPRESS_BYTES = 900 * 1024;
+
+let imageWorker = null;
+let imageJobSeq = 0;
+const imageJobs = new Map();
+
+function getImageWorker() {
+  if (imageWorker) return imageWorker;
+  if (typeof Worker === 'undefined' || typeof OffscreenCanvas === 'undefined') return null;
+  try {
+    imageWorker = new Worker(new URL('./imageWorker.js', import.meta.url));
+    imageWorker.onmessage = (event) => {
+      const job = imageJobs.get(event.data && event.data.id);
+      if (!job) return;
+      imageJobs.delete(event.data.id);
+      if (event.data.ok) job.resolve(event.data.blob);
+      else job.reject(new Error(event.data.error || '图片压缩失败'));
+    };
+    imageWorker.onerror = () => {
+      imageJobs.forEach((job) => job.reject(new Error('图片压缩线程异常')));
+      imageJobs.clear();
+      try { imageWorker.terminate(); } catch { /* noop */ }
+      imageWorker = null;
+    };
+    return imageWorker;
+  } catch {
+    imageWorker = null;
+    return null;
+  }
+}
+
+function compressInWorker(blob) {
+  const worker = getImageWorker();
+  if (!worker) return Promise.reject(new Error('后台压缩不可用'));
+  return new Promise((resolve, reject) => {
+    const id = ++imageJobSeq;
+    const timer = setTimeout(() => {
+      if (!imageJobs.has(id)) return;
+      imageJobs.delete(id);
+      reject(new Error('图片压缩超时'));
+    }, 15000);
+    imageJobs.set(id, {
+      resolve: (out) => { clearTimeout(timer); resolve(out); },
+      reject: (err) => { clearTimeout(timer); reject(err); },
+    });
+    worker.postMessage({ id, blob, max: MAX_UPLOAD_PX, quality: JPEG_QUALITY });
+  });
+}
+
+function compressOnMain(blob) {
   return new Promise((resolve) => {
-    if (!blob || !String(blob.type || '').startsWith('image/')) return resolve(blob);
     const img = new Image();
     const url = URL.createObjectURL(blob);
     img.onload = () => {
       URL.revokeObjectURL(url);
-      const max = 1600;
-      const scale = Math.min(1, max / Math.max(img.width, img.height));
+      const scale = Math.min(1, MAX_UPLOAD_PX / Math.max(img.width, img.height));
       const canvas = document.createElement('canvas');
       canvas.width = Math.max(1, Math.round(img.width * scale));
       canvas.height = Math.max(1, Math.round(img.height * scale));
       canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height);
-      canvas.toBlob((out) => resolve(out || blob), 'image/jpeg', 0.82);
+      canvas.toBlob((out) => resolve(out || blob), 'image/jpeg', JPEG_QUALITY);
     };
     img.onerror = () => { URL.revokeObjectURL(url); resolve(blob); };
     img.src = url;
   });
+}
+
+async function compressImage(blob) {
+  if (!blob || !String(blob.type || '').startsWith('image/')) return blob;
+  if (blob.size <= SKIP_COMPRESS_BYTES) return blob;
+  try {
+    return await compressInWorker(blob);
+  } catch (err) {
+    console.warn('[cloud] 后台图片压缩不可用，回退主线程', err?.message || err);
+    return compressOnMain(blob);
+  }
 }
 
 export class AuthCloudSync {
@@ -327,9 +388,21 @@ export class AuthCloudSync {
   }
 
   async uploadTaskAttachments(task) {
-    for (const att of task.attachments || []) {
-      if (!att.cloudFileId) await this.uploadAttachment(task.id, att);
-    }
+    const pending = (task.attachments || []).filter((a) => !a.cloudFileId);
+    if (!pending.length) return;
+    // 两路上传并发：多图提交明显更快，同时避免把手机网络占满
+    const concurrency = Math.min(2, pending.length);
+    let cursor = 0;
+    const run = async () => {
+      while (cursor < pending.length) {
+        const att = pending[cursor];
+        cursor += 1;
+        await this.uploadAttachment(task.id, att);
+        // 每个附件处理完主动让出主线程，保证上传期间界面仍可点击/滚动
+        await new Promise((r) => setTimeout(r, 0));
+      }
+    };
+    await Promise.all(Array.from({ length: concurrency }, run));
   }
 
   // 系统自检：验证云存储桶可写

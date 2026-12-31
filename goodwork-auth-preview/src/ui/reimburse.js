@@ -591,15 +591,10 @@ export class ReimburseBoard {
     } catch { return {}; }
   }
 
-  persistTasks() {
+  persistTasks({ silent = false } = {}) {
     try {
       localStorage.setItem(TASKS_KEY, JSON.stringify(this.tasks));
-      if (!this.applyingCloud) {
-        console.log('[reimburse] persistTasks → markLocalChange (connected=' + this.cloud?.isConnected() + ')');
-        this.cloud?.markLocalChange();
-      } else {
-        console.log('[reimburse] persistTasks → 跳过 markLocalChange (applyingCloud=true)');
-      }
+      if (!this.applyingCloud && !silent) this.cloud?.markLocalChange();
       return true;
     } catch (err) {
       console.warn('保存报销数据失败', err);
@@ -1626,7 +1621,7 @@ export class ReimburseBoard {
     return map;
   }
 
-  renderAll({ animate = true, fromRects = null } = {}) {
+  renderAll({ animate = false, fromRects = null } = {}) {
     const previous = fromRects || (animate ? this.captureCardRects() : new Map());
     this.el.viewDate.value = this.viewDate;
     const scope = this.scopeLabel();
@@ -1652,10 +1647,14 @@ export class ReimburseBoard {
     if (this.filterApplicant !== 'all' && !names.includes(this.filterApplicant)) {
       this.filterApplicant = 'all';
     }
-    this.el.filterApplicantEl.innerHTML = [
-      '<option value="all">全部申请人</option>',
-      ...names.map((n) => `<option value="${esc(n)}">${esc(n)}</option>`),
-    ].join('');
+    const namesSig = names.join('\u0001');
+    if (namesSig !== this._filterNamesSig) {
+      this._filterNamesSig = namesSig;
+      this.el.filterApplicantEl.innerHTML = [
+        '<option value="all">全部申请人</option>',
+        ...names.map((n) => `<option value="${esc(n)}">${esc(n)}</option>`),
+      ].join('');
+    }
     this.el.filterApplicantEl.value = this.filterApplicant;
     this.el.filterInvoiceEl.value = this.filterInvoice;
     this.el.filterRiskEl.value = this.filterRisk;
@@ -1732,14 +1731,41 @@ export class ReimburseBoard {
     }
   }
 
+  // 只重绘单张卡片（金额核对回写等局部更新），避免整块看板重排
+  refreshCard(taskId) {
+    const task = this.tasks.find((t) => t.id === taskId);
+    if (!task) return;
+    const card = $(`.rb-card[data-id="${CSS.escape(taskId)}"]`, this.root);
+    if (!card) return;
+    card.outerHTML = this.cardHtml({ ...task, collapsed: card.classList.contains('is-collapsed') });
+  }
+
+  // 卡片内容签名：列内数据未变时跳过 innerHTML 重建
+  cardSig(task) {
+    const atts = (task.attachments || []).map((a) => `${a.id}:${a.name}:${a.size}:${a.cloudFileId ? 1 : 0}`).join(',');
+    const ocr = (task.ocrItems || []).map((o) => `${o.attachmentId}:${o.status}:${o.amount}`).join(',');
+    return [
+      task.id, task.amount, task.applicant, task.department, task.category, task.appliedAt,
+      task.content, task.hasInvoice ? 1 : 0, task.highValuePart ? 1 : 0, task.serverStatus,
+      task.legacyUnclaimed ? 1 : 0, task.riskLevel, task.riskReview, task.riskAmount,
+      task.riskReason, task.riskSource, task.collapsed ? 1 : 0,
+      this.selectedTaskIds.has(task.id) ? 1 : 0, atts, ocr,
+    ].join('~');
+  }
+
   renderCards(previousRects = new Map()) {
+    this._cardSigs = this._cardSigs || {};
     for (const status of STATUS_LIST) {
       const list = $(`[data-cards="${status.id}"]`, this.root);
       const empty = $(`[data-empty="${status.id}"]`, this.root);
       const tasks = this.tasksByStatus(status.id);
       $(`[data-count="${status.id}"]`, this.root).textContent = String(tasks.length);
       $(`[data-sum="${status.id}"]`, this.root).textContent = `¥${money(tasks.reduce((s, t) => s + t.amount, 0))}`;
-      list.innerHTML = tasks.map((t) => this.cardHtml(t)).join('');
+      const sig = tasks.map((t) => this.cardSig(t)).join('\n');
+      if (sig !== this._cardSigs[status.id]) {
+        this._cardSigs[status.id] = sig;
+        list.innerHTML = tasks.map((t) => this.cardHtml(t)).join('');
+      }
       empty.classList.toggle('is-visible', tasks.length === 0);
       const emptyLabel = empty.querySelector('span');
       if (emptyLabel) {
@@ -2514,7 +2540,10 @@ export class ReimburseBoard {
       // pushNow 内已完成附件上传；不再重复 syncTaskAttachments，避免服务端生成重复附件记录
       // 提交后在本机识别附件金额并生成风险标记（不阻塞提交）
       if (!pushError && window.__AUTH_USER__ && this.cloud?.saveRiskCheck && task.attachments.length) {
-        this.runRiskCheck(task.id);
+        // 等界面空闲后再启动 OCR，避免与抽屉关闭、列表重绘抢主线程
+        const startRisk = () => this.runRiskCheck(task.id);
+        if (window.requestIdleCallback) window.requestIdleCallback(startRisk, { timeout: 4000 });
+        else setTimeout(startRisk, 1200);
       }
       const localOnly = task.attachments.length > 0 && this.folderStatus !== 'connected';
       const statusText = (!isEditing && window.__AUTH_USER__) ? '待审批' : STATUS_LABEL[task.status];
@@ -2575,8 +2604,9 @@ export class ReimburseBoard {
         latest.riskReview = 'pending';
         latest.riskCheckedAt = new Date().toISOString();
         latest.ocrItems = result.items.map(({ rawText, ...rest }) => ({ ...rest }));
-        this.persistTasks();
-        this.renderAll({ animate: false });
+        // 风险字段由 saveRiskCheck 负责上云，这里只更新本机缓存与单张卡片
+        this.persistTasks({ silent: true });
+        this.refreshCard(taskId);
       }
       try {
         await this.cloud.saveRiskCheck(taskId, result.items);
@@ -5890,13 +5920,14 @@ export class ReimburseBoard {
     this.el.summary.setAttribute('aria-hidden', 'false');
     this.syncModalBodyClass();
     this.el.summaryBody.scrollTop = 0;
-    this.hydrateSummaryThumbs();
+    this.renderSummaryGroups(data);
   }
 
   closeSummary() {
     if (!this.summaryOpen) return;
     this.summaryOpen = false;
     this.summaryThumbToken += 1;
+    this.summaryRenderToken = (this.summaryRenderToken || 0) + 1;
     this.el.summary.classList.remove('is-open');
     this.el.summary.setAttribute('aria-hidden', 'true');
     this.summaryPreviewUrls.forEach((u) => { try { URL.revokeObjectURL(u); } catch { /* noop */ } });
@@ -5949,38 +5980,6 @@ export class ReimburseBoard {
       </div>`).join('')}
     </div>`;
 
-    const groupsHtml = [...groups.entries()].map(([name, items]) => {
-      const sum = items.reduce((s, t) => s + Number(t.amount || 0), 0);
-      const flagCount = items.filter((t) => matchesOf(t).length > 0).length;
-      const rows = items.map((t) => {
-        const matched = matchesOf(t);
-        return `<article class="rb-summary-item ${matched.length ? 'is-flag' : ''}">
-          <div class="rb-summary-item-main">
-            <div class="rb-summary-item-top">
-              <span class="rb-summary-date">${formatDateTime(t.appliedAt)}</span>
-              <span class="rb-badge rb-badge--file">${esc(t.department || '—')} · ${esc(t.category || '—')}</span>
-              ${matched.length ? '<span class="rb-summary-flag">重点提醒</span>' : ''}
-              <span class="rb-badge ${t.hasInvoice ? 'rb-badge--ok' : 'rb-badge--warn'}">${t.hasInvoice ? '有发票' : '无发票'}</span>
-              <span class="rb-badge rb-badge--warn">${this.summaryStatusLabel(t.serverStatus)}</span>
-              <b class="rb-summary-amount">¥${money(t.amount)}</b>
-            </div>
-            <p class="rb-summary-content">${esc(t.content || '未填写报销内容')}</p>
-          </div>
-          ${this.summaryAttachmentsHtml(t)}
-        </article>`;
-      }).join('');
-      return `<section class="rb-summary-group">
-        <header class="rb-summary-group-head">
-          <div class="rb-card-person">
-            <span class="rb-avatar">${esc(String(name).slice(0, 1) || '?')}</span>
-            <div><b>${esc(name)}</b><span>${items.length} 笔 · 重点 ${flagCount} 笔</span></div>
-          </div>
-          <strong>¥${money(sum)}</strong>
-        </header>
-        <div class="rb-summary-items">${rows}</div>
-      </section>`;
-    }).join('');
-
     return `${metrics}
       <div class="rb-report-section">
         <div class="rb-report-section-head"><div><span>PEOPLE / 申请人</span><h3>申请人汇总</h3></div><p>${groups.size} 人 · ${list.length} 笔</p></div>
@@ -5988,15 +5987,69 @@ export class ReimburseBoard {
       </div>
       <div class="rb-report-section">
         <div class="rb-report-section-head"><div><span>DETAILS / 明细</span><h3>按申请人查看报销内容</h3></div><p>点击附件缩略图可直接查看原件</p></div>
-        ${groupsHtml}
+        <div class="rb-summary-groups" id="rbSummaryGroups"></div>
       </div>
       <div class="rb-report-foot">统计口径：最近 5 天（${start} 至 ${end}）且金额 > ¥100；门店运维 / 其他 / 投放充值款 / 备货产品以橙色标出。</div>`;
+  }
+
+  summaryGroupHtml(name, items, matchesOf) {
+    const sum = items.reduce((s, t) => s + Number(t.amount || 0), 0);
+    const flagCount = items.filter((t) => matchesOf(t).length > 0).length;
+    const rows = items.map((t) => {
+      const matched = matchesOf(t);
+      return `<article class="rb-summary-item ${matched.length ? 'is-flag' : ''}">
+        <div class="rb-summary-item-main">
+          <div class="rb-summary-item-top">
+            <span class="rb-summary-date">${formatDateTime(t.appliedAt)}</span>
+            <span class="rb-badge rb-badge--file">${esc(t.department || '—')} · ${esc(t.category || '—')}</span>
+            ${matched.length ? '<span class="rb-summary-flag">重点提醒</span>' : ''}
+            <span class="rb-badge ${t.hasInvoice ? 'rb-badge--ok' : 'rb-badge--warn'}">${t.hasInvoice ? '有发票' : '无发票'}</span>
+            <span class="rb-badge rb-badge--warn">${this.summaryStatusLabel(t.serverStatus)}</span>
+            <b class="rb-summary-amount">¥${money(t.amount)}</b>
+          </div>
+          <p class="rb-summary-content">${esc(t.content || '未填写报销内容')}</p>
+        </div>
+        ${this.summaryAttachmentsHtml(t)}
+      </article>`;
+    }).join('');
+    return `<section class="rb-summary-group">
+      <header class="rb-summary-group-head">
+        <div class="rb-card-person">
+          <span class="rb-avatar">${esc(String(name).slice(0, 1) || '?')}</span>
+          <div><b>${esc(name)}</b><span>${items.length} 笔 · 重点 ${flagCount} 笔</span></div>
+        </div>
+        <strong>¥${money(sum)}</strong>
+      </header>
+      <div class="rb-summary-items">${rows}</div>
+    </section>`;
+  }
+
+  // 分组明细按帧分批插入，避免上百条记录一次性阻塞主线程
+  renderSummaryGroups(data) {
+    const box = $('#rbSummaryGroups', this.el.summaryBody);
+    if (!box) return;
+    const entries = [...data.groups.entries()];
+    const token = (this.summaryRenderToken || 0) + 1;
+    this.summaryRenderToken = token;
+    let index = 0;
+    const step = () => {
+      if (token !== this.summaryRenderToken || !this.summaryOpen) return;
+      // 每帧插入两组，配合明细行的 content-visibility 降低重排成本
+      const chunk = entries.slice(index, index + 2);
+      index += 2;
+      if (chunk.length) {
+        box.insertAdjacentHTML('beforeend', chunk.map(([name, items]) => this.summaryGroupHtml(name, items, data.matchesOf)).join(''));
+      }
+      if (index < entries.length) requestAnimationFrame(step);
+      else this.hydrateSummaryThumbs();
+    };
+    requestAnimationFrame(step);
   }
 
   summaryAttachmentsHtml(task) {
     const files = task.attachments || [];
     if (!files.length) return '<div class="rb-summary-files is-empty">无附件</div>';
-    const shown = files.slice(0, 4);
+    const shown = files.slice(0, 2);
     const rest = files.length - shown.length;
     const buttons = shown.map((a) => {
       const common = `data-summary-attach data-task-id="${esc(task.id)}" data-attach-id="${esc(a.id)}" title="查看附件 ${esc(a.name || '附件')}"`;
@@ -6016,29 +6069,39 @@ export class ReimburseBoard {
   async hydrateSummaryThumbs() {
     const token = ++this.summaryThumbToken;
     const nodes = $$('[data-summary-img]', this.el.summaryBody);
-    for (const img of nodes) {
-      if (token !== this.summaryThumbToken || !this.summaryOpen) return;
-      const task = this.tasks.find((t) => t.id === img.dataset.taskId);
-      const meta = task?.attachments?.find((a) => a.id === img.dataset.attachId);
-      const wrap = img.closest('.rb-summary-thumb');
-      const markMissing = () => {
-        wrap?.classList.add('is-missing');
-        const hint = wrap?.querySelector('.rb-summary-thumb-loading');
-        if (hint) hint.textContent = '无法加载';
-      };
-      if (!meta) { markMissing(); continue; }
-      try {
-        const blob = await this.ensureAttachmentBlob(meta);
+    let cursor = 0;
+    const loadOne = async () => {
+      while (cursor < nodes.length) {
+        const img = nodes[cursor];
+        cursor += 1;
         if (token !== this.summaryThumbToken || !this.summaryOpen) return;
-        if (!blob) { markMissing(); continue; }
-        const url = URL.createObjectURL(blob);
-        this.summaryPreviewUrls.push(url);
-        img.src = url;
-        wrap?.classList.add('is-ready');
-      } catch {
-        markMissing();
+        if (img.dataset.summaryLoaded) continue;
+        img.dataset.summaryLoaded = '1';
+        const task = this.tasks.find((t) => t.id === img.dataset.taskId);
+        const meta = task?.attachments?.find((a) => a.id === img.dataset.attachId);
+        const wrap = img.closest('.rb-summary-thumb');
+        const markMissing = () => {
+          wrap?.classList.add('is-missing');
+          const hint = wrap?.querySelector('.rb-summary-thumb-loading');
+          if (hint) hint.textContent = '无法加载';
+        };
+        if (!meta) { markMissing(); continue; }
+        try {
+          const blob = await this.ensureAttachmentBlob(meta);
+          if (token !== this.summaryThumbToken || !this.summaryOpen) return;
+          if (!blob) { markMissing(); continue; }
+          const url = URL.createObjectURL(blob);
+          this.summaryPreviewUrls.push(url);
+          img.src = url;
+          wrap?.classList.add('is-ready');
+        } catch {
+          markMissing();
+        }
+        // 两路加载 + 每张让出一帧，缩略图再多也不阻塞滚动
+        await new Promise((r) => setTimeout(r, 0));
       }
-    }
+    };
+    await Promise.all([loadOne(), loadOne()]);
   }
 
   /* ---------------- 预览 / 收尾 ---------------- */
