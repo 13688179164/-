@@ -2235,10 +2235,10 @@ export class ReimburseBoard {
 
       <div class="rb-section-label"><span>03</span><h4>附件 / VOUCHERS</h4></div>
       <div class="rb-drop-wrap" id="rbDropWrap">
-        <input type="file" id="rbFileInput" class="rb-file-input" aria-label="上传报销附件" />
+        <input type="file" id="rbFileInput" class="rb-file-input" aria-label="上传报销附件" accept="image/*,.pdf,.doc,.docx,.xls,.xlsx,.txt,.csv" multiple />
         <div class="rb-drop" data-rb="add-files">
           <span class="rb-drop-icon">${ICON.drop}</span>
-          <div><b>点击上传图片或文档</b><span id="rbFileHint">支持 PNG、JPG、WEBP、PDF、DOC、XLS、TXT，可多次添加</span></div>
+          <div><b>点击上传图片或文档</b><span id="rbFileHint">支持 PNG、JPG、WEBP、PDF、DOC、XLS、TXT，可一次选择多张</span></div>
           <em>${ICON.paperclip}</em>
         </div>
       </div>
@@ -2319,7 +2319,7 @@ export class ReimburseBoard {
       hint.textContent = '正在打开文件选择…（如无反应，请用手机浏览器打开本页）';
       clearTimeout(this._fileHintTimer);
       this._fileHintTimer = setTimeout(() => {
-        hint.textContent = '支持 PNG、JPG、WEBP、PDF、DOC、XLS、TXT，可多次添加';
+        hint.textContent = '支持 PNG、JPG、WEBP、PDF、DOC、XLS、TXT，可一次选择多张';
       }, 6000);
     }
     this.toast('正在打开文件选择…', '如果没有弹出选择框，请点右上角「···」用浏览器打开本页。');

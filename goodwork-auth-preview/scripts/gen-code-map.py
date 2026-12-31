@@ -19,7 +19,7 @@ SCHEMA = str(Path(ROOT).parent / 'cloudbase-staging/schema.sql')
 BASE_SCHEMA = str(Path(ROOT).parent / 'cloudbase-staging/base-schema.sql')
 
 # 发布后手动更新这两个部署 ID
-PROD_DEP = 'dep_6b35e70e18a480f138b8d83a'
+PROD_DEP = 'dep_6b35f251773b84b164183b35'
 PREVIEW_DEP = 'dep_6b0b0483a98b2da956ad9321'
 
 # 从 boot.js 读取 BUILD，避免版本号写死
@@ -582,6 +582,14 @@ code_map = f'''# GOODWORK 代码地图（CODE_MAP）
 - 验证：本地基准与功能回归 PASS；预览站 v22.14 已发布，但该域名未加入 CloudBase 安全域名，登录被 403 拦截，改以生产站登录实测：看板、新增表单、默认无发票、发票金光样式均正常，无业务控制台错误。
 - 发布：v22.14、部署 `dep_6b35e70e18a480f138b8d83a`、APK v1.0.20（versionCode 21）。
 
+## 6.22 附件一次多选（v22.15 起）
+
+- 附件输入框增加 `multiple` 与 `accept`（图片 + PDF/DOC/XLS/TXT/CSV），手机相册和文件管理器可一次勾选多张图片。
+- `addFiles()` 原本已支持处理多个文件，本次只放开输入框；多选后逐个校验类型与大小，非法文件单独提示，合法文件全部加入列表。
+- 提示文案改为“可一次选择多张”。
+- 验证：本地模拟一次选择 6 个文件（5 个合法 + 1 个 exe），列表加入 5 条、exe 被拒绝、`multiple=true`；测试站已发布 v22.15；生产登录后确认输入框多选生效。
+- 发布：v22.15、部署 `dep_6b35f251773b84b164183b35`、APK v1.0.21（versionCode 22）。
+
 ## 7. 改动协议（每次必须执行）
 
 1. **确认版本**：账号菜单 `BUILD`、`CODE_STATE.md`、当前部署 ID 三者一致。
@@ -631,6 +639,7 @@ code_map = f'''# GOODWORK 代码地图（CODE_MAP）
 | 查询全部权限 + 报销小结导出（v22.12） | 本文件 6.19、CODE_STATE 4.18 |
 | 报销小结改为网页视图（v22.13） | 本文件 6.20、CODE_STATE 4.19 |
 | 响应速度与附件上传优化（v22.14） | 本文件 6.21、CODE_STATE 4.20 |
+| 附件一次多选（v22.15） | 本文件 6.22、CODE_STATE 4.21 |
 '''
 
 # ---------------- CODE_STATE ----------------
@@ -663,7 +672,7 @@ state = f'''# GOODWORK 代码状态快照（CODE_STATE）
 | 预览环境 | ready-puma-d4gmuy5yeca0a8f3c |
 | 云函数 | `api` · Node.js 18.15 · 256MB · 20s |
 | 存储桶 | `tasks` |
-| 安卓安装包 | `/workspace/GOODWORK-Android-v1.0.20.apk`（包名 cn.goodwork.finance · versionCode 21 · 资源内置，非薄壳，含 OCR 模型） |
+| 安卓安装包 | `/workspace/GOODWORK-Android-v1.0.21.apk`（包名 cn.goodwork.finance · versionCode 22 · 资源内置，非薄壳，含 OCR 模型） |
 | 安卓下载地址 | https://37l9gib3n8sziipttw9.traesite.cn/download/GOODWORK.apk |
 | 安卓构建工程 | `/workspace/goodwork-apk`（Capacitor 7；`build-apk.sh` 一键出包） |
 | 安卓签名证书 | `/workspace/GOODWORK-release.jks`（alias `goodwork`，密码由管理员单独保管） |
@@ -855,6 +864,12 @@ state = f'''# GOODWORK 代码状态快照（CODE_STATE）
 - 小结：分组按帧渲染 + `content-visibility`，缩略图两路加载，每条最多 2 张。
 - 样式：移除全屏毛玻璃，降低低端机 GPU 压力。
 - 验证：本地基准与功能回归 PASS；预览站因域名未加入 CloudBase 安全域名无法登录，生产站实测登录/看板/新增表单均正常；v22.14 + APK v1.0.20。
+
+## 4.21 附件一次多选（v22.15 起）
+
+- 附件输入框开启 `multiple`，并限定可选的图片/文档类型；手机端可一次选中多张图片。
+- 多选后逐个校验类型与大小，非法文件单独提示，合法文件全部进入附件列表。
+- 验证：本地模拟 6 个文件（5 合法 + 1 个 exe），加入 5 条、exe 被拒绝；v22.15 + APK v1.0.21。
 
 ## 5. 已知代码限制
 
